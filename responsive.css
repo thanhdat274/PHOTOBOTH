@@ -1,0 +1,154 @@
+/* =========================================================
+   RESPONSIVE DESIGN (MOBILE & TABLET)
+========================================================= */
+
+/* Lớn hơn Mobile nhưng nhỏ hơn màn hình Desktop cực lớn (Tablet ngang / Laptop nhỏ) */
+@media (max-width: 1400px) {
+  .studio-workspace {
+    grid-template-columns: minmax(400px, 1fr) 380px 350px;
+    gap: 16px;
+    padding: 0 16px;
+  }
+}
+
+/* Tablet (iPad dọc hoặc Laptop nhỏ) */
+@media (max-width: 1150px) {
+  .studio-workspace {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: 
+      "stage layout"
+      "frame frame";
+    gap: 16px;
+  }
+  
+  .stage-column {
+    grid-area: stage;
+  }
+  .layout-column {
+    grid-area: layout;
+  }
+  .frame-column {
+    grid-area: frame;
+    width: 100%;
+  }
+
+  .camera-dock {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* Mobile & Tablet nhỏ (Xếp chồng 1 cột) */
+@media (max-width: 850px) {
+  .studio-workspace {
+    grid-template-columns: 1fr;
+    grid-template-areas: 
+      "stage"
+      "layout"
+      "frame";
+    padding: 0 10px;
+    margin-top: 10px;
+  }
+  
+  .header-container {
+    padding: 8px 12px;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .header-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  
+  .camera-card, .shutter-action-bar, .photo-pool-card, .strip-stage-card, .side-picker-card, .frame-picker-card {
+    padding: 10px;
+  }
+
+  /* Toolbar dưới camera tự động cuộn ngang nếu chật */
+  .camera-dock {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .camera-dock::-webkit-scrollbar {
+    height: 4px;
+  }
+  .camera-dock::-webkit-scrollbar-thumb {
+    background: #E8DFD3;
+    border-radius: 4px;
+  }
+  .dock-item {
+    flex-shrink: 0;
+  }
+
+  /* Nút chụp ảnh */
+  .shutter-btns-row {
+    flex-direction: column;
+  }
+  
+  .main-shutter-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .quick-add-btn {
+    width: 100%;
+    padding: 10px;
+    justify-content: center;
+  }
+
+  /* Kho ảnh cuộn ngang */
+  .film-roll-track {
+    padding-bottom: 12px;
+  }
+
+  /* Modals */
+  .studio-modal-card {
+    width: 95%;
+    max-width: 100%;
+    margin: 10px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  
+  .modal-filters-grid, .modal-bgs-grid {
+    grid-template-columns: repeat(2, 1fr); /* Giảm số cột trên mobile */
+  }
+
+  .frame-swatches-grid, .modal-frames-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Tab Chữ & Sticker cuộn ngang */
+  .sticker-row {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* Điện thoại màn hình rất nhỏ */
+@media (max-width: 480px) {
+  .modal-filters-grid, .modal-bgs-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .batch-select-wrap {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .shutter-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .active-frame-hero-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

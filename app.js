@@ -9,7 +9,7 @@ import { FilesetResolver, ImageSegmenter } from 'https://cdn.jsdelivr.net/npm/@m
 
 // ==================== APPLICATION STATE ====================
 const state = {
-  layout: '3', // '1', '2', '3', '4', '4-grid', '6', '8', '9'
+  layout: '3', // '1', '2', '3', '4', '6', '8', '9'
   filter: 'none',
   frame: 'polaroid-onestep',
   customFrameUrl: null,
@@ -39,20 +39,29 @@ const state = {
 };
 
 // ==================== PRESET DATA ====================
-// Professional booth print geometry: landscape photo wells are normally 3:2.
+// DSLR/mirrorless capture and landscape photo wells use the 3:2 standard.
 // Export canvases below map to 300 DPI paper sizes (2x6, 4x6 and 6x8 inches).
 const PHOTO_ASPECT_RATIO = 3 / 2;
+const CAMERA_CAPTURE_ASPECT_RATIO = 3 / 2;
 
 const layoutsConfig = [
   { id: '1', label: '1 ẢNH', sub: 'Ảnh 4x6"', count: 1, cols: 1, preview: { width: 300, gap: 8, slotAspect: PHOTO_ASPECT_RATIO }, export: { width: 1200, height: 1800, padX: 60, topPad: 120, bottomPad: 240, gap: 30 } },
   { id: '2', label: '2 ẢNH', sub: 'Đôi 4x6"', count: 2, cols: 1, preview: { width: 300, gap: 8, slotAspect: PHOTO_ASPECT_RATIO }, export: { width: 1200, height: 1800, padX: 60, topPad: 90, bottomPad: 240, gap: 30 } },
   { id: '3', label: '3 ẢNH', sub: 'Dải ba 4x6"', count: 3, cols: 1, preview: { width: 300, gap: 8, slotAspect: PHOTO_ASPECT_RATIO }, export: { width: 1200, height: 1800, padX: 210, topPad: 60, bottomPad: 120, gap: 30 } },
   { id: '4', label: '4 ẢNH', sub: 'Dải 2x6"', count: 4, cols: 1, preview: { width: 300, gap: 8, slotAspect: PHOTO_ASPECT_RATIO }, export: { width: 600, height: 1800, padX: 30, topPad: 54, bottomPad: 234, gap: 24 } },
-  { id: '4-grid', label: '4 Ô', sub: 'Lưới 4x6"', count: 4, cols: 2, preview: { width: 360, gap: 7, slotAspect: PHOTO_ASPECT_RATIO }, export: { width: 1200, height: 1800, padX: 45, topPad: 150, bottomPad: 870, gap: 30 } },
   { id: '6', label: '6 ẢNH', sub: 'Lưới 4x6"', count: 6, cols: 2, preview: { width: 360, gap: 6, slotAspect: PHOTO_ASPECT_RATIO }, export: { width: 1200, height: 1800, padX: 45, topPad: 120, bottomPad: 480, gap: 30 } },
   { id: '8', label: '8 ẢNH', sub: 'Lưới 6x8"', count: 8, cols: 2, preview: { width: 360, gap: 6, slotAspect: PHOTO_ASPECT_RATIO }, export: { width: 1800, height: 2400, padX: 120, topPad: 80, bottomPad: 188, gap: 36 } },
   { id: '9', label: '9 ẢNH', sub: 'Grid 6x8"', count: 9, cols: 3, preview: { width: 480, gap: 5, slotAspect: PHOTO_ASPECT_RATIO }, export: { width: 1800, height: 2400, padX: 90, topPad: 180, bottomPad: 1060, gap: 30 } }
 ];
+
+const RASTER_LAYOUT_IDS = ['1', '2', '3', '4', '6', '8', '9'];
+const rasterAssets = frameId => Object.fromEntries(
+  RASTER_LAYOUT_IDS.map(layoutId => [layoutId, `assets/frames/${frameId}/${layoutId}.png`])
+);
+// Preserve each supplied frame artwork. When an original opening is not 3:2,
+// its centred 3:2 viewfinder is fitted *inside* that opening (see
+// normalizeFramePhotoWells) instead of replacing the complete frame design.
+const USE_RESPONSIVE_3X2_WELLS = false;
 
 const framesConfig = [
   // White instant camera + 35mm film strip (based on the user's reference)
@@ -76,10 +85,15 @@ const framesConfig = [
     category: 'pinterest',
     color: '#780016',
     hasGraphics: true,
-    // Use the responsive frame renderer until every raster overlay has matching
-    // 3:2 print wells. This prevents a camera image from being forced into a
-    // portrait/square hole or being cropped.
-    assets: { '2': 'assets/frames/onestep-burgundy-bloom-2-16x9.png' },
+    // The camera-topped variants for 1, 6, 8 and 9 photos are intentionally not
+    // offered: their composition is too cramped for the rebuilt 3:2 wells.
+    // `hideWhenUnsupported` keeps them out even when the picker filter is off.
+    layouts: ['2', '3'],
+    hideWhenUnsupported: true,
+    assets: {
+      '2': 'assets/frames/onestep-burgundy-bloom-2-16x9.png',
+      '3': 'assets/frames/onestep-burgundy-bloom.png'
+    },
     textLight: true
   },
   // 🎀 Khung Polaroid OneStep (Ảnh bạn vừa tải lên)
@@ -89,8 +103,24 @@ const framesConfig = [
     category: 'pinterest',
     color: '#3C070F',
     hasGraphics: true,
+    // The supplied raster variants place the camera illustration over the
+    // first photo well. Keep this frame CSS-rendered so every layout preserves
+    // fully usable photo slots.
     textLight: true
   },
+  // Raster frame families ship one transparent overlay for every layout.
+  // Registering them here makes the existing, verified artwork reachable in UI.
+  { id: 'tet-an-vui', label: 'Tết An Vui 🏮', category: 'vietnam', color: '#8B0000', hasGraphics: true, assets: rasterAssets('tet-an-vui'), textLight: true },
+  { id: 'hoi-an-lantern', label: 'Hội An Lantern Nights 🏮', category: 'vietnam', color: '#B66D10', hasGraphics: true, assets: rasterAssets('hoi-an-lantern'), textLight: true },
+  { id: 'trung-thu', label: 'Trung Thu Sum Vầy 🌕', category: 'vietnam', color: '#0F1E36', hasGraphics: true, assets: rasterAssets('trung-thu'), textLight: true },
+  { id: 'graduation', label: 'Lễ Tốt Nghiệp 🎓', category: 'event', color: '#0A192F', hasGraphics: true, assets: rasterAssets('graduation'), textLight: true },
+  { id: 'womens-day', label: '8 Tháng 3 Yêu Thương 🌸', category: 'event', color: '#FFF0F5', hasGraphics: true, assets: rasterAssets('womens-day') },
+  { id: 'birthday-cherry', label: 'Birthday Cherry 🍒', category: 'pinterest', color: '#FFF1F2', hasGraphics: true, assets: rasterAssets('birthday-cherry') },
+  { id: 'couple-rose', label: 'Couple Rose 🌹', category: 'event', color: '#4A0E17', hasGraphics: true, assets: rasterAssets('couple-rose'), textLight: true },
+  { id: 'wedding-gold', label: 'Wedding Gold ✦', category: 'event', color: '#FCF8ED', hasGraphics: true, assets: rasterAssets('wedding-gold') },
+  { id: 'kpop-neon', label: 'K-Pop Neon 💿', category: 'pinterest', color: '#3B0764', hasGraphics: true, assets: rasterAssets('kpop-neon'), textLight: true },
+  { id: 'polaroid-newspaper', label: 'Polaroid Newspaper 📰', category: 'pinterest', color: '#F7F5F0', hasGraphics: true, assets: rasterAssets('polaroid-newspaper') },
+  { id: 'holiday-celebration', label: 'Holiday Celebration 🎄', category: 'event', color: '#14532D', hasGraphics: true, assets: rasterAssets('holiday-celebration'), textLight: true },
   { id: 'ai-trung-thu', label: 'AI Trung Thu 🌕', category: 'vietnam', color: '#112A50', textLight: true, hasGraphics: true, artwork: 'assets/frames/trung-thu.png', layouts: ['4'] },
   { id: 'ai-graduation', label: 'AI Tốt Nghiệp 🎓', category: 'event', color: '#063A7A', textLight: true, hasGraphics: true, artwork: 'assets/frames/graduation.png', layouts: ['4'] },
   { id: 'ai-womens-day', label: 'AI 8 Tháng 3 🌸', category: 'event', color: '#EBA1A9', hasGraphics: true, artwork: 'assets/frames/womens-day.png', layouts: ['4'] },
@@ -104,10 +134,10 @@ const framesConfig = [
   { id: 'ai-kpop-neon', label: 'AI Main Character ✨', category: 'ai-art', color: '#AF3BEE', textLight: true, hasGraphics: true, artwork: 'assets/frames/kpop-neon.png', layouts: ['4'] },
   // 0. PINTEREST TRENDING GRAPHIC FRAMES 🌟 (Nơ Coquette, Scrapbook Washi, Vé máy bay, Chibi Bear, Phim cổ)
   { id: 'pin-coquette-bow', label: 'Coquette Ribbon 🎀', category: 'pinterest', color: '#FFF0F5', hasGraphics: true },
-  { id: 'pin-scrapbook-washi', label: 'Washi Scrapbook 📑', category: 'pinterest', color: '#FDFBF7', hasGraphics: true },
+  { id: 'pin-scrapbook-washi', label: 'Washi Scrapbook 📑', category: 'pinterest', color: '#FDFBF7', hasGraphics: true, assets: rasterAssets('scrapbook-washi') },
   { id: 'pin-korean-butter-bear', label: 'Chibi Butter Bear 🧸', category: 'pinterest', color: '#FFFBEB', hasGraphics: true },
-  { id: 'pin-flight-boarding-pass', label: 'Boarding Pass ✈️', category: 'pinterest', color: '#F8FAFC', hasGraphics: true },
-  { id: 'pin-vintage-cinema', label: 'Cinema Ticket 🎟️', category: 'pinterest', color: '#FEF3C7', hasGraphics: true },
+  { id: 'pin-flight-boarding-pass', label: 'Boarding Pass ✈️', category: 'pinterest', color: '#F8FAFC', hasGraphics: true, assets: rasterAssets('boarding-pass') },
+  { id: 'pin-vintage-cinema', label: 'Cinema Ticket 🎟️', category: 'pinterest', color: '#FEF3C7', hasGraphics: true, assets: rasterAssets('retro-cinema') },
   { id: 'pin-y2k-cyberstar', label: 'Y2K Cyber Star 💿', category: 'pinterest', color: '#0F172A', textLight: true, hasGraphics: true },
   { id: 'pin-tet-vietnam', label: 'Tết Giáp Thìn 🏮', category: 'pinterest', color: '#7F1D1D', textLight: true, hasGraphics: true },
   { id: 'pin-saigon-retro', label: 'Sài Gòn Vintage 📸', category: 'pinterest', color: '#D97706', textLight: true, hasGraphics: true },
@@ -154,7 +184,7 @@ const framesConfig = [
   { id: 'matcha-milk', label: 'Matcha Milk', category: 'k-studio', color: '#D8E2DC' },
 
   // 2. Y2K & CYBER AESTHETIC (Năm 2000, Kim loại, Phản quang, Neon)
-  { id: 'y2k-chrome', label: 'Silver Chrome', category: 'y2k', color: '#CBD5E1' },
+  { id: 'y2k-chrome', label: 'Silver Chrome', category: 'y2k', color: '#CBD5E1', hasGraphics: true, assets: rasterAssets('y2k-chrome') },
   { id: 'glitter-pink', label: 'Glitter Pink', category: 'y2k', color: '#FF70A6' },
   { id: 'bubblegum-y2k', label: 'Bubblegum Pop', category: 'y2k', color: '#FF99C8' },
   { id: 'cyber-matrix', label: 'Cyber Matrix', category: 'y2k', color: '#0D1117', textLight: true },
@@ -538,6 +568,30 @@ function handleSegmentationResult(result) {
   hasMask = true;
 }
 
+function getCenteredCaptureCrop(sourceWidth, sourceHeight) {
+  const sourceAspect = sourceWidth / sourceHeight;
+  if (sourceAspect > CAMERA_CAPTURE_ASPECT_RATIO) {
+    // Keep both dimensions divisible by the 3:2 ratio; this avoids a
+    // near-3:2 canvas such as 1600 × 1067 on a 4:3 camera source.
+    const cropHeight = sourceHeight - (sourceHeight % 2);
+    const cropWidth = (cropHeight / 2) * 3;
+    return {
+      x: Math.round((sourceWidth - cropWidth) / 2),
+      y: Math.round((sourceHeight - cropHeight) / 2),
+      width: cropWidth,
+      height: cropHeight
+    };
+  }
+  const cropWidth = sourceWidth - (sourceWidth % 3);
+  const cropHeight = (cropWidth / 3) * 2;
+  return {
+    x: Math.round((sourceWidth - cropWidth) / 2),
+    y: Math.round((sourceHeight - cropHeight) / 2),
+    width: cropWidth,
+    height: cropHeight
+  };
+}
+
 function startRenderLoop() {
   if (renderLoopStarted) return;
   renderLoopStarted = true;
@@ -545,10 +599,11 @@ function startRenderLoop() {
     if (video.readyState >= 2) {
       const vw = video.videoWidth || 1280;
       const vh = video.videoHeight || 720;
+      const crop = getCenteredCaptureCrop(vw, vh);
 
-      if (liveCanvas.width !== vw || liveCanvas.height !== vh) {
-        liveCanvas.width = vw;
-        liveCanvas.height = vh;
+      if (liveCanvas.width !== crop.width || liveCanvas.height !== crop.height) {
+        liveCanvas.width = crop.width;
+        liveCanvas.height = crop.height;
         segCanvas.width = vw;
         segCanvas.height = vh;
       }
@@ -571,10 +626,10 @@ function startRenderLoop() {
       }
 
       liveCtx.save();
-      liveCtx.clearRect(0, 0, vw, vh);
+      liveCtx.clearRect(0, 0, crop.width, crop.height);
 
       if (state.aiSegmentation && state.background !== 'none' && hasMask) {
-        drawBackgroundToContext(liveCtx, vw, vh, state.background);
+        drawBackgroundToContext(liveCtx, crop.width, crop.height, state.background);
 
         segCtx.save();
         segCtx.clearRect(0, 0, vw, vh);
@@ -588,10 +643,10 @@ function startRenderLoop() {
         segCtx.filter = 'none';
         segCtx.restore();
 
-        liveCtx.drawImage(segCanvas, 0, 0, vw, vh);
+        liveCtx.drawImage(segCanvas, crop.x, crop.y, crop.width, crop.height, 0, 0, crop.width, crop.height);
       } else {
         liveCtx.filter = getCssFilterString(state.filter);
-        liveCtx.drawImage(video, 0, 0, vw, vh);
+        liveCtx.drawImage(video, crop.x, crop.y, crop.width, crop.height, 0, 0, crop.width, crop.height);
         liveCtx.filter = 'none';
       }
 
@@ -855,7 +910,44 @@ function renderPhotoPool() {
 }
 
 function getFrameGraphicOverlayHtml(frameId) {
-  if (frameId === 'pin-coquette-bow') {
+  if (frameId === 'polaroid-onestep-film') {
+    // The original imported artwork has square/portrait cut-outs. Keep its
+    // signature OneStep camera while the responsive photo grid remains 3:2.
+    return `
+      <div class="onestep-film-camera" aria-hidden="true">
+        <svg viewBox="0 0 220 74" role="presentation">
+          <rect x="10" y="15" width="200" height="49" rx="7" fill="#F4F1EA" stroke="#B8B5AE" stroke-width="3"/>
+          <rect x="29" y="7" width="48" height="17" rx="3" fill="#E2DED5" stroke="#AAA69E" stroke-width="2"/>
+          <rect x="166" y="22" width="25" height="20" rx="3" fill="#292A2C"/>
+          <rect x="171" y="26" width="15" height="12" rx="2" fill="#F9F6EE"/>
+          <circle cx="110" cy="39" r="25" fill="#242528" stroke="#737477" stroke-width="4"/>
+          <circle cx="110" cy="39" r="15" fill="#0D1012" stroke="#B7B9B7" stroke-width="3"/>
+          <circle cx="104" cy="33" r="5" fill="#667F88" opacity=".9"/>
+          <circle cx="49" cy="43" r="7" fill="#E93434"/>
+          <rect x="76" y="55" width="68" height="4" rx="2" fill="#D2CEC5"/>
+        </svg>
+        <span>ONE•STEP&nbsp; FILM</span>
+      </div>
+    `;
+  } else if (frameId === 'onestep-burgundy-bloom') {
+    // Preserve the camera-and-bloom character without reusing the legacy
+    // portrait/square image wells.
+    return `
+      <div class="burgundy-bloom-camera" aria-hidden="true">
+        <svg viewBox="0 0 220 82" role="presentation">
+          <path d="M24 30h35l10-13h82l10 13h35c8 0 14 6 14 14v24H10V44c0-8 6-14 14-14Z" fill="#F7EEE8" stroke="#BFA39A" stroke-width="3"/>
+          <rect x="158" y="37" width="24" height="18" rx="3" fill="#271A1A"/>
+          <circle cx="110" cy="48" r="26" fill="#242125" stroke="#746A68" stroke-width="4"/>
+          <circle cx="110" cy="48" r="16" fill="#0D1012" stroke="#D7C6BA" stroke-width="3"/>
+          <circle cx="104" cy="42" r="5" fill="#607C87"/>
+          <circle cx="43" cy="49" r="7" fill="#D61F37"/>
+          <g fill="#A20D2E" stroke="#F0B4B8" stroke-width="1.5"><circle cx="25" cy="16" r="8"/><circle cx="37" cy="11" r="8"/><circle cx="45" cy="21" r="8"/><circle cx="36" cy="30" r="8"/><circle cx="24" cy="27" r="8"/></g><circle cx="34" cy="20" r="5" fill="#F1C56A"/>
+          <g fill="#A20D2E" stroke="#F0B4B8" stroke-width="1.5"><circle cx="184" cy="15" r="7"/><circle cx="195" cy="11" r="7"/><circle cx="202" cy="20" r="7"/><circle cx="195" cy="28" r="7"/><circle cx="184" cy="25" r="7"/></g><circle cx="193" cy="20" r="4.5" fill="#F1C56A"/>
+        </svg>
+        <span>BURGUNDY BLOOM&nbsp; • &nbsp;ONESTEP</span>
+      </div>
+    `;
+  } else if (frameId === 'pin-coquette-bow') {
     return `
       <div class="decor-ribbon-top">
         <svg viewBox="0 0 100 36" class="decor-svg"><path fill="#FF69B4" d="M50 18 c-8-12 -25-15 -35-5 c-10 10 -4 24 15 15 c8 -4 15 -8 20 -10 c5 2 12 6 20 10 c19 9 25 -5 15 -15 c-10 -10 -27 -7 -35 5 z"/><circle cx="50" cy="18" r="4.5" fill="#FF1493"/><path d="M47 20 c-4 7 -9 14 -17 15 c-1.5 0 -1.5 -1.5 0 -3 c5 -4 10 -10 14 -14 z M53 20 c4 7 9 14 17 15 c1.5 0 1.5 -1.5 0 -3 c-5 -4 -10 -10 -14 -14 z" fill="#FF69B4"/></svg>
@@ -1008,16 +1100,26 @@ function updateStripPreview() {
   if (frameCfg && frameCfg.textLight) {
     stripPreview.classList.add('frame-text-light');
   }
+  const useResponsiveWells = Boolean(frameCfg && USE_RESPONSIVE_3X2_WELLS && (frameCfg.assets || frameCfg.artwork));
+  stripPreview.classList.toggle('adaptive-raster-frame', useResponsiveWells);
+  if (useResponsiveWells) {
+    stripPreview.style.setProperty('--adaptive-frame-color', frameCfg.color || '#1B2430');
+  }
 
   // 4. Handle custom PNG frame or dynamic asset frame
-  const currentLayoutAsset = frameCfg && frameCfg.assets && frameCfg.assets[state.layout];
+  const currentLayoutAsset = !useResponsiveWells && frameCfg && frameCfg.assets
+    && (!frameCfg.layouts || frameCfg.layouts.includes(state.layout))
+    && frameCfg.assets[state.layout];
   const currentAssetSpec = currentLayoutAsset
     ? (FRAME_ASSET_SPECS[`${frameCfg.id}:${state.layout}`] || FRAME_ASSET_SPECS[state.layout])
     : null;
-  const currentArtworkSpec = frameCfg && frameCfg.artwork
+  const currentArtworkSpec = !useResponsiveWells && frameCfg && frameCfg.artwork
     ? ARTWORK_FRAME_SPECS[`${frameCfg.id}:${state.layout}`]
     : null;
-  const currentFrameSpec = fitFrameSpecToPhotoAspect(currentAssetSpec || currentArtworkSpec);
+  // Every viewfinder is a landscape 3:2 image. Raster artwork is allowed to
+  // have a square or portrait cut-out, but we rebuild that cut-out as a themed
+  // mat plus a centred 3:2 photo viewfinder (see normalizeFramePhotoWells).
+  const currentFrameSpec = currentAssetSpec || currentArtworkSpec;
   if (currentLayoutAsset) {
     stripPreview.classList.add('has-asset-frame');
   } else {
@@ -1043,7 +1145,7 @@ function updateStripPreview() {
     stripPreview.style.setProperty('background-size', '100% 100%', 'important');
     stripPreview.style.setProperty('background-position', 'center', 'important');
   }
-  if (frameCfg && frameCfg.artwork && (!frameCfg.layouts || frameCfg.layouts.includes(state.layout))) {
+  if (!useResponsiveWells && frameCfg && frameCfg.artwork && (!frameCfg.layouts || frameCfg.layouts.includes(state.layout))) {
     stripPreview.style.setProperty('background-image', `url('${frameCfg.artwork}')`, 'important');
     stripPreview.style.setProperty('background-size', 'cover', 'important');
     stripPreview.style.setProperty('background-position', 'center', 'important');
@@ -1077,6 +1179,13 @@ function updateStripPreview() {
     slotStatusIndicator.style.background = '#F4EEF9';
     slotStatusIndicator.style.color = '#795290';
   }
+
+  const slotMatsHtml = currentFrameSpec && currentFrameSpec.wells
+    ? currentFrameSpec.wells.map(well => {
+      const wellVars = `--asset-well-x:${(well[0] / currentFrameSpec.size[0]) * 100}%;--asset-well-y:${(well[1] / currentFrameSpec.size[1]) * 100}%;--asset-well-w:${(well[2] / currentFrameSpec.size[0]) * 100}%;--asset-well-h:${(well[3] / currentFrameSpec.size[1]) * 100}%;--frame-matte:${frameCfg.color || '#1B2430'};`;
+      return `<span class="strip-slot-matte" style="${wellVars}" aria-hidden="true"></span>`;
+    }).join('')
+    : '';
 
   const slotsHtml = state.slotAssignments.map((photoId, idx) => {
     const photo = state.photoPool.find(p => p.id === photoId);
@@ -1113,13 +1222,16 @@ function updateStripPreview() {
     <span class="placed-sticker" style="left:${s.x}%; top:${s.y}%; transform: translate(-50%, -50%);">${s.emoji}</span>
   `).join('');
 
-  const graphicsHtml = getFrameGraphicOverlayHtml(state.frame);
+  // Raster overlays already contain their decorations. Adding the CSS artwork a
+  // second time would duplicate labels/stickers over the PNG frame.
+  const graphicsHtml = currentLayoutAsset ? '' : getFrameGraphicOverlayHtml(state.frame);
   const assetOverlayHtml = currentLayoutAsset
     ? `<img class="strip-frame-asset-overlay" src="${currentLayoutAsset}" alt="${escapeHtml(frameCfg ? frameCfg.label : 'Frame')}" />`
     : '';
 
   stripPreview.innerHTML = `
     <div class="strip-header">SNAPBOX STUDIO</div>
+    ${slotMatsHtml ? `<div class="strip-slot-mattes">${slotMatsHtml}</div>` : ''}
     <div class="strip-photos">${slotsHtml}</div>
     <div class="strip-footer">
       <div class="strip-caption">${escapeHtml(state.caption)}</div>
@@ -1249,24 +1361,15 @@ function drawImageCover(ctx, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height);
   const nw = img.width * r, nh = img.height * r;
   const dx = x + (w - nw) / 2, dy = y + (h - nh) / 2;
+  // Canvas does not clip drawImage automatically. Without this clip, the
+  // overhang produced by a cover crop can paint over the neighbouring slot or
+  // its frame artwork in exported files.
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
   ctx.drawImage(img, dx, dy, nw, nh);
-}
-
-function fitFrameSpecToPhotoAspect(spec) {
-  if (!spec) return null;
-  return {
-    size: spec.size,
-    slots: spec.slots.map(([x, y, width, height]) => {
-      const fittedWidth = Math.min(width, height * PHOTO_ASPECT_RATIO);
-      const fittedHeight = fittedWidth / PHOTO_ASPECT_RATIO;
-      return [
-        x + (width - fittedWidth) / 2,
-        y + (height - fittedHeight) / 2,
-        fittedWidth,
-        fittedHeight
-      ];
-    })
-  };
+  ctx.restore();
 }
 
 // Corner flourishes matching each themed frame, used only when the PNG artwork/asset for the
@@ -1805,19 +1908,17 @@ const FRAME_ASSET_SPECS = {
   'polaroid-onestep-film:2': { size: [1024, 1536], slots: [[178, 322, 668, 458], [178, 872, 668, 456]] },
   'polaroid-onestep-film:3': { size: [780, 2014], slots: [[206, 536, 398, 404], [206, 980, 398, 400], [208, 1420, 396, 402]] },
   'polaroid-onestep-film:4': { size: [1024, 1536], slots: [[382, 326, 260, 260], [382, 626, 260, 260], [382, 926, 260, 260], [382, 1224, 260, 260]] },
-  'onestep-burgundy-bloom:3': { size: [844, 1864], slots: [[241, 519, 393, 286], [241, 846, 393, 344], [241, 1230, 393, 334]] },
+  'onestep-burgundy-bloom:3': { size: [844, 1864], slots: [[240, 485, 398, 322], [240, 843, 398, 351], [240, 1230, 398, 338]] },
   'onestep-burgundy-bloom:1': { size: [954, 1648], slots: [[287, 464, 413, 894]] },
   // Measured from the transparent 16:9 windows in the rebuilt 2-cut artwork.
   'onestep-burgundy-bloom:2': { size: [941, 1672], slots: [[157, 554, 628, 380], [157, 995, 628, 405]] },
-  'onestep-burgundy-bloom:4': { size: [1024, 1536], slots: [[144, 483, 348, 346], [535, 483, 344, 346], [144, 891, 348, 359], [535, 891, 344, 359]] },
   'onestep-burgundy-bloom:6': { size: [1024, 1536], slots: [[257, 420, 238, 288], [531, 420, 237, 288], [257, 745, 238, 281], [531, 745, 237, 281], [257, 1060, 238, 278], [531, 1060, 237, 278]] },
-  'onestep-burgundy-bloom:8': { size: [844, 1863], slots: [[195, 472, 200, 241], [449, 472, 200, 241], [195, 757, 200, 241], [449, 757, 200, 241], [195, 1042, 200, 241], [449, 1042, 200, 241], [195, 1327, 200, 241], [449, 1327, 200, 241]] },
-  'onestep-burgundy-bloom:9': { size: [1024, 1536], slots: [[157, 482, 211, 219], [406, 482, 211, 219], [655, 482, 211, 219], [157, 746, 211, 219], [406, 746, 211, 219], [655, 746, 211, 219], [157, 1010, 211, 219], [406, 1010, 211, 219], [655, 1010, 211, 219]] },
+  'onestep-burgundy-bloom:8': { size: [844, 1863], slots: [[218, 485, 189, 266], [439, 485, 189, 266], [220, 784, 188, 272], [440, 784, 188, 271], [220, 1089, 188, 265], [441, 1089, 188, 265], [221, 1387, 187, 264], [441, 1387, 188, 264]] },
+  'onestep-burgundy-bloom:9': { size: [1024, 1536], slots: [[136, 433, 226, 268], [396, 433, 232, 268], [663, 431, 226, 270], [136, 736, 226, 254], [396, 735, 232, 254], [663, 735, 226, 254], [136, 1021, 226, 256], [396, 1021, 232, 254], [663, 1021, 226, 254]] },
   '1': { size: [900, 1100], slots: [[80, 150, 740, 740]] },
   '2': { size: [760, 1360], slots: [[60, 150, 640, 490], [60, 670, 640, 490]] },
   '3': { size: [720, 1860], slots: [[193, 521, 407, 337], [193, 901, 407, 338], [193, 1283, 407, 338]] },
   '4': { size: [700, 2300], slots: [[60, 140, 580, 445], [60, 615, 580, 445], [60, 1090, 580, 445], [60, 1565, 580, 445]] },
-  '4-grid': { size: [1160, 1320], slots: [[65, 140, 500, 480], [595, 140, 500, 480], [65, 650, 500, 480], [595, 650, 500, 480]] },
   '6': { size: [1160, 1750], slots: [[65, 140, 500, 440], [595, 140, 500, 440], [65, 610, 500, 440], [595, 610, 500, 440], [65, 1080, 500, 440], [595, 1080, 500, 440]] },
   '8': { size: [1160, 2150], slots: [[65, 140, 500, 410], [595, 140, 500, 410], [65, 580, 500, 410], [595, 580, 500, 410], [65, 1020, 500, 410], [595, 1020, 500, 410], [65, 1460, 500, 410], [595, 1460, 500, 410]] },
   '9': { size: [1350, 1480], slots: [[60, 140, 393, 370], [476, 140, 393, 370], [892, 140, 393, 370], [60, 540, 393, 370], [476, 540, 393, 370], [892, 540, 393, 370], [60, 940, 393, 370], [476, 940, 393, 370], [892, 940, 393, 370]] }
@@ -1836,6 +1937,50 @@ const ARTWORK_FRAME_SPECS = {
   'ai-kpop-neon:4': { size: [724, 2172], slots: [[112, 312, 500, 312], [112, 672, 500, 308], [112, 1032, 500, 308], [112, 1388, 500, 312]] }
 };
 
+// Source artwork was made with several square and portrait openings.  Those
+// were visually inconsistent with the camera's 3:2 capture, so retain each
+// original opening as a coloured mat and calculate the largest centred 3:2
+// viewfinder inside it.  Both the live DOM preview and the exported PNG use
+// these same values.
+function normalizeFramePhotoWells(spec) {
+  if (!spec || spec.wells) return spec;
+  spec.wells = spec.slots.map(slot => [...slot]);
+  spec.slots = spec.wells.map(([x, y, width, height]) => {
+    const inset = Math.min(10, Math.max(2, Math.round(Math.min(width, height) * 0.025)));
+    const usableWidth = Math.max(1, width - inset * 2);
+    const usableHeight = Math.max(1, height - inset * 2);
+    let photoWidth = usableWidth;
+    let photoHeight = photoWidth / PHOTO_ASPECT_RATIO;
+    if (photoHeight > usableHeight) {
+      photoHeight = usableHeight;
+      photoWidth = photoHeight * PHOTO_ASPECT_RATIO;
+    }
+    return [
+      Math.round(x + (width - photoWidth) / 2),
+      Math.round(y + (height - photoHeight) / 2),
+      Math.round(photoWidth),
+      Math.round(photoHeight)
+    ];
+  });
+  return spec;
+}
+
+Object.values(FRAME_ASSET_SPECS).forEach(normalizeFramePhotoWells);
+Object.values(ARTWORK_FRAME_SPECS).forEach(normalizeFramePhotoWells);
+
+function drawFrameWellMats(ctx, wells, frameColor) {
+  if (!wells) return;
+  ctx.save();
+  for (const [x, y, width, height] of wells) {
+    ctx.fillStyle = frameColor || '#1B2430';
+    ctx.fillRect(x, y, width, height);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+    ctx.lineWidth = Math.max(2, Math.round(Math.min(width, height) * 0.012));
+    ctx.strokeRect(x + ctx.lineWidth / 2, y + ctx.lineWidth / 2, width - ctx.lineWidth, height - ctx.lineWidth);
+  }
+  ctx.restore();
+}
+
 // ==================== HIGH RESOLUTION STRIP EXPORT (300 DPI) ====================
 async function generateHighResStrip() {
   const layoutCfg = layoutsConfig.find(l => l.id === state.layout) || layoutsConfig[3];
@@ -1843,12 +1988,15 @@ async function generateHighResStrip() {
   if (!assignedPhotos.length) return null;
 
   const frameCfg = framesConfig.find(f => f.id === state.frame) || framesConfig[0];
-  const hasAssetFrame = frameCfg && frameCfg.assets && frameCfg.assets[state.layout];
+  const useResponsiveWells = Boolean(frameCfg && USE_RESPONSIVE_3X2_WELLS && (frameCfg.assets || frameCfg.artwork));
+  const hasAssetFrame = !useResponsiveWells && frameCfg && frameCfg.assets
+    && (!frameCfg.layouts || frameCfg.layouts.includes(state.layout))
+    && frameCfg.assets[state.layout];
   const assetSpec = hasAssetFrame
-    ? fitFrameSpecToPhotoAspect(FRAME_ASSET_SPECS[`${frameCfg.id}:${state.layout}`] || FRAME_ASSET_SPECS[state.layout])
+    ? (FRAME_ASSET_SPECS[`${frameCfg.id}:${state.layout}`] || FRAME_ASSET_SPECS[state.layout])
     : null;
-  const artworkSpec = frameCfg && frameCfg.artwork
-    ? fitFrameSpecToPhotoAspect(ARTWORK_FRAME_SPECS[`${frameCfg.id}:${state.layout}`])
+  const artworkSpec = !useResponsiveWells && frameCfg && frameCfg.artwork
+    ? ARTWORK_FRAME_SPECS[`${frameCfg.id}:${state.layout}`]
     : null;
 
   if (assetSpec) {
@@ -1862,7 +2010,17 @@ async function generateHighResStrip() {
     ctx.fillStyle = frameCfg.color || '#1B2430';
     ctx.fillRect(0, 0, canvasW, canvasH);
 
-    // 2. Draw user photos inside cutouts
+    // 2. The supplied raster frame is a visual base. Some source PNGs have a
+    // baked-in checkerboard rather than genuine transparent holes, so drawing
+    // it *after* the photos would hide every photo in the affected layouts.
+    const overlayImg = await loadImage(frameCfg.assets[state.layout]);
+    ctx.drawImage(overlayImg, 0, 0, canvasW, canvasH);
+
+    // Mask each legacy opening with the new designed mat before the 3:2 photo
+    // is placed. This also hides checkerboard pixels baked into older PNGs.
+    drawFrameWellMats(ctx, assetSpec.wells, frameCfg.color);
+
+    // 3. Draw user photos on top, clipped exactly to their 3:2 viewfinders.
     for (let i = 0; i < assetSpec.slots.length; i++) {
       const [sx, sy, sw, sh] = assetSpec.slots[i];
       const photoId = state.slotAssignments[i];
@@ -1875,10 +2033,6 @@ async function generateHighResStrip() {
         ctx.fillRect(sx, sy, sw, sh);
       }
     }
-
-    // 3. Draw high-res overlay artwork on top
-    const overlayImg = await loadImage(frameCfg.assets[state.layout]);
-    ctx.drawImage(overlayImg, 0, 0, canvasW, canvasH);
 
     // 4. Draw stickers
     for (const s of state.stickers) {
@@ -1900,6 +2054,7 @@ async function generateHighResStrip() {
     const ctx = exportCanvas.getContext('2d');
     const artwork = await loadImage(frameCfg.artwork);
     ctx.drawImage(artwork, 0, 0, canvasW, canvasH);
+    drawFrameWellMats(ctx, artworkSpec.wells, frameCfg.color);
 
     for (let i = 0; i < artworkSpec.slots.length; i++) {
       const [x, y, width, height] = artworkSpec.slots[i];
@@ -1932,14 +2087,14 @@ async function generateHighResStrip() {
   if (state.frame === 'custom' && state.customFrameUrl) {
     const customImg = await loadImage(state.customFrameUrl);
     ctx.drawImage(customImg, 0, 0, canvasW, canvasH);
-  } else if (frameCfg && frameCfg.artwork && (!frameCfg.layouts || frameCfg.layouts.includes(state.layout))) {
+  } else if (!useResponsiveWells && frameCfg && frameCfg.artwork && (!frameCfg.layouts || frameCfg.layouts.includes(state.layout))) {
     // The frame's designed layout: draw its painted artwork full-bleed, same as the live preview.
     const artImg = await loadImage(frameCfg.artwork);
     drawImageCover(ctx, artImg, 0, 0, canvasW, canvasH);
-  } else if (frameCfg && frameCfg.artwork) {
+  } else if (!useResponsiveWells && frameCfg && frameCfg.artwork) {
     // Any other layout: keep the same theme via a matching drawn frame instead of losing it.
     drawAdaptiveThemedFrame(ctx, canvasW, canvasH, frameCfg);
-  } else if (frameCfg && frameCfg.assets && !hasAssetFrame) {
+  } else if (!useResponsiveWells && frameCfg && frameCfg.assets && !hasAssetFrame) {
     // A raster-asset frame with no PNG for this layout: same adaptive fallback.
     drawAdaptiveThemedFrame(ctx, canvasW, canvasH, frameCfg);
   } else {
@@ -2188,6 +2343,13 @@ function setupEventListeners() {
     const btn = e.target.closest('[data-layout]');
     if (!btn || state.busy) return;
     state.layout = btn.dataset.layout;
+    const selectedFrame = framesConfig.find(f => f.id === state.frame);
+    // Do not leave a removed Burgundy Bloom variant on the stage after the
+    // user switches to 1, 8, or 9 photos. Fall back to the neutral studio
+    // frame, which supports every layout.
+    if (selectedFrame && selectedFrame.hideWhenUnsupported && !frameSupportsLayout(selectedFrame, state.layout)) {
+      state.frame = 'photoism-navy';
+    }
     renderLayoutPicker();
     renderFramePicker();
     syncSlotAssignments();
@@ -2539,8 +2701,6 @@ function getLayoutMiniIcon(id) {
       return `<span class="layout-mini-icon" style="flex-direction:column; gap:1px;"><i class="cell" style="width:11px; height:3.5px;"></i><i class="cell" style="width:11px; height:3.5px;"></i><i class="cell" style="width:11px; height:3.5px;"></i></span>`;
     case '4':
       return `<span class="layout-mini-icon" style="flex-direction:column; gap:1px;"><i class="cell" style="width:9px; height:2.5px;"></i><i class="cell" style="width:9px; height:2.5px;"></i><i class="cell" style="width:9px; height:2.5px;"></i><i class="cell" style="width:9px; height:2.5px;"></i></span>`;
-    case '4-grid':
-      return `<span class="layout-mini-icon" style="display:grid; grid-template-columns:1fr 1fr; gap:1.5px;"><i class="cell" style="width:6px; height:6px;"></i><i class="cell" style="width:6px; height:6px;"></i><i class="cell" style="width:6px; height:6px;"></i><i class="cell" style="width:6px; height:6px;"></i></span>`;
     case '6':
       return `<span class="layout-mini-icon" style="display:grid; grid-template-columns:1fr 1fr; gap:1px;"><i class="cell" style="width:6px; height:4px;"></i><i class="cell" style="width:6px; height:4px;"></i><i class="cell" style="width:6px; height:4px;"></i><i class="cell" style="width:6px; height:4px;"></i><i class="cell" style="width:6px; height:4px;"></i><i class="cell" style="width:6px; height:4px;"></i></span>`;
     case '8':
@@ -2571,8 +2731,12 @@ function renderLayoutPicker() {
 // thuần (không artwork/assets) luôn khớp mọi bố cục vì tự vẽ lại theo tỉ lệ.
 function frameSupportsLayout(frameCfg, layoutId) {
   if (!frameCfg) return true;
+  if (frameCfg.hideWhenUnsupported && frameCfg.layouts && !frameCfg.layouts.includes(layoutId)) return false;
+  if (USE_RESPONSIVE_3X2_WELLS && (frameCfg.assets || frameCfg.artwork)) return true;
   if (frameCfg.artwork) return !frameCfg.layouts || frameCfg.layouts.includes(layoutId);
-  if (frameCfg.assets) return Boolean(frameCfg.assets[layoutId]);
+  if (frameCfg.assets) {
+    return (!frameCfg.layouts || frameCfg.layouts.includes(layoutId)) && Boolean(frameCfg.assets[layoutId]);
+  }
   return true;
 }
 
@@ -2580,9 +2744,10 @@ function frameSupportsLayout(frameCfg, layoutId) {
 // khớp mọi bố cục (không giới hạn).
 function getFrameNativeLayoutLabels(frameCfg) {
   if (!frameCfg) return null;
+  if (USE_RESPONSIVE_3X2_WELLS && (frameCfg.assets || frameCfg.artwork) && !frameCfg.hideWhenUnsupported) return null;
   let ids = null;
   if (frameCfg.artwork) ids = frameCfg.layouts || null;
-  else if (frameCfg.assets) ids = Object.keys(frameCfg.assets);
+  else if (frameCfg.assets) ids = frameCfg.layouts || Object.keys(frameCfg.assets);
   if (!ids) return null;
   return ids.map(id => (layoutsConfig.find(l => l.id === id) || {}).label || id);
 }
@@ -2642,12 +2807,13 @@ function renderFramePicker(category = currentFrameCategory, searchTerm = current
   });
 
   // Lọc bớt khung không có thiết kế cho bố cục đang chọn (bật mặc định, có thể tắt).
-  const hiddenByLayoutCount = frameLayoutFilterEnabled
-    ? categoryAndSearchFiltered.filter(f => !frameSupportsLayout(f, state.layout)).length
-    : 0;
-  const filtered = frameLayoutFilterEnabled
-    ? categoryAndSearchFiltered.filter(f => frameSupportsLayout(f, state.layout))
-    : categoryAndSearchFiltered;
+  const mustHideForLayout = f => f.hideWhenUnsupported && !frameSupportsLayout(f, state.layout);
+  const hiddenByLayoutCount = categoryAndSearchFiltered.filter(f =>
+    mustHideForLayout(f) || (frameLayoutFilterEnabled && !frameSupportsLayout(f, state.layout))
+  ).length;
+  const filtered = categoryAndSearchFiltered.filter(f =>
+    !mustHideForLayout(f) && (!frameLayoutFilterEnabled || frameSupportsLayout(f, state.layout))
+  );
 
   updateFrameLayoutFilterBar(hiddenByLayoutCount);
 

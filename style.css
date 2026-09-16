@@ -148,7 +148,7 @@
 .strip.frame-pin-y2k-matrix-glitch .strip-header, .strip.frame-pin-y2k-matrix-glitch .strip-footer { color: #86EFAC !important; }
 
 /* Raster-artwork frames only ship a PNG overlay for their designed layout(s). On any other
-   layout (4-grid, 6, 8, 9, or a mismatched count) fall back to a same-theme drawn frame instead
+   layout (6, 8, 9, or a mismatched count) fall back to a same-theme drawn frame instead
    of the plain default box, so the theme never disappears when the layout changes. */
 .frame-polaroid-onestep-film, .strip.frame-polaroid-onestep-film {
   background: #111214 repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0, rgba(255,255,255,0.08) 3px, transparent 3px, transparent 26px) !important;
@@ -310,7 +310,8 @@ body {
   overflow: hidden;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
+  /* Match the 3:2 file captured from DSLR/mirrorless-style photobooths. */
+  aspect-ratio: 3 / 2;
   background: #110e1a;
   border-radius: var(--radius-lg);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
@@ -828,7 +829,7 @@ body {
 .pool-photo-card {
   width: 90px;
   min-width: 90px;
-  aspect-ratio: 1.33;
+  aspect-ratio: 3 / 2;
   border-radius: 10px;
   overflow: hidden;
   position: relative;
@@ -1028,6 +1029,97 @@ body {
   position: relative;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 }
+
+/* Replacement design for imported raster frames whose original photo holes
+   were not 3:2. The decoration stays themed, while every photo cell is the
+   native responsive 3:2 grid used by the rest of the studio. */
+.strip.adaptive-raster-frame {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--adaptive-frame-color) 82%, white), var(--adaptive-frame-color) 58%, color-mix(in srgb, var(--adaptive-frame-color) 78%, black)) !important;
+  border: 3px solid color-mix(in srgb, var(--adaptive-frame-color) 52%, white) !important;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.18), inset 0 0 22px rgba(0, 0, 0, 0.18), 0 12px 28px rgba(0, 0, 0, 0.28) !important;
+}
+.strip.adaptive-raster-frame .strip-slot {
+  border-color: rgba(255, 255, 255, 0.88) !important;
+  border-radius: 3px;
+}
+.strip.adaptive-raster-frame .strip-header,
+.strip.adaptive-raster-frame .strip-footer {
+  padding-inline: 4px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+/* OneStep Film Strip keeps its camera identity even in responsive mode. Its
+   old PNG windows were not 3:2, so the camera is recreated as decoration and
+   never occupies or constrains a photo cell. */
+.strip.frame-polaroid-onestep-film.adaptive-raster-frame {
+  background: #111214 repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0, rgba(255,255,255,0.08) 3px, transparent 3px, transparent 26px) !important;
+  border: 3px solid #F4F1EA !important;
+  box-shadow: inset 0 0 0 6px #111214, 0 10px 26px rgba(0,0,0,0.4) !important;
+  color: #F4F1EA !important;
+  padding: 58px 18px 22px !important;
+}
+.strip.frame-polaroid-onestep-film.adaptive-raster-frame .strip-photos {
+  border-inline: 7px dotted rgba(244, 241, 234, 0.75);
+  padding-inline: 7px;
+}
+.strip.frame-polaroid-onestep-film.adaptive-raster-frame .strip-slot {
+  border-color: #F4F1EA !important;
+  border-radius: 1px;
+}
+.onestep-film-camera {
+  position: absolute;
+  z-index: 7;
+  top: 5px;
+  left: 50%;
+  width: min(82%, 174px);
+  transform: translateX(-50%);
+  text-align: center;
+  color: #F4F1EA;
+  font: 800 5.5px 'DM Mono', monospace;
+  letter-spacing: 1.2px;
+  line-height: 1;
+}
+.onestep-film-camera svg {
+  display: block;
+  width: 100%;
+  height: 43px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+}
+.onestep-film-camera span { display: block; margin-top: -1px; }
+
+/* Burgundy Bloom gets the same safe 3:2 layout treatment while retaining its
+   cream OneStep camera and crimson flower ornaments. */
+.strip.frame-onestep-burgundy-bloom.adaptive-raster-frame {
+  background: linear-gradient(160deg, #A61635 0%, #780016 55%, #4A000E 100%) !important;
+  border: 3px solid #E8B4B8 !important;
+  box-shadow: inset 0 0 0 5px rgba(255, 222, 220, 0.18), inset 0 0 20px rgba(34, 0, 7, 0.45), 0 10px 26px rgba(0,0,0,0.35) !important;
+  color: #FCE8EA !important;
+  padding: 63px 18px 23px !important;
+}
+.strip.frame-onestep-burgundy-bloom.adaptive-raster-frame .strip-slot {
+  border-color: #F7D7D9 !important;
+  border-radius: 2px;
+}
+.burgundy-bloom-camera {
+  position: absolute;
+  z-index: 7;
+  top: 4px;
+  left: 50%;
+  width: min(88%, 186px);
+  transform: translateX(-50%);
+  text-align: center;
+  color: #FFE8E5;
+  font: 800 5px 'DM Mono', monospace;
+  letter-spacing: 0.85px;
+  line-height: 1;
+}
+.burgundy-bloom-camera svg {
+  display: block;
+  width: 100%;
+  height: 48px;
+  filter: drop-shadow(0 2px 3px rgba(30, 0, 5, 0.45));
+}
+.burgundy-bloom-camera span { display: block; margin-top: -1px; }
 
 .strip.frame-changing {
   transform: scale(0.98);
@@ -1246,8 +1338,6 @@ body {
 .strip.layout-3 { padding: 14px 12px 18px; }
 
 .strip.layout-4 { padding: 14px 12px 18px; }
-
-.strip.layout-4-grid { padding: 14px 14px 18px; }
 
 .strip.layout-6 { padding: 14px 12px 18px; }
 
@@ -3247,22 +3337,44 @@ body {
   height: 100%;
   object-fit: fill;
   pointer-events: none;
-  z-index: 6;
+  /* A number of supplied "transparent" frame PNGs contain a baked-in
+     checkerboard instead of alpha. Keep the asset behind calibrated photo
+     slots so that checkerboard can never cover the user's photos. */
+  z-index: 1;
 }
 
 /* Asset frames use their PNG's exact transparent-window coordinates. This avoids
    the drift caused by padding and grid gaps in long film-strip layouts. */
-.strip.has-positioned-asset .strip-photos {
+.strip.has-positioned-asset .strip-photos,
+.strip.has-positioned-artwork .strip-photos {
   position: absolute;
   inset: 0;
   display: block !important;
   width: auto;
+  z-index: 3;
+}
+.strip-slot-mattes {
+  position: absolute;
+  inset: 0;
   z-index: 2;
+  pointer-events: none;
+}
+.strip-slot-matte {
+  position: absolute;
+  left: var(--asset-well-x);
+  top: var(--asset-well-y);
+  width: var(--asset-well-w);
+  height: var(--asset-well-h);
+  box-sizing: border-box;
+  background: var(--frame-matte);
+  border: clamp(1px, 0.18vw, 3px) solid rgba(255, 255, 255, 0.42);
+  box-shadow: inset 0 0 0 clamp(1px, 0.12vw, 2px) rgba(0, 0, 0, 0.14);
 }
 .strip.has-positioned-asset {
   border: 0 !important;
 }
-.strip.has-positioned-asset .strip-slot {
+.strip.has-positioned-asset .strip-slot,
+.strip.has-positioned-artwork .strip-slot {
   position: absolute;
   left: var(--asset-slot-x);
   top: var(--asset-slot-y);
@@ -3273,19 +3385,23 @@ body {
   border-radius: 0 !important;
   box-shadow: none !important;
 }
-.strip.has-positioned-asset .strip-slot.active-slot {
+.strip.has-positioned-asset .strip-slot.active-slot,
+.strip.has-positioned-artwork .strip-slot.active-slot {
   outline: 2px solid var(--studio-pink);
   outline-offset: -2px;
   transform: none;
 }
-.strip.has-positioned-asset .strip-slot.empty-slot {
+.strip.has-positioned-asset .strip-slot.empty-slot,
+.strip.has-positioned-artwork .strip-slot.empty-slot {
   border: 1.5px dashed rgba(255, 255, 255, 0.72) !important;
   background: rgba(255, 255, 255, 0.10) !important;
 }
-.strip.has-positioned-asset .slot-index-tag {
+.strip.has-positioned-asset .slot-index-tag,
+.strip.has-positioned-artwork .slot-index-tag {
   opacity: 0;
 }
-.strip.has-positioned-asset .strip-slot:hover .slot-index-tag {
+.strip.has-positioned-asset .strip-slot:hover .slot-index-tag,
+.strip.has-positioned-artwork .strip-slot:hover .slot-index-tag {
   opacity: 1;
 }
 
@@ -3400,7 +3516,6 @@ body {
 /* Burgundy Bloom has individual transparent overlays for every supported layout. */
 .strip.frame-onestep-burgundy-bloom.has-asset-frame.layout-1 { width: 216px; aspect-ratio: 954 / 1648; padding: 0 !important; display: block; }
 .strip.frame-onestep-burgundy-bloom.has-asset-frame.layout-2 { width: 205px; aspect-ratio: 941 / 1672; padding: 0 !important; display: block; }
-.strip.frame-onestep-burgundy-bloom.has-asset-frame.layout-4 { width: 270px; aspect-ratio: 1024 / 1536; padding: 0 !important; display: block; }
 .strip.frame-onestep-burgundy-bloom.has-asset-frame.layout-6 { width: 270px; aspect-ratio: 1024 / 1536; padding: 0 !important; display: block; }
 .strip.frame-onestep-burgundy-bloom.has-asset-frame.layout-8 { width: 230px; aspect-ratio: 844 / 1863; padding: 0 !important; display: block; }
 .strip.frame-onestep-burgundy-bloom.has-asset-frame.layout-9 { width: 270px; aspect-ratio: 1024 / 1536; padding: 0 !important; display: block; }
@@ -3415,19 +3530,6 @@ body {
 }
 .strip.has-asset-frame.layout-4 .strip-slot {
   aspect-ratio: 580 / 445;
-}
-
-.strip.has-asset-frame.layout-4-grid {
-  width: 250px;
-  aspect-ratio: 1160 / 1320;
-  padding: 6.06% 5.60% 9.85% 5.60% !important;
-}
-.strip.has-asset-frame.layout-4-grid .strip-photos {
-  grid-template-columns: repeat(2, 1fr);
-  gap: 2.27%;
-}
-.strip.has-asset-frame.layout-4-grid .strip-slot {
-  aspect-ratio: 500 / 540;
 }
 
 .strip.has-asset-frame.layout-6 {
@@ -3470,16 +3572,25 @@ body {
 }
 
 /* Ensure clean slot border for asset frames so photos fit snugly inside cutout windows */
-.strip.has-asset-frame .strip-slot {
+.strip.has-asset-frame:not(.has-positioned-asset) .strip-slot {
   border: 2px solid rgba(255, 255, 255, 0.4) !important;
   border-radius: 2px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-.strip.has-asset-frame .strip-slot.empty-slot {
+.strip.has-asset-frame:not(.has-positioned-asset) .strip-slot.empty-slot {
   border: 1.5px dashed rgba(255, 255, 255, 0.8) !important;
   background: rgba(0, 0, 0, 0.25) !important;
   color: #fff !important;
+}
+
+/* Imported PNG files do not all share the dimensions used by their historical
+   coordinate maps. Preserve the artwork coordinates, but let each photo cell
+   derive its height from its displayed width so it is always a true 3:2 well. */
+.strip.has-positioned-asset .strip-slot,
+.strip.has-positioned-artwork .strip-slot {
+  height: auto !important;
+  aspect-ratio: 3 / 2 !important;
 }
 
 /* Pixel-positioned raster frames must expose their full border box as the
@@ -3616,6 +3727,6 @@ body {
   }
   .camera-screen {
     height: auto;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 3 / 2;
   }
 }
