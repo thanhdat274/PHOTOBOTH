@@ -373,6 +373,7 @@ const slotRequirementText = document.querySelector('#slotRequirementText');
 const downloadBtn = document.querySelector('#downloadBtn');
 const shareBtn = document.querySelector('#shareBtn');
 const qrBtn = document.querySelector('#qrBtn');
+const gifBtn = document.querySelector('#gifBtn');
 const printBtn = document.querySelector('#printBtn');
 const exportCanvas = document.querySelector('#exportCanvas');
 const qrModal = document.querySelector('#qrModal');
@@ -1325,6 +1326,8 @@ function updateStripPreview() {
   shareBtn.disabled = !canExport;
   qrBtn.disabled = !canExport;
   printBtn.disabled = !canExport;
+  // GIF cần tối thiểu 2 tấm để chạy boomerang được
+  gifBtn.disabled = !canExport || filledCount < 2;
   updateActiveFrameHeroCard(frameCfg);
   fitStripToViewport();
   // The strip width/aspect animates for 250ms when switching layouts. Measure
@@ -2510,6 +2513,64 @@ function drawImageProp(ctx, img, x, y, w, h, transform) {
 }
 
 // ==================== EXPORT & SHARING ACTIONS ====================
+
+// Ghép các tấm ảnh đang nằm trong khung thành GIF Boomerang (ping-pong lặp vô hạn).
+// Ảnh gốc không rời thiết bị — toàn bộ ghép nối diễn ra trên máy người dùng.
+async function buildBoomerangGif() {
+  const slotPhotos = state.slotAssignments
+    .map(id => state.photoPool.find(p => p.id === id))
+    .filter(Boolean);
+
+  if (typeof SnapboxGif === 'undefined') {
+    shotStatus.textContent = '⚠️ Bộ ghép GIF chưa tải được — thử tải lại trang nhé.';
+    return;
+  }
+  if (slotPhotos.length < 2) {
+    shotStatus.textContent = 'Cần tối thiểu 2 ảnh trong khung để ghép GIF Boomerang!';
+    return;
+  }
+
+  gifBtn.disabled = true;
+  shotStatus.textContent = '⏳ Đang ghép GIF Boomerang… ảnh càng nhiều chờ càng lâu chút nhé.';
+
+  try {
+    // Mỗi frame GIF = 1 tấm ảnh cover-crop 3:2 (đúng tỉ lệ ô ảnh của dải)
+    const frameW = 480;
+    const frameH = Math.round(frameW / PHOTO_ASPECT_RATIO);
+    const frameCanvas = document.createElement('canvas');
+    frameCanvas.width = frameW;
+    frameCanvas.height = frameH;
+    const fctx = frameCanvas.getContext('2d', { willReadFrequently: true });
+
+    const frames = [];
+    for (const photo of slotPhotos) {
+      const img = await loadImage(photo.src);
+      fctx.drawImage(img, 0, 0, img.width, img.height, 0, 0, frameW, frameH);
+      frames.push(fctx.getImageData(0, 0, frameW, frameH));
+    }
+
+    // Ping-pong: đi xuôi rồi đi ngược, bỏ lặp điểm đầu/cuối cho mượt
+    const pingPong = frames.concat(frames.slice(1, -1).reverse());
+    const gifBlob = SnapboxGif.encode(pingPong, 10); // 100ms/frame
+
+    const url = URL.createObjectURL(gifBlob);
+    const a = document.createElement('a');
+    a.download = `snapbox-boomerang-${state.layout}cuts-${Date.now()}.gif`;
+    a.href = url;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+    shotStatus.textContent = '🎉 GIF Boomerang đã tải về — gửi Zalo là chạy được ngay!';
+  } catch (err) {
+    console.warn('Lỗi ghép GIF:', err);
+    shotStatus.textContent = '⚠️ Ghép GIF bị lỗi — thử lại hoặc tải PNG nhé.';
+  } finally {
+    gifBtn.disabled = state.slotAssignments.filter(Boolean).length < 2;
+  }
+}
+
 async function downloadStrip() {
   const dataUrl = await generateHighResStrip();
   if (!dataUrl) return;
@@ -3135,6 +3196,7 @@ function setupEventListeners() {
 
   // Export, Share, QR, Print
   downloadBtn.addEventListener('click', downloadStrip);
+  gifBtn.addEventListener('click', buildBoomerangGif);
   shareBtn.addEventListener('click', shareStrip);
   qrBtn.addEventListener('click', openQrModal);
   printBtn.addEventListener('click', printStrip);

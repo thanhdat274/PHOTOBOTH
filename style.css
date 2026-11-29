@@ -2477,6 +2477,7 @@ body {
   border: 1.5px solid var(--studio-border);
   border-radius: 10px;
   padding: 9px;
+  min-height: 40px; /* đủ to bấm bằng ngón tay trên mobile */
   font: 800 11px 'Plus Jakarta Sans', sans-serif;
   color: var(--studio-dark);
   cursor: pointer;
