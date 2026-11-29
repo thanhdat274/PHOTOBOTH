@@ -644,8 +644,9 @@
     <!-- Canvas phụ để render ảnh xuất HD 300 DPI -->
     <canvas id="exportCanvas" hidden></canvas>
     
-    <!-- Bộ ghép GIF thuần JS (nút GIF Boomerang) — nạp trước app.js -->
+    <!-- Bộ ghép GIF thuần JS (nút GIF Boomerang) + module in ảnh — nạp trước app.js -->
     <script src="gif-encoder.js?v=20261129-gif-v1"></script>
-    <script type="module" src="app.js?v=20261129-pose-v1"></script>
+    <script src="print-utils.js?v=20261129-print-v1"></script>
+    <script type="module" src="app.js?v=20261129-print-v1"></script>
   </body>
 </html>

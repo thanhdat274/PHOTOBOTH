@@ -2725,27 +2725,12 @@ async function openQrModal() {
   refreshLucideIcons();
 }
 
+// In ảnh — logic dựng canvas in (in đôi dải 2×6 trên giấy 4×6) nằm ở print-utils.js
 async function printStrip() {
   const dataUrl = await generateHighResStrip();
   if (!dataUrl) return;
-  const printWindow = window.open('', '_blank');
-  if (!printWindow) return;
-  printWindow.document.write(`
-    <html>
-      <head>
-        <title>In ảnh Photobooth</title>
-        <style>
-          body { margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #fff; }
-          img { max-height: 96vh; max-width: 96vw; object-fit: contain; }
-          @media print { body { margin: 0; } img { width: 100%; height: auto; } }
-        </style>
-      </head>
-      <body>
-        <img src="${dataUrl}" onload="window.print(); window.close();" />
-      </body>
-    </html>
-  `);
-  printWindow.document.close();
+  if (typeof SnapboxPrint === 'undefined') return; // module in chưa nạp — bỏ qua im lặng
+  await SnapboxPrint.printStrip(dataUrl, state.layout);
 }
 
 // ==================== EVENT HANDLERS & SETUP ====================

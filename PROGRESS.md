@@ -13,7 +13,7 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + gói kiosk + GIF Boomerang + pose prompt/giọng đọc.
 
-### Giai đoạn đang làm — chưa có (sẽ chọn từ backlog đầu GĐ006)
+### Giai đoạn đang làm — chưa có (sẽ chọn từ backlog đầu GĐ007)
 
 ### Các giai đoạn đã xong gần đây:
 
@@ -22,13 +22,15 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + gói kiosk + GIF Boomerang + po
 - **GĐ003 — GIF Boomerang (backlog #1):** file mới `gif-encoder.js` (GIF89a thuần JS — không thêm CDN); nút "GIF Boomerang" trong tab Xuất ảnh ghép các ảnh đang trong khung thành GIF ping-pong lặp vô hạn (frame 480×320 cover-crop 3:2, delay 100ms, bảng màu thích nghi 255 màu + LZW); nút bật khi ≥2 ảnh, mờ khi <2. Test: roundtrip encoder qua decoder tham chiếu (Node) + ImageDecoder của Chrome decode đủ 6 frame pixel khác nhau + tải file `.gif` thành công desktop & mobile.
 - **GĐ004 — Pose prompt + giọng đọc (backlog #1):** chip `#posePromptChip` trên live view hiện 1 trong 14 dáng gợi ý tiếng Việt mỗi lần đếm ngược (không lặp liền trước, ẩn khi xong/hủy, `pointer-events: none`, nằm dưới hàng badge); SpeechSynthesis vi-VN đọc dáng khi bắt đầu đếm, đọc số "Ba… Hai…" giữa đường, hô "Cười lên nào!" ở giây cuối — **chỉ đọc khi máy có giọng vi**, không có thì giữ beep (degrade sạch); giọng gắn theo nút Âm thanh; Esc hủy = `speechSynthesis.cancel()`. Test: mock voice + fake utterance (Chrome từ chối voice giả trên class thật), 8/8 desktop + 2/2 mobile + hồi quy GĐ003 17/17; chip dời từ top 14→58px sau khi thấy đè badge Khung trên mobile.
 - **GĐ005 — Rà UI tổng thể + dọn CSS chết (backlog #8):** audit toàn bộ class selector trong style.css (433) đối chiếu tham chiếu thật trong index.html/app.js/gif-encoder.js → xóa 42 rule chỉ chứa selector chết (~6,8 KB, gồm các nhánh khung cũ không còn code sinh: bunny/gothic/mermaid/matcha/camcorder/hoian/wide…, `film-perforations`, `ticket-cutout-*`); style.css 4.026→3.668 dòng, 124→116 KB; payload 348→341 KB. Đối chiếu pixel before/after 14 màn hình (2 viewport × main + 2 tab + 4 modal): khác biệt chỉ là nhiễu camera <1,4%, không vỡ gì; rà UI không tìm thấy lệch mới. Whitelist dùng thật còn lại: `selected`, `above`, `edge-left/right`, `has-asset-thumbnail`, `selected-in-slot` (ternary).
+- **GĐ006 — In đôi dải 2×6 trên giấy 4×6 (backlog #3):** file mới `print-utils.js` (IIFE gắn `window.SnapboxPrint`, nạp trước app.js) — bấm "In trực tiếp" ở bố cục '4' (2×6) tự động in ĐÔI: canvas 1200×1800 (giấy 4×6 @300 DPI) chứa 2 dải giống nhau + đường cắt đứt ✂ ở giữa; bố cục khác in đơn như cũ; thêm hint `@page size 4in 6in / 6in 8in` cho máy in ảnh photobooth. `printStrip` chuyển từ app.js sang module (app.js gọi `SnapboxPrint.printStrip(dataUrl, state.layout)` — app.js giảm còn 3.970 dòng). Bài học test: so hai nửa canvas đôi phải đối xứng offset quanh x=600 (so 610 với 0 là lệch 10px → sai dương giả).
 
 - **GĐ001 — Trình sửa sticker (A1):** bấm chọn, kéo di chuyển, đổi cỡ (−/+), xoay ±15°, xóa từng cái (✕/phím Delete), tự bỏ chọn; sticker lưu `size`/`rotation` theo % khung; xuất PNG giữ đúng cỡ/góc xoay ở cả 3 nhánh render.
 - **GĐ002 — Gói kiosk + khung Chuẩn Studio (A2–A5):** nút "Gửi qua Zalo/Mess." (Web Share API) + modal QR trung thực với cảnh báo localhost; lưu phiên (IndexedDB ảnh/khung/nền tự tải + localStorage cài đặt, khôi phục có chào mừng, dữ liệu rác tự lọc); phím tắt Space/Enter/1-9/Esc + hủy chụp giữa đường + bảng phím tắt; pan/zoom từng ô ảnh (kéo + −/+/⟲, đồng bộ preview↔xuất); 8 khung "Chuẩn Studio" vẽ canvas theo tỷ lệ booth ngoài hàng, hỗ trợ đủ 8 bố cục.
 
 ## Quy ước kỹ thuật cần nhớ
 
-- **Version cache:** sửa `app.js`/`style.css` xong phải bump `?v=` trong `index.html` (hiện `20261129-prune-v1`; `gif-encoder.js` giữ cùng nhịp bump khi sửa).
+- **Version cache:** sửa `app.js`/`style.css` xong phải bump `?v=` trong `index.html` (hiện `20261129-print-v1`; `gif-encoder.js`/`print-utils.js` giữ cùng nhịp bump khi sửa).
+- **In ảnh:** module `print-utils.js` (`window.SnapboxPrint.printStrip(dataUrl, layoutId)`) — bố cục '4' tự động in đôi 2×6 lên giấy 4×6 kèm đường cắt ✂; Image phải qua `ensureCanvas()` trước khi `toDataURL` (Image không có toDataURL).
 - **Dọn CSS:** chạy audit kiểu GĐ005 (so class selector vs tham chiếu) trước khi xóa; lưu ý ternary class trong template string (`${x ? 'a' : ''}`) và class nối động `-header/-footer` — bắt bằng grep `'-header'`/`}-header` trước khi kết luận chết.
 - **GIF Boomerang:** encoder nằm ở `gif-encoder.js` (IIFE gắn `window.SnapboxGif`, nạp trước app.js) — API `SnapboxGif.encode(framesImageData, delayCs)` trả Blob; gọi từ `buildBoomerangGif()` trong app.js. Sửa encoder phải chạy lại test roundtrip (decoder tham chiếu trong /tmp/qa-snapbox, script qa-stage3-*.js).
 - **Pose prompt + giọng đọc:** dáng nằm ở hằng `POSE_PROMPTS` (app.js, ~14 mục); chip `#posePromptChip` ẩn/hiện trong `startShootingSequence`; `speakVietnamese()` chỉ nói khi `getVietnameseVoice()` tìm được giọng vi (getVoices() mỗi lần gọi — voices nạp async); mock trong test phải fake cả class `SpeechSynthesisUtterance` (Chrome IDL từ chối voice giả) và override method trên object `speechSynthesis` thật (window.speechSynthesis là accessor chỉ-đọc).
@@ -56,14 +58,13 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + gói kiosk + GIF Boomerang + po
 
 ## Backlog (theo thứ tự ưu tiên)
 
-1. **AR props bám mặt** — MediaPipe FaceLandmarker (đã dùng tasks-vision): kính, vương miện, tai thỏ dán theo mặt ở live view; phải tắt được, không làm tụt preview; code tách file riêng do ngân sách app.js đã cạn.
+1. **AR props bám mặt** — MediaPipe FaceLandmarker (đã dùng tasks-vision): kính, vương miện, tai thỏ dán theo mặt ở live view; phải tắt được, không làm tụt preview; code tách file riêng do ngân sách app.js đã cạn; toggle gộp vào modal Nền (đổi nhãn nút dock thành "Hiệu ứng").
 2. **Chế độ Event/Kiosk** — fullscreen, nút to, nhập tên khách in lên dải, hàng đợi phiên cho tiệc; hướng đến chạy booth thật.
-3. **In đôi dải 2×6 trên giấy 4×6** + số bản in, đường cắt — chuẩn máy in photobooth.
-4. **Frame Studio** — UI cho người dùng tự dựng khung từ màu/pattern/text (nâng cấp engine `drawCustomFramePattern` hiện có).
-5. **Best-shot AI** — chấm ảnh nét nhất (đo blur) đề xuất điền khung khi chụp dư.
-6. **PWA offline** — service worker cache model AI + khung PNG; chạy booth ở mạng yếu vẫn sống.
-7. **Đa ngôn ngữ UI** (VI/EN/KR) — làm khi có người dùng quốc tế, chưa gấp.
-8. **Rà UI tổng thể** — soi từng màn hình tìm CSS lệch/không đồng bộ + audit CSS chết (GĐ005 đã chạy lần 1; lần sau ~GĐ010).
+3. **Frame Studio** — UI cho người dùng tự dựng khung từ màu/pattern/text (nâng cấp engine `drawCustomFramePattern` hiện có).
+4. **Best-shot AI** — chấm ảnh nét nhất (đo blur) đề xuất điền khung khi chụp dư.
+5. **PWA offline** — service worker cache model AI + khung PNG; chạy booth ở mạng yếu vẫn sống.
+6. **Đa ngôn ngữ UI** (VI/EN/KR) — làm khi có người dùng quốc tế, chưa gấp.
+7. **Rà UI tổng thể** — soi từng màn hình tìm CSS lệch/không đồng bộ + audit CSS chết (GĐ005 đã chạy lần 1; lần sau ~GĐ010).
 
 ## Mục lục giai đoạn
 
@@ -72,3 +73,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + gói kiosk + GIF Boomerang + po
 - GĐ003 (2026-11-30): GIF Boomerang — encoder GIF89a thuần JS (file `gif-encoder.js`), nút trong tab Xuất ảnh ghép ảnh trong khung thành ping-pong lặp vô hạn; nút export phụ nâng min-height 40px; vá favicon 404.
 - GĐ004 (2026-11-30): Pose prompt + giọng đọc — chip dáng gợi ý trên live view + SpeechSynthesis vi-VN đếm ngược (degrade beep sạch khi thiếu giọng vi).
 - GĐ005 (2026-11-30): Rà UI tổng thể + dọn CSS chết — xóa 42 rule (~6,8 KB), style.css 4.026→3.668 dòng, payload 348→341 KB, pixel-diff 14 màn hình không vỡ.
+- GĐ006 (2026-11-30): In đôi dải 2×6 — file `print-utils.js`, bố cục '4' in 2 dải cạnh nhau trên giấy 4×6 có đường cắt ✂, hint @page giấy chuẩn; app.js giảm còn 3.970 dòng.
