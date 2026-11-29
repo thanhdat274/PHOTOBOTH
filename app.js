@@ -1581,6 +1581,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Dáng gợi ý + SpeechSynthesis vi-VN chuyển sang pose-voice.js — app chỉ gọi
 // SnapboxVoice.beginPose / countdownTick / cancelSpeech trong chuỗi chụp.
 
+// ==================== WAKE LOCK — GIỮ MÀN HÌNH SÁNG CHO KIOSK ====================
+// Máy cài ở quán/tiếng: màn hình tự khóa/dim giữa 2 nhóm khách là chết prés.
+// Xin lock khi bắt đầu chụp; tab quay lại từ nền thì xin lại. Không hỗ trợ thì bỏ qua.
+let wakeLock = null;
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch (e) { /* bị chặn/không hỗ trợ — không làm chết luồng chụp */ }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && state.stream) requestWakeLock();
+});
+
 async function startShootingSequence(numShots = 1) {
   await startCamera();
   if (!state.stream || state.busy) return;
@@ -1589,6 +1605,7 @@ async function startShootingSequence(numShots = 1) {
   state.cancelShooting = false;
   shootBtn.disabled = true;
   shootSingleBtn.disabled = true;
+  requestWakeLock(); // giữ màn hình sáng suốt phiên chụp (kiosk)
 
   let cancelled = false;
   for (let i = 0; i < numShots; i++) {
@@ -2587,9 +2604,38 @@ async function buildBoomerangGif() {
     const pingPong = frames.concat(frames.slice(1, -1).reverse());
     const gifBlob = SnapboxGif.encode(pingPong, 10); // 100ms/frame
 
+    // Ưu tiên chia sẻ thẳng qua menu hệ thống (Zalo/Messenger trên điện thoại);
+    // máy không hỗ trợ thì tải file về như cũ — không bao giờ bế tong.
+    const gifFile = new File([gifBlob], `snapbox-boomerang-${state.layout}cuts-${Date.now()}.gif`, { type: 'image/gif' });
+    if (navigator.canShare && navigator.canShare({ files: [gifFile] })) {
+      try {
+        // Guard 20s: một số môi trường (kiosk biến thể) mở sheet vô hình rồi treo
+        // vĩnh viễn — quá hạn thì vẫn tải file về cho người dùng có GIF trong tay.
+        const shared = await Promise.race([
+          navigator.share({
+            files: [gifFile],
+            title: 'Snapbox Studio',
+            text: state.caption || 'GIF Boomerang từ Snapbox Studio ✦'
+          }),
+          new Promise(resolve => window.setTimeout(() => resolve('timeout'), 20000))
+        ]);
+        if (shared !== 'timeout') {
+          shotStatus.textContent = '🎉 GIF đã gửi qua menu chia sẻ của thiết bị!';
+          return;
+        }
+        console.warn('Menu chia sẻ không phản hồi sau 20s — chuyển sang tải file.');
+      } catch (shareErr) {
+        if (shareErr && shareErr.name === 'AbortError') {
+          // Người dùng bấm hủy trong menu chia sẻ — vẫn tải file về cho chắc
+        } else {
+          console.warn('Chia sẻ GIF lỗi, chuyển sang tải về:', shareErr);
+        }
+      }
+    }
+
     const url = URL.createObjectURL(gifBlob);
     const a = document.createElement('a');
-    a.download = `snapbox-boomerang-${state.layout}cuts-${Date.now()}.gif`;
+    a.download = gifFile.name;
     a.href = url;
     document.body.appendChild(a);
     a.click();
