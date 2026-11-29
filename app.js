@@ -883,12 +883,29 @@ function autoFillEmptySlots() {
   }
 }
 
-function autoFillAllSlots() {
+async function autoFillAllSlots() {
   const targetCount = getTargetSlotCount();
   if (!state.photoPool.length) {
     shotStatus.textContent = 'Kho ảnh đang trống! Hãy chụp vài tấm trước nhé.';
     return;
   }
+
+  // Chụp DƯ ảnh thì ưu tiên những tấm nét nhất (best-shot, chấm blur Laplacian).
+  // Kho ít/bằng số ô thì điền theo thứ tự chụp như cũ — không cần chấm.
+  if (state.photoPool.length > targetCount && typeof SnapboxBestShot !== 'undefined') {
+    shotStatus.textContent = '⏳ Đang chọn những tấm nét nhất…';
+    const ranked = await SnapboxBestShot.rank(state.photoPool).catch(() => null);
+    if (ranked) {
+      const bestIds = ranked.slice(0, targetCount).map(r => r.id);
+      state.slotAssignments = state.slotAssignments.map((cur, i) => bestIds[i] || cur);
+      updateStripPreview();
+      renderPhotoPool();
+      shotStatus.textContent = '✓ Đã điền những tấm nét nhất vào khung ✦';
+      return;
+    }
+    // rank lỗi → rơi xuống điền theo thứ tự bên dưới
+  }
+
   for (let i = 0; i < targetCount; i++) {
     const p = state.photoPool[i % state.photoPool.length];
     state.slotAssignments[i] = p ? p.id : null;

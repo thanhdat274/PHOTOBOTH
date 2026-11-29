@@ -13,7 +13,7 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + gói kiosk + GIF Boomerang + pose prompt/giọng đọc.
 
-### Giai đoạn đang làm — chưa có (sẽ chọn từ backlog đầu GĐ010)
+### Giai đoạn đang làm — chưa có (sẽ chọn từ backlog đầu GĐ011)
 
 ### Các giai đoạn đã xong gần đây:
 
@@ -26,13 +26,15 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + gói kiosk + GIF Boomerang + po
 - **GĐ007 — AR props bám mặt (backlog #1):** file mới `face-props.js` (`window.SnapboxFaceProps`): 4 phụ kiện emoji (🕶️ kính / 👑 vương miện / 🐰 tai thỏ cặp / 🎀 nơ) neo theo landmark MediaPipe FaceLandmarker (mắt 33/263 nghiêng theo trục mắt, đỉnh đầu 10, thái dương 127/356), model float16 tải LAZY lần đầu chọn prop (GPU→CPU fallback), detect có guard chống gọi chồng. Props vẽ trực tiếp vào `liveCanvas` trong render loop → tự động vào ảnh chụp; không thấy mặt → không vẽ; 'off' → không nạp model. Toggle nằm trong modal Nền (đổi concept thành "Tách nền AI & Phụ kiện", hàng chip tái dùng `.f-chip` — 0 modal/nút/CSS mới); nhãn dock "Nền: … + 🕶️"; `state.faceProp` persist (đọc bản cũ mặc định 'off' — rule 5 an toàn). **Săn được bug thật:** `scheduleSessionSave()` bị guard `sessionRestoreInProgress` rơi lặng lẽ nếu người dùng đổi setting trong lúc khôi phục phiên → sửa thành HOÃN save (flag `sessionSavePending`, xả sau restore). Perf đo được 60fps với prop bật. Test dùng hook `__setTestLandmarks` (mặt giả 478 điểm) vì camera giả không có mặt.
 - **GĐ008 — Tách pose-voice + Fullscreen kiosk:** chuyển POSE_PROMPTS/giọng đọc sang `pose-voice.js` (`window.SnapboxVoice`: `init(beepFn)` / `beginPose(i,total,soundOn)` / `countdownTick(sec,soundOn)` / `hidePose()` / `cancelSpeech()`) — app.js giảm 3.999→3.932 dòng, giải phóng 67 dòng cho Event mode. Thêm phím **F** bật/tắt toàn màn hình (kiosk) + hàng mới trong bảng phím tắt; F bị bỏ qua khi đang gõ trong ô input. Bài học test quan trọng: **headless Chrome coi trang là ẩn → throttle `setTimeout`** → debounce save 600ms có thể bắn trễ ~4s → test persist phải đợi localStorage thật sự ghi trước khi F5 (không đợi cứng 1.1s).
 - **GĐ009 — PWA offline (backlog #4):** `manifest.json` (standalone, theme studio) + `icon.svg` + `sw.js` (70 dòng): precache 8 file local (?v= tự bust cache khi bump), runtime-cache CDN + model AI cache-first, index.html network-first (online luôn nhận bản mới, offline đọc cache). Đăng ký bằng script nhỏ trong index.html (app.js không đụng). Test: SW install → chặn mạng → reload app sống + camera/AI hoạt động; online lại nhận bản mới. Payload trang +~0.5KB (352,302 B = 344 KiB). Lưu ý: SW chỉ chạy trên https/localhost; test headless pass nhưng **chưa test cài PWA thật trên máy booth**.
+- **GĐ010 — Best-shot AI (backlog #3):** file mới `best-shot.js` (`window.SnapboxBestShot.rank`): chấm độ nét bằng Laplacian variance trên ảnh thu nhỏ 160px — deterministic, không model, chấm 10 ảnh <100ms. "Điền nhanh vào khung" khi kho DƯ số ô → điền theo thứ tự nét giảm dần (ngang điểm ưu tiên chụp trước), kho ≤ số ô giữ hành vi cũ (điền theo thứ tự, chu kỳ i%pool). Fallback điền cũ khi module lỗi. Test: 6 ảnh (4 nét chữ + 2 gradient mờ) → 4 ô nhận đúng 4 tấm nét, tấm mờ bị loại; tấm nét chụp sau vẫn thắng tấm mờ chụp trước. Bài học: JPEG nén gradient bão hòa sinh artifact khối → Laplacian cao giả (ảnh test phải thiết kế cẩn thận).
 
 - **GĐ001 — Trình sửa sticker (A1):** bấm chọn, kéo di chuyển, đổi cỡ (−/+), xoay ±15°, xóa từng cái (✕/phím Delete), tự bỏ chọn; sticker lưu `size`/`rotation` theo % khung; xuất PNG giữ đúng cỡ/góc xoay ở cả 3 nhánh render.
 - **GĐ002 — Gói kiosk + khung Chuẩn Studio (A2–A5):** nút "Gửi qua Zalo/Mess." (Web Share API) + modal QR trung thực với cảnh báo localhost; lưu phiên (IndexedDB ảnh/khung/nền tự tải + localStorage cài đặt, khôi phục có chào mừng, dữ liệu rác tự lọc); phím tắt Space/Enter/1-9/Esc + hủy chụp giữa đường + bảng phím tắt; pan/zoom từng ô ảnh (kéo + −/+/⟲, đồng bộ preview↔xuất); 8 khung "Chuẩn Studio" vẽ canvas theo tỷ lệ booth ngoài hàng, hỗ trợ đủ 8 bố cục.
 
 ## Quy ước kỹ thuật cần nhớ
 
-- **Version cache:** sửa `app.js`/`style.css` xong phải bump `?v=` trong `index.html` (hiện `20261129-pwa-v1`; các module + `manifest.json`/`sw.js` giữ cùng nhịp bump — sw.js CACHE_NAME cũng bump khi đổi cấu trúc cache).
+- **Version cache:** sửa `app.js`/`style.css` xong phải bump `?v=` trong `index.html` (hiện `20261129-best-v1`; các module + `manifest.json`/`sw.js` giữ cùng nhịp bump — sw.js CACHE_NAME cũng bump khi đổi cấu trúc cache).
+- **Best-shot:** module `best-shot.js` (`window.SnapboxBestShot.rank(pool)`); "Điền nhanh" chỉ dùng rank khi kho DƯ số ô — đừng đổi điều kiện này nếu không hiểu lý do (kho ít ảnh điền theo thứ tự là hành vi giữ trải nghiệm cũ).
 - **PWA offline:** `sw.js` precache file local + runtime-cache CDN/model; index.html network-first. SW chỉ hoạt động trên https/localhost — file:// sẽ bỏ qua (guard trong index.html).
 - **Pose/voice:** module `pose-voice.js` — app gọi `SnapboxVoice.beginPose/countdownTick/hidePose/cancelSpeech`; `SnapboxVoice.init(playBeep)` gọi 1 lần trong `initApp`.
 - **In ảnh:** module `print-utils.js` (`window.SnapboxPrint.printStrip(dataUrl, layoutId)`) — bố cục '4' tự động in đôi 2×6 lên giấy 4×6 kèm đường cắt ✂; Image phải qua `ensureCanvas()` trước khi `toDataURL` (Image không có toDataURL).
@@ -68,9 +70,8 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + gói kiosk + GIF Boomerang + po
 
 1. **Chế độ Event/Kiosk** — fullscreen, nút to, nhập tên khách in lên dải, hàng đợi phiên cho tiệc; hướng đến chạy booth thật.
 2. **Frame Studio** — UI cho người dùng tự dựng khung từ màu/pattern/text (nâng cấp engine `drawCustomFramePattern` hiện có).
-3. **Best-shot AI** — chấm ảnh nét nhất (đo blur) đề xuất điền khung khi chụp dư.
-4. **Đa ngôn ngữ UI** (VI/EN/KR) — làm khi có người dùng quốc tế, chưa gấp.
-5. **Rà UI tổng thể** — soi từng màn hình tìm CSS lệch/không đồng bộ + audit CSS chết (GĐ005 đã chạy lần 1; lần sau ~GĐ012).
+3. **Đa ngôn ngữ UI** (VI/EN/KR) — làm khi có người dùng quốc tế, chưa gấp.
+4. **Rà UI tổng thể** — soi từng màn hình tìm CSS lệch/không đồng bộ + audit CSS chết (GĐ005 đã chạy lần 1; lần sau ~GĐ012).
 
 ## Mục lục giai đoạn
 
@@ -83,3 +84,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + gói kiosk + GIF Boomerang + po
 - GĐ007 (2026-11-30): AR props bám mặt — file `face-props.js`, 4 phụ kiện emoji theo landmark, model lazy, props vào liveCanvas tự vào ảnh; săn được bug save-bị-rơi-khi-restore và sửa; app.js 3.999 dòng.
 - GĐ008 (2026-11-30): Tách pose-voice.js (app.js 3.999→3.932 dòng) + phím F toàn màn hình kiosk; bài học headless throttle setTimeout ảnh hưởng test persist.
 - GĐ009 (2026-11-30): PWA offline — sw.js + manifest + icon, precache local + runtime-cache CDN/model AI, reload offline sống; payload 344 KiB.
+- GĐ010 (2026-11-30): Best-shot AI — best-shot.js chấm nét Laplacian, "Điền nhanh" ưu tiên tấm nét khi chụp dư; payload 347.5 KiB.
