@@ -17,7 +17,8 @@ const state = {
   customBgUrl: null,
   customBgImg: null,
   aiSegmentation: true,
-  faceProp: 'off', // phụ kiện bám mặt AR: 'off' | 'shades' | 'crown' | 'bunny' | 'bow'
+  faceProp: 'off',
+  studioFrame: null, // Frame Studio: { bg, pattern, topText, bottomText, textLight } hoặc null // phụ kiện bám mặt AR: 'off' | 'shades' | 'crown' | 'bunny' | 'bow'
   soundEnabled: true,
   countdownTime: 5,
   mirror: true,
@@ -1157,8 +1158,11 @@ function updateStripPreview() {
   stripPreview.style.setProperty('--layout-gap', `${layoutCfg.preview.gap}px`);
   stripPreview.style.setProperty('--layout-slot-aspect', layoutCfg.preview.slotAspect);
 
-  // 3. Find current frame configuration
-  const frameCfg = framesConfig.find(f => f.id === state.frame) || framesConfig[0];
+  // 3. Find current frame configuration — khung 'custom' (upload / Frame Studio)
+  // KHÔNG fallback sang framesConfig[0] (khung asset) để overlay asset không đè
+  // PNG khung người dùng (bug cũ: preview hiện nhầm khung polaroid).
+  const isCustomFrame = state.frame === 'custom' && Boolean(state.customFrameUrl);
+  const frameCfg = !isCustomFrame ? (framesConfig.find(f => f.id === state.frame) || framesConfig[0]) : null;
   if (frameCfg && frameCfg.textLight) {
     stripPreview.classList.add('frame-text-light');
   }
@@ -1169,13 +1173,13 @@ function updateStripPreview() {
   }
 
   // 4. Handle custom PNG frame or dynamic asset frame
-  const currentLayoutAsset = !useResponsiveWells && frameCfg && frameCfg.assets
+  const currentLayoutAsset = !isCustomFrame && !useResponsiveWells && frameCfg && frameCfg.assets
     && (!frameCfg.layouts || frameCfg.layouts.includes(state.layout))
     && frameCfg.assets[state.layout];
   const currentAssetSpec = currentLayoutAsset
     ? (FRAME_ASSET_SPECS[`${frameCfg.id}:${state.layout}`] || FRAME_ASSET_SPECS[state.layout])
     : null;
-  const currentArtworkSpec = !useResponsiveWells && frameCfg && frameCfg.artwork
+  const currentArtworkSpec = !isCustomFrame && !useResponsiveWells && frameCfg && frameCfg.artwork
     ? ARTWORK_FRAME_SPECS[`${frameCfg.id}:${state.layout}`]
     : null;
   // Every viewfinder is a landscape 3:2 image. Raster artwork is allowed to
@@ -1373,6 +1377,8 @@ function applyLayout(layoutId) {
   renderLayoutPicker();
   renderFramePicker();
   syncSlotAssignments();
+  // Frame Studio: đổi bố cục thì sinh lại PNG khung khớp giấy mới
+  if (window.SnapboxStudioFrame) SnapboxStudioFrame.onLayoutChanged();
 }
 
 // ==================== STICKER: CHỌN / KÉO / SỬA ====================
@@ -1929,15 +1935,19 @@ async function generateHighResStrip() {
   const assignedPhotos = state.slotAssignments.map(id => state.photoPool.find(p => p.id === id)).filter(Boolean);
   if (!assignedPhotos.length) return null;
 
+  const isCustomFrame = state.frame === 'custom' && Boolean(state.customFrameUrl);
   const frameCfg = framesConfig.find(f => f.id === state.frame) || framesConfig[0];
-  const useResponsiveWells = Boolean(frameCfg && USE_RESPONSIVE_3X2_WELLS && (frameCfg.assets || frameCfg.artwork));
-  const hasAssetFrame = !useResponsiveWells && frameCfg && frameCfg.assets
+  const useResponsiveWells = !isCustomFrame && Boolean(frameCfg && USE_RESPONSIVE_3X2_WELLS && (frameCfg.assets || frameCfg.artwork));
+  // Khung riêng PNG (upload hoặc Frame Studio) luôn đi nhánh generic để giữ
+  // đúng khổ giấy bố cục — trước đây framesConfig[0] (khung asset) chiếm nhánh
+  // làm méo khung người dùng ở bố cục 1/2/4.
+  const hasAssetFrame = !isCustomFrame && !useResponsiveWells && frameCfg && frameCfg.assets
     && (!frameCfg.layouts || frameCfg.layouts.includes(state.layout))
     && frameCfg.assets[state.layout];
   const assetSpec = hasAssetFrame
     ? (FRAME_ASSET_SPECS[`${frameCfg.id}:${state.layout}`] || FRAME_ASSET_SPECS[state.layout])
     : null;
-  const artworkSpec = !useResponsiveWells && frameCfg && frameCfg.artwork
+  const artworkSpec = !isCustomFrame && !useResponsiveWells && frameCfg && frameCfg.artwork
     ? ARTWORK_FRAME_SPECS[`${frameCfg.id}:${state.layout}`]
     : null;
 
@@ -2026,8 +2036,9 @@ async function generateHighResStrip() {
     SnapboxFrameDraw.drawCustomFramePattern(ctx, canvasW, canvasH, frameCfg);
   }
 
-  // 2. Header
-  ctx.fillStyle = frameCfg && frameCfg.textLight ? '#ffffff' : '#181424';
+  // 2. Header — khung Frame Studio tự quyết màu chữ theo nền đã chọn
+  const textCfg = isCustomFrame && state.studioFrame ? { textLight: state.studioFrame.textLight } : frameCfg;
+  ctx.fillStyle = textCfg && textCfg.textLight ? '#ffffff' : '#181424';
   ctx.font = 'bold 22px "DM Mono", monospace';
   ctx.textAlign = 'center';
   ctx.fillText('SNAPBOX STUDIO', canvasW / 2, 45);
@@ -2059,7 +2070,7 @@ async function generateHighResStrip() {
 
   // 4. Footer & Caption
   const footerY = canvasH - bottomPad + 45;
-  ctx.fillStyle = frameCfg && frameCfg.textLight ? '#ffffff' : '#181424';
+  ctx.fillStyle = textCfg && textCfg.textLight ? '#ffffff' : '#181424';
   ctx.font = 'bold 26px "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(state.caption || '✦ SNAPBOX MEMORIES ✦', canvasW / 2, footerY);
@@ -3315,6 +3326,7 @@ function saveSettingsToLocalStorage() {
       background: state.background,
       aiSegmentation: state.aiSegmentation,
       faceProp: state.faceProp,
+      studioFrame: state.studioFrame,
       soundEnabled: state.soundEnabled,
       countdownTime: state.countdownTime,
       mirror: state.mirror,
@@ -3451,7 +3463,7 @@ async function restoreSession() {
     }
 
     if (saved) {
-      ['layout', 'filter', 'frame', 'background', 'aiSegmentation', 'faceProp', 'soundEnabled', 'countdownTime',
+      ['layout', 'filter', 'frame', 'background', 'aiSegmentation', 'faceProp', 'studioFrame', 'soundEnabled', 'countdownTime',
        'mirror', 'beautySmooth', 'caption', 'showDate', 'showLogo'].forEach(key => {
         if (saved[key] !== undefined) state[key] = saved[key];
       });
@@ -3517,6 +3529,8 @@ async function initApp() {
   refreshLucideIcons();
   // Cửa sổ debug tự động hóa/kiểm tra (console: window.__snapbox)
   window.__snapbox = {
+    renderFramePicker,
+    scheduleSessionSave,
     state,
     applyLayout,
     renderPhotoPool,

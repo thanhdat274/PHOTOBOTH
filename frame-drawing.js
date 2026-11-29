@@ -473,5 +473,80 @@ function drawCustomFramePattern(ctx, w, h, frameCfg) {
 
 
 
-  global.SnapboxFrameDraw = { drawCustomFramePattern, drawAdaptiveThemedFrame, shadeColor };
+
+  // ==================== FRAME STUDIO — KHUNG NGƯỜI DÙNG TỰ TẠO ====================
+  // cfg: { bg, pattern, topText, bottomText, textLight }. Vẽ nền + hoa văn chỉ ở
+  // dải mép trên/dưới và viền hai bên (vùng ảnh ở giữa để trống cho ảnh đè lên),
+  // chữ nằm trong dải mép tránh đè header/caption mà nhánh xuất tự vẽ.
+  function drawStudioFrame(ctx, w, h, cfg) {
+    const fg = cfg.textLight ? '#ffffff' : '#181424';
+    const soft = cfg.textLight ? 'rgba(255,255,255,0.55)' : 'rgba(24,20,36,0.4)';
+
+    ctx.fillStyle = cfg.bg || '#181424';
+    ctx.fillRect(0, 0, w, h);
+
+    // Hoa văn trong 2 dải mép ngang + 2 cột biên dọc
+    const topBand = h * 0.065, botBand = h * 0.075, side = w * 0.045;
+    if (cfg.pattern && cfg.pattern !== 'none') {
+      ctx.save();
+      ctx.fillStyle = soft;
+      const step = Math.max(18, Math.round(w * 0.045));
+      const zones = [
+        [0, 0, w, topBand],
+        [0, h - botBand, w, botBand],
+        [0, 0, side, h],
+        [w - side, 0, side, h]
+      ];
+      for (const [zx, zy, zw, zh] of zones) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(zx, zy, zw, zh);
+        ctx.clip();
+        if (cfg.pattern === 'dots') {
+          for (let y = zy + step / 2; y < zy + zh; y += step) {
+            for (let x = zx + step / 2; x < zx + zw; x += step) {
+              ctx.beginPath();
+              ctx.arc(x, y, Math.max(2, step * 0.14), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } else if (cfg.pattern === 'stripes') {
+          ctx.lineWidth = Math.max(2, step * 0.16);
+          ctx.strokeStyle = soft;
+          for (let x = zx - zh; x < zx + zw; x += step) {
+            ctx.beginPath();
+            ctx.moveTo(x, zy + zh);
+            ctx.lineTo(x + zh, zy);
+            ctx.stroke();
+          }
+        } else if (cfg.pattern === 'hearts') {
+          ctx.font = Math.max(12, step * 0.5) + 'px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (let y = zy + step / 2; y < zy + zh; y += step) {
+            for (let x = zx + step / 2; x < zx + zw; x += step) ctx.fillText('♥', x, y);
+          }
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // Viền mảnh quanh mép cho nội khung
+    ctx.strokeStyle = soft;
+    ctx.lineWidth = Math.max(2, Math.round(w * 0.004));
+    ctx.strokeRect(side * 0.6, topBand * 0.9, w - side * 1.2, h - topBand * 0.9 - botBand * 0.9);
+
+    // Chữ trên/dưới trong dải mép
+    ctx.fillStyle = fg;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const fontSize = Math.max(16, Math.round(h * 0.016));
+    ctx.font = '800 ' + fontSize + 'px "Plus Jakarta Sans", sans-serif';
+    if (cfg.topText) ctx.fillText(cfg.topText, w / 2, topBand * 0.5, w * 0.9);
+    if (cfg.bottomText) ctx.fillText(cfg.bottomText, w / 2, h - botBand * 0.5, w * 0.9);
+  }
+
+
+  global.SnapboxFrameDraw = { drawCustomFramePattern, drawAdaptiveThemedFrame, shadeColor, drawStudioFrame };
 })(window);

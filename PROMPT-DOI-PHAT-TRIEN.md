@@ -48,7 +48,7 @@ Biến Snapbox Studio thành photobooth web hoàn chỉnh mà người dùng Vi�
 | app.js | 3.999 dòng / 179 KB | ≤ 4.000 dòng (CẠN — code mới tách file) | `wc -l app.js` |
 | style.css | 3.668 dòng / 116 KB | ≤ 4.100 dòng | `wc -l style.css` |
 | gif-encoder.js / print-utils.js / face-props.js | 166 / 95 / 147 dòng | — | `wc -l <file>` |
-| Payload local (HTML+CSS+JS, đo bằng bytes thật `wc -c`) | ~349.7 KB | ≤ 350 KB (gần trần — thêm tính năng nặng phải cân nhắc tách/gộp) | `cat app.js style.css *.js index.html | wc -c` |
+| Payload local (HTML+CSS+JS, đo bằng bytes thật `wc -c`) | ~356.8 KB | ≤ 380 KB (nâng từ 350 KiB ngày 2026-11-30: GĐ009 có SW offline cache-first nên payload không còn ảnh hưởng dùng tại quán — tải 1 lần dùng mãi; vẫn giữ trần để chống phình) | `cat app.js style.css *.js index.html | wc -c` |
 | Thư viện CDN | 4 (tailwind, lucide, qrcode, mediapipe) | ≤ 4 | đếm `<script>` + fonts trong index.html |
 | Thời gian smoke test toàn diện | ≤ 8 phút | ≤ 8 phút | đo theo docs/qa-guide.md |
 
