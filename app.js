@@ -17,6 +17,7 @@ const state = {
   customBgUrl: null,
   customBgImg: null,
   aiSegmentation: true,
+  faceProp: 'off', // phụ kiện bám mặt AR: 'off' | 'shades' | 'crown' | 'bunny' | 'bow'
   soundEnabled: true,
   countdownTime: 5,
   mirror: true,
@@ -669,6 +670,12 @@ function startRenderLoop() {
       }
 
       liveCtx.restore();
+
+      // AR props bám mặt — vẽ sau cùng lên liveCanvas để tự vào ảnh khi chụp.
+      // Tắt prop thì không load model, không tốn CPU (guard trong face-props.js).
+      if (state.faceProp !== 'off' && window.SnapboxFaceProps) {
+        SnapboxFaceProps.drawLive(liveCtx, video, crop, state.faceProp, now);
+      }
     }
     requestAnimationFrame(render);
   }
@@ -2790,6 +2797,17 @@ function setupEventListeners() {
     bgModal.hidden = true;
   });
 
+  // Phụ kiện bám mặt AR — chọn prop, nạp model lazy ngay lần chọn đầu
+  document.querySelector('#facePropPicker').addEventListener('click', e => {
+    const chip = e.target.closest('[data-prop]');
+    if (!chip) return;
+    state.faceProp = chip.dataset.prop;
+    document.querySelectorAll('#facePropPicker .f-chip').forEach(c => c.classList.toggle('active', c === chip));
+    if (state.faceProp !== 'off' && window.SnapboxFaceProps) SnapboxFaceProps.ensureReady();
+    syncUiFromState(); // cập nhật nhãn nút dock Nền kèm emoji prop
+    scheduleSessionSave();
+  });
+
   document.querySelector('#backgroundPicker').addEventListener('click', e => {
     const swatch = e.target.closest('[data-bg]');
     if (!swatch) return;
@@ -3766,6 +3784,7 @@ function saveSettingsToLocalStorage() {
       frame: state.frame,
       background: state.background,
       aiSegmentation: state.aiSegmentation,
+      faceProp: state.faceProp,
       soundEnabled: state.soundEnabled,
       countdownTime: state.countdownTime,
       mirror: state.mirror,
@@ -3828,8 +3847,11 @@ async function loadSessionFromIdb() {
   });
 }
 
+let sessionSavePending = false; // có save bị hoãn khi đang khôi phục phiên không
 function scheduleSessionSave() {
-  if (sessionRestoreInProgress) return;
+  // Đang khôi phục phiên thì HOÃN lưu lại thay vì bỏ qua — nếu không,
+  // thay đổi người dùng bấm trong lúc restore sẽ bị mất lặng lẽ.
+  if (sessionRestoreInProgress) { sessionSavePending = true; return; }
   clearTimeout(sessionSaveTimer);
   sessionSaveTimer = setTimeout(() => {
     saveSettingsToLocalStorage();
@@ -3858,9 +3880,11 @@ function syncUiFromState() {
   renderBackgroundPicker();
   aiStatusBadge.classList.toggle('off', !state.aiSegmentation || state.background === 'none');
   const bgCfg = backgroundsConfig.find(b => b.id === state.background);
+  const PROP_EMOJI = { shades: '🕶️', crown: '👑', bunny: '🐰', bow: '🎀' };
+  const propSuffix = state.faceProp !== 'off' ? ` + ${PROP_EMOJI[state.faceProp] || ''}` : '';
   if (activeBgLabel) activeBgLabel.textContent =
-    state.background === 'custom' ? 'Nền: Tự tải' :
-    bgCfg ? `Nền: ${bgCfg.label.split(' ')[0]}` : 'Phông nền';
+    (state.background === 'custom' ? 'Nền: Tự tải' :
+    bgCfg ? `Nền: ${bgCfg.label.split(' ')[0]}` : 'Phông nền') + propSuffix;
 
   mirrorToggle.checked = state.mirror;
   beautySmoothToggle.checked = state.beautySmooth;
@@ -3897,7 +3921,7 @@ async function restoreSession() {
     }
 
     if (saved) {
-      ['layout', 'filter', 'frame', 'background', 'aiSegmentation', 'soundEnabled', 'countdownTime',
+      ['layout', 'filter', 'frame', 'background', 'aiSegmentation', 'faceProp', 'soundEnabled', 'countdownTime',
        'mirror', 'beautySmooth', 'caption', 'showDate', 'showLogo'].forEach(key => {
         if (saved[key] !== undefined) state[key] = saved[key];
       });
@@ -3938,6 +3962,11 @@ async function restoreSession() {
     return restoredPhotoCount;
   } finally {
     sessionRestoreInProgress = false;
+    // Xả các save bị hoãn trong lúc restore (người dùng đã bấm đổi gì đó)
+    if (sessionSavePending) {
+      sessionSavePending = false;
+      scheduleSessionSave();
+    }
   }
 }
 

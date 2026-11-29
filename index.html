@@ -528,6 +528,19 @@
 
         <div class="modal-bgs-grid" id="backgroundPicker"></div>
 
+        <!-- Phụ kiện bám mặt AR — vẽ theo khuôn mặt ở live view, in vào ảnh chụp -->
+        <div class="mt-3 pt-2 border-t border-stone-100">
+          <strong class="text-xs block text-stone-800 mb-1.5">✨ Phụ kiện bám mặt (AR)</strong>
+          <div class="flex gap-1.5 flex-wrap" id="facePropPicker">
+            <button class="f-chip active" data-prop="off">Tắt</button>
+            <button class="f-chip" data-prop="shades" title="Kính râm ngầu">🕶️</button>
+            <button class="f-chip" data-prop="crown" title="Vương miện">👑</button>
+            <button class="f-chip" data-prop="bunny" title="Tai thỏ">🐰</button>
+            <button class="f-chip" data-prop="bow" title="Nơ xinh">🎀</button>
+          </div>
+          <small class="text-[11px] text-stone-500 block mt-1">Đồ vật bám theo khuôn mặt — lần chọn đầu tải nhẹ model AI (chỉ khi dùng).</small>
+        </div>
+
         <div class="mt-3 pt-2 border-t border-stone-100">
           <label class="custom-bg-btn-wide" for="customBgInput">
             <i data-lucide="upload" class="w-4 h-4 text-studio-pink"></i>
@@ -644,9 +657,10 @@
     <!-- Canvas phụ để render ảnh xuất HD 300 DPI -->
     <canvas id="exportCanvas" hidden></canvas>
     
-    <!-- Bộ ghép GIF thuần JS (nút GIF Boomerang) + module in ảnh — nạp trước app.js -->
+    <!-- Bộ ghép GIF + module in ảnh + AR props bám mặt — nạp trước app.js -->
     <script src="gif-encoder.js?v=20261129-gif-v1"></script>
     <script src="print-utils.js?v=20261129-print-v1"></script>
-    <script type="module" src="app.js?v=20261129-print-v1"></script>
+    <script src="face-props.js?v=20261129-prop-v1"></script>
+    <script type="module" src="app.js?v=20261129-prop-v1"></script>
   </body>
 </html>

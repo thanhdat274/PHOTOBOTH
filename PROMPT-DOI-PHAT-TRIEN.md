@@ -45,10 +45,10 @@ Biến Snapbox Studio thành photobooth web hoàn chỉnh mà người dùng Vi�
 | Modal trong app | 5 (filter, nền, QR, khung, phím tắt) | ≤ 5 | đếm `.studio-modal-overlay` trong index.html |
 | Nút header (pill) | 3 (Phím tắt, Âm thanh, Chụp mới) | ≤ 3 | đếm `.header-pill-btn` |
 | Nhóm nút camera dock | 4 (màu, nền, timer, toggles) | ≤ 4 | đếm `.dock-item` |
-| app.js | 3.895 dòng / 176 KB | ≤ 4.000 dòng | `wc -l app.js` |
+| app.js | 3.999 dòng / 179 KB | ≤ 4.000 dòng (CẠN — code mới tách file) | `wc -l app.js` |
 | style.css | 3.668 dòng / 116 KB | ≤ 4.100 dòng | `wc -l style.css` |
-| gif-encoder.js (file tách riêng) | 166 dòng / 8 KB | — | `wc -l gif-encoder.js` |
-| Payload local (HTML+CSS+JS) | ~341 KB | ≤ 350 KB (gần trần — thêm tính năng nặng phải cân nhắc tách/gộp) | `du -k` từng file |
+| gif-encoder.js / print-utils.js / face-props.js | 166 / 95 / 147 dòng | — | `wc -l <file>` |
+| Payload local (HTML+CSS+JS, đo bằng bytes thật `wc -c`) | ~349.7 KB | ≤ 350 KB (gần trần — thêm tính năng nặng phải cân nhắc tách/gộp) | `cat app.js style.css *.js index.html | wc -c` |
 | Thư viện CDN | 4 (tailwind, lucide, qrcode, mediapipe) | ≤ 4 | đếm `<script>` + fonts trong index.html |
 | Thời gian smoke test toàn diện | ≤ 8 phút | ≤ 8 phút | đo theo docs/qa-guide.md |
 
