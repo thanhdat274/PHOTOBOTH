@@ -43,7 +43,7 @@
     <!-- QR Code Library -->
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
 
-    <link rel="stylesheet" href="style.css?v=20260916-camera-3x2-v8" />
+    <link rel="stylesheet" href="style.css?v=20261129-kiosk-v2" />
     <link rel="stylesheet" href="responsive.css?v=1" />
   </head>
   <body class="bg-studio-bg text-studio-dark font-sans min-h-screen selection:bg-rose-500 selection:text-white antialiased">
@@ -60,6 +60,10 @@
         </div>
 
         <div class="header-tools">
+          <button id="shortcutHelpBtn" class="header-pill-btn" title="Bảng phím tắt chế độ booth (bấm ? để mở)">
+            <i data-lucide="keyboard" class="w-4 h-4"></i>
+            <span>Phím tắt</span>
+          </button>
           <button id="soundToggleBtn" class="header-pill-btn active" title="Bật/Tắt âm thanh">
             <i data-lucide="volume-2" class="w-4 h-4"></i>
             <span>Âm thanh</span>
@@ -308,6 +312,7 @@
           <!-- Categories -->
           <div class="frame-filter-chips">
             <button class="f-chip active" data-category="all">Tất cả (100+)</button>
+            <button class="f-chip" data-category="studio-standard">⭐ Chuẩn Studio</button>
             <button class="f-chip" data-category="pinterest">✨ Họa Tiết Pinterest</button>
             <button class="f-chip" data-category="vietnam">🇻🇳 Việt Nam</button>
             <button class="f-chip" data-category="viet-holiday">🎊 Lễ hội VN</button>
@@ -375,7 +380,7 @@
 
           <div class="sub-section mt-3">
             <div class="flex items-center justify-between mb-1.5">
-              <label class="section-label">Dán sticker Pinterest (Click hoặc kéo lên dải ảnh):</label>
+              <label class="section-label">Dán sticker Pinterest (bấm chọn, kéo để di chuyển, ✕ để xóa):</label>
               <button id="clearStickersBtn" class="text-[11px] text-rose-500 font-bold hover:underline">Xóa hết sticker</button>
             </div>
             <div class="sticker-row" id="stickerPalette">
@@ -417,11 +422,15 @@
             </button>
 
             <div class="grid grid-cols-2 gap-2 mt-2">
+              <button id="shareBtn" class="export-sub-btn" disabled title="Gửi ảnh qua Zalo, Messenger, AirDrop… bằng menu chia sẻ của thiết bị">
+                <i data-lucide="share-2" class="w-4 h-4 text-rose-600"></i>
+                <span>Gửi qua Zalo/Mess.</span>
+              </button>
               <button id="qrBtn" class="export-sub-btn" disabled>
                 <i data-lucide="qr-code" class="w-4 h-4 text-purple-600"></i>
                 <span>Quét QR Mobile</span>
               </button>
-              <button id="printBtn" class="export-sub-btn" disabled>
+              <button id="printBtn" class="export-sub-btn col-span-2" disabled>
                 <i data-lucide="printer" class="w-4 h-4 text-sky-600"></i>
                 <span>In trực tiếp</span>
               </button>
@@ -521,21 +530,26 @@
       </div>
     </div>
 
-    <!-- MODAL QUÉT QR TẢI ẢNH QUA ĐIỆN THOẠI -->
+    <!-- MODAL QUÉT QR MỞ TRANG TRÊN ĐIỆN THOẠI -->
     <div id="qrModal" class="studio-modal-overlay" hidden>
       <div class="studio-modal-card text-center max-w-xs">
         <button id="closeQrModal" class="modal-x-btn">✕</button>
         <div class="w-12 h-12 rounded-full bg-rose-50 mx-auto flex items-center justify-center text-studio-pink mb-2">
           <i data-lucide="smartphone" class="w-6 h-6"></i>
         </div>
-        <h3 class="font-black text-base text-stone-900">Quét mã QR tải ảnh</h3>
-        <p class="text-xs text-stone-500 mt-1 mb-3">Mở camera trên điện thoại của bạn và hướng vào mã:</p>
-        
+        <h3 class="font-black text-base text-stone-900">Quét QR mở trang trên điện thoại</h3>
+        <p class="text-xs text-stone-500 mt-1 mb-3">Ảnh chỉ lưu trên máy này — quét QR để mở cùng trang trên điện thoại rồi chụp/tải ảnh tại đó.</p>
+
         <div class="qrcode-wrapper">
           <div id="qrcodeBox"></div>
         </div>
 
-        <p class="text-[10px] text-stone-400 mt-2">Ảnh được truyền trực tiếp không qua server trung gian.</p>
+        <div id="qrLocalWarning" class="qr-local-warning" hidden>
+          <span>⚠️</span>
+          <span>Bạn đang chạy bản <b>Local (localhost)</b> — điện thoại quét QR sẽ không mở được. Deploy lên Vercel/Netlify (HTTPS) thì QR mới hoạt động.</span>
+        </div>
+
+        <p class="text-[10px] text-stone-400 mt-2">Muốn gửi ảnh thẳng qua Zalo/Messenger? Bấm nút <b>“Gửi qua Zalo/Mess.”</b> — ảnh không đi qua server nào.</p>
         <button id="downloadFromModal" class="w-full mt-3 py-2.5 bg-studio-dark text-white text-xs font-black rounded-xl hover:bg-stone-800">
           Tải về máy tính
         </button>
@@ -570,6 +584,7 @@
         <!-- Categories trong modal -->
         <div class="frame-filter-chips modal-frame-chips">
           <button class="f-chip active" data-modal-category="all">Tất cả (100+)</button>
+          <button class="f-chip" data-modal-category="studio-standard">⭐ Chuẩn Studio</button>
           <button class="f-chip" data-modal-category="pinterest">✨ Họa Tiết Pinterest</button>
           <button class="f-chip" data-modal-category="vietnam">🇻🇳 Việt Nam</button>
           <button class="f-chip" data-modal-category="viet-holiday">🎊 Lễ hội VN</button>
@@ -596,9 +611,31 @@
       </div>
     </div>
 
+    <!-- MODAL BẢNG PHÍM TẮT CHẾ ĐỘ BOOTH -->
+    <div id="shortcutModal" class="studio-modal-overlay" hidden>
+      <div class="studio-modal-card max-w-sm">
+        <div class="modal-header">
+          <div class="flex items-center gap-2">
+            <i data-lucide="keyboard" class="w-4 h-4 text-studio-pink"></i>
+            <h3 class="font-extrabold text-sm">Phím tắt chế độ Booth</h3>
+          </div>
+          <button id="closeShortcutModal" class="modal-x-btn">✕</button>
+        </div>
+        <div class="shortcut-list">
+          <div class="shortcut-row"><span class="kbd">Space</span><span>Bắt đầu chụp loạt (số tấm theo ô chọn)</span></div>
+          <div class="shortcut-row"><span class="kbd">Enter</span><span>Chụp nhanh 1 tấm lẻ</span></div>
+          <div class="shortcut-row"><span class="kbd">1 2 3 4 6 8 9</span><span>Đổi bố cục tương ứng</span></div>
+          <div class="shortcut-row"><span class="kbd">Esc</span><span>Hủy lần chụp / đóng cửa sổ</span></div>
+          <div class="shortcut-row"><span class="kbd">Delete</span><span>Xóa sticker đang chọn</span></div>
+          <div class="shortcut-row"><span class="kbd">?</span><span>Mở bảng phím tắt này</span></div>
+        </div>
+        <p class="text-[10px] text-stone-400 mt-3 text-center">Mẹo chạy booth: bấm <b>Space</b> rồi đứng vào khung là đủ — không cần chạm chuột!</p>
+      </div>
+    </div>
+
     <!-- Canvas phụ để render ảnh xuất HD 300 DPI -->
     <canvas id="exportCanvas" hidden></canvas>
     
-    <script type="module" src="app.js?v=20260916-camera-3x2-v8"></script>
+    <script type="module" src="app.js?v=20261129-kiosk-v4"></script>
   </body>
 </html>

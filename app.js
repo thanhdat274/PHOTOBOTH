@@ -26,15 +26,18 @@ const state = {
   caption: '✦ SNAPBOX MEMORIES ✦',
   showDate: true,
   showLogo: true,
-  stickers: [], // { id, emoji, x, y }
+  stickers: [], // { id, emoji, x, y, size, rotation } — x/y theo % khung, size theo % chiều ngang
+  selectedStickerId: null, // sticker đang được chọn để kéo/sửa (null = không chọn cái nào)
 
   // Photo Pool & Slot System
   photoPool: [], // array of { id, src, timestamp }
   slotAssignments: [], // array of photo IDs assigned to each slot [id0, id1, ...]
+  slotTransforms: {}, // pan/zoom của ảnh theo photo id: { [photoId]: { z, tx, ty } }
   activeSlotIndex: 0, // slot currently selected to receive a photo
 
   stream: null,
   busy: false,
+  cancelShooting: false, // Esc để hủy giữa chừng khi đang chụp loạt
   isAiReady: false
 };
 
@@ -58,9 +61,9 @@ const RASTER_LAYOUT_IDS = ['1', '2', '3', '4', '6', '8', '9'];
 const rasterAssets = frameId => Object.fromEntries(
   RASTER_LAYOUT_IDS.map(layoutId => [layoutId, `assets/frames/${frameId}/${layoutId}.png`])
 );
-// Preserve each supplied frame artwork. When an original opening is not 3:2,
-// its centred 3:2 viewfinder is fitted *inside* that opening (see
-// normalizeFramePhotoWells) instead of replacing the complete frame design.
+// Preserve each supplied frame artwork and its native photo-window geometry.
+// A camera capture is cropped with `cover` inside that window; it is never
+// stretched, and the frame artwork is never replaced by a generic grid.
 const USE_RESPONSIVE_3X2_WELLS = false;
 
 const framesConfig = [
@@ -313,7 +316,20 @@ const framesConfig = [
   { id: 'vn-cat-ba', label: 'Cát Bà Đảo Ngọc', category: 'viet-travel', color: '#51D3D1', textLight: true },
   { id: 'vn-con-dao', label: 'Côn Đảo Bình Yên', category: 'viet-travel', color: '#4BBDAE', textLight: true },
   { id: 'vn-da-lat-flower', label: 'Đà Lạt Festival Hoa', category: 'viet-travel', color: '#F9CBD7' },
-  { id: 'vn-hoi-an', label: 'Hội An Phố Cổ 🏮', category: 'viet-travel', color: '#7F351B', textLight: true }
+  { id: 'vn-hoi-an', label: 'Hội An Phố Cổ 🏮', category: 'viet-travel', color: '#7F351B', textLight: true },
+
+  // ============ BỘ KHUNG "CHUẨN STUDIO" — chuẩn photobooth ngoài hàng ============
+  // Nền màu phẳng, hairline/thanh band mảnh, mặt ảnh trắng — đúng chuẩn dải
+  // in 2x6/4x6/6x8 tại các booth Hàn Quốc. Vẽ thuần bằng canvas nên hỗ trợ
+  // đủ cả 8 bố cục với tỷ lệ chuẩn, không phụ thuộc PNG.
+  { id: 'std-photoism-cream', label: 'Chuẩn: Kem Photoism', category: 'studio-standard', color: '#F7F2E9' },
+  { id: 'std-haru-black', label: 'Chuẩn: Đen Classic', category: 'studio-standard', color: '#16131F', textLight: true },
+  { id: 'std-seongsu-mint', label: 'Chuẩn: Mint Seongsu', category: 'studio-standard', color: '#DCF0EA' },
+  { id: 'std-ivory-gold', label: 'Chuẩn: Ivory Vàng Đồng', category: 'studio-standard', color: '#FBF6EA' },
+  { id: 'std-seoul-night', label: 'Chuẩn: Đêm Seoul', category: 'studio-standard', color: '#171226', textLight: true },
+  { id: 'std-film-date', label: 'Chuẩn: Film Date Stamp', category: 'studio-standard', color: '#FDF4DC' },
+  { id: 'std-cheongdam-gray', label: 'Chuẩn: Xám Cheongdam', category: 'studio-standard', color: '#E9E7E4' },
+  { id: 'std-rose-quartz', label: 'Chuẩn: Hồng Quartz', category: 'studio-standard', color: '#F7E6EA' }
 ];
 
 const backgroundsConfig = [
@@ -355,6 +371,7 @@ const slotStatusIndicator = document.querySelector('#slotStatusIndicator');
 const slotRequirementAlert = document.querySelector('#slotRequirementAlert');
 const slotRequirementText = document.querySelector('#slotRequirementText');
 const downloadBtn = document.querySelector('#downloadBtn');
+const shareBtn = document.querySelector('#shareBtn');
 const qrBtn = document.querySelector('#qrBtn');
 const printBtn = document.querySelector('#printBtn');
 const exportCanvas = document.querySelector('#exportCanvas');
@@ -814,6 +831,25 @@ function syncSlotAssignments() {
   renderPhotoPool();
 }
 
+// ==================== PAN/ZOOM ẢNH TRONG Ô ====================
+// Zoom z (1–3) phóng quanh tâm ô; tx/ty là % dịch ảnh so với ô, biên dịch
+// tối đa là (z-1)/2×100 để ảnh luôn phủ kín ô — trùng khớp phép tính khi xuất.
+function getSlotTransform(photoId) {
+  if (!photoId) return null;
+  if (!state.slotTransforms[photoId]) {
+    state.slotTransforms[photoId] = { z: 1, tx: 0, ty: 0 };
+  }
+  return state.slotTransforms[photoId];
+}
+
+function clampSlotTransform(t) {
+  t.z = Math.min(3, Math.max(1, t.z || 1));
+  const maxT = ((t.z - 1) / 2) * 100;
+  t.tx = Math.min(maxT, Math.max(-maxT, t.tx || 0));
+  t.ty = Math.min(maxT, Math.max(-maxT, t.ty || 0));
+  return t;
+}
+
 function autoFillEmptySlots() {
   const targetCount = getTargetSlotCount();
   const poolPhotos = state.photoPool;
@@ -876,6 +912,7 @@ function updateRequirementAlert() {
 }
 
 function renderPhotoPool() {
+  scheduleSessionSave(); // kho ảnh đổi → lưu phiên (debounce)
   poolCounter.textContent = `${state.photoPool.length} ảnh`;
 
   if (!state.photoPool.length) {
@@ -1078,6 +1115,7 @@ function getFrameGraphicOverlayHtml(frameId) {
 }
 
 function updateStripPreview() {
+  scheduleSessionSave(); // bố cục/khung/chữ/sticker đổi → lưu phiên (debounce)
   const targetCount = getTargetSlotCount();
   const layoutCfg = layoutsConfig.find(l => l.id === state.layout) || layoutsConfig[3];
 
@@ -1192,15 +1230,30 @@ function updateStripPreview() {
     const isActive = idx === state.activeSlotIndex;
     const assetSlot = currentFrameSpec && currentFrameSpec.slots[idx];
     const assetVars = assetSlot
-      ? `--asset-slot-x:${(assetSlot[0] / currentFrameSpec.size[0]) * 100}%;--asset-slot-y:${(assetSlot[1] / currentFrameSpec.size[1]) * 100}%;--asset-slot-w:${(assetSlot[2] / currentFrameSpec.size[0]) * 100}%;--asset-slot-h:${(assetSlot[3] / currentFrameSpec.size[1]) * 100}%;`
+      ? `--asset-slot-x:${(assetSlot[0] / currentFrameSpec.size[0]) * 100}%;--asset-slot-y:${(assetSlot[1] / currentFrameSpec.size[1]) * 100}%;--asset-slot-w:${(assetSlot[2] / currentFrameSpec.size[0]) * 100}%;--asset-slot-h:${(assetSlot[3] / currentFrameSpec.size[1]) * 100}%;--asset-slot-aspect:${assetSlot[2]} / ${assetSlot[3]};aspect-ratio:${assetSlot[2]} / ${assetSlot[3]} !important;height:auto !important;`
       : '';
     const assetPosition = assetVars ? `style="${assetVars}"` : '';
 
     if (photo) {
+      // Pan/zoom ảnh trong ô: dịch bằng CSS transform, xuất file tính đúng
+      // cùng cửa sổ nguồn nên preview và ảnh in khớp nhau.
+      const t = getSlotTransform(photo.id);
+      const imgStyle = (t.z !== 1 || t.tx !== 0 || t.ty !== 0)
+        ? `transform: translate(${t.tx}%, ${t.ty}%) scale(${t.z});`
+        : '';
+      const zoomControls = isActive ? `
+          <div class="slot-zoom-controls" title="Thu phóng ảnh trong ô">
+            <button data-slot-zoom="out" title="Thu nhỏ ảnh">−</button>
+            <span class="slot-zoom-label">${Math.round(t.z * 100)}%</span>
+            <button data-slot-zoom="in" title="Phóng to ảnh">+</button>
+            <button data-slot-zoom="reset" title="Đưa ảnh về giữa khung">⟲</button>
+          </div>
+        ` : '';
       return `
-        <div class="strip-slot filled-slot ${isActive ? 'active-slot' : ''}" data-slot-index="${idx}" style="${assetVars}">
-          <img src="${photo.src}" alt="Slot ${idx + 1}" />
+        <div class="strip-slot filled-slot ${isActive ? 'active-slot' : ''}" data-slot-index="${idx}" style="${assetVars}" title="Bấm chọn ô • kéo ảnh để dịch khung">
+          <img src="${photo.src}" alt="Slot ${idx + 1}" draggable="false" style="${imgStyle}" />
           <span class="slot-index-tag">Ô ${idx + 1}</span>
+          ${zoomControls}
           <button class="slot-remove-btn" data-remove-slot="${idx}" title="Gỡ ảnh khỏi ô này">✕</button>
         </div>
       `;
@@ -1218,9 +1271,32 @@ function updateStripPreview() {
   const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
   const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
-  const stickersHtml = state.stickers.map(s => `
-    <span class="placed-sticker" style="left:${s.x}%; top:${s.y}%; transform: translate(-50%, -50%);">${s.emoji}</span>
-  `).join('');
+  // Sticker: cỡ tính theo % chiều ngang dải ảnh để khớp tỉ lệ khi xuất 300 DPI.
+  // Bấm chọn sticker sẽ hiện toolbar (thu/phóng, xoay, xóa) ngay dưới nó.
+  const stickersHtml = state.stickers.map(s => {
+    const fontSize = ((s.size || 8) / 100) * layoutCfg.preview.width;
+    const rotation = s.rotation || 0;
+    const isSelected = String(state.selectedStickerId) === String(s.id);
+    // Toolbar đặt phía trên nếu sticker đang ở sát đáy, bám mép trái/phải nếu gần viền
+    const toolbarPos = s.y > 60 ? 'above' : 'below';
+    const toolbarEdge = s.x < 18 ? 'edge-left' : (s.x > 82 ? 'edge-right' : '');
+    const toolbarHtml = isSelected ? `
+      <span class="sticker-toolbar ${toolbarPos} ${toolbarEdge}">
+        <button type="button" data-sticker-action="smaller" title="Thu nhỏ">−</button>
+        <button type="button" data-sticker-action="bigger" title="Phóng to">+</button>
+        <button type="button" data-sticker-action="rotate-left" title="Xoay trái">↺</button>
+        <button type="button" data-sticker-action="rotate-right" title="Xoay phải">↻</button>
+        <button type="button" data-sticker-action="delete" title="Xóa sticker này">✕</button>
+      </span>
+    ` : '';
+    return `
+      <span class="placed-sticker ${isSelected ? 'selected' : ''}" data-sticker-id="${s.id}"
+        style="left:${s.x}%; top:${s.y}%; font-size:${fontSize.toFixed(1)}px;">
+        <span class="sticker-emoji" style="transform: rotate(${rotation}deg);">${s.emoji}</span>
+        ${toolbarHtml}
+      </span>
+    `;
+  }).join('');
 
   // Raster overlays already contain their decorations. Adding the CSS artwork a
   // second time would duplicate labels/stickers over the PNG frame.
@@ -1246,6 +1322,7 @@ function updateStripPreview() {
   const filledCount = state.slotAssignments.filter(Boolean).length;
   const canExport = filledCount > 0;
   downloadBtn.disabled = !canExport;
+  shareBtn.disabled = !canExport;
   qrBtn.disabled = !canExport;
   printBtn.disabled = !canExport;
   updateActiveFrameHeroCard(frameCfg);
@@ -1255,6 +1332,182 @@ function updateStripPreview() {
   requestAnimationFrame(fitStripToViewport);
   window.setTimeout(fitStripToViewport, 280);
   refreshLucideIcons();
+}
+
+// Đổi bố cục — dùng chung cho click chuột, phím tắt và khôi phục phiên
+function applyLayout(layoutId) {
+  state.layout = layoutId;
+  const selectedFrame = framesConfig.find(f => f.id === state.frame);
+  // Do not leave a removed Burgundy Bloom variant on the stage after the
+  // user switches to 1, 8, or 9 photos. Fall back to the neutral studio
+  // frame, which supports every layout.
+  if (selectedFrame && selectedFrame.hideWhenUnsupported && !frameSupportsLayout(selectedFrame, state.layout)) {
+    state.frame = 'photoism-navy';
+  }
+  renderLayoutPicker();
+  renderFramePicker();
+  syncSlotAssignments();
+}
+
+// ==================== STICKER: CHỌN / KÉO / SỬA ====================
+function getStickerById(id) {
+  if (id === null || id === undefined) return null;
+  return state.stickers.find(s => String(s.id) === String(id));
+}
+
+function selectSticker(id) {
+  state.selectedStickerId = String(id);
+  updateStripPreview();
+}
+
+function deleteSticker(id) {
+  state.stickers = state.stickers.filter(s => String(s.id) !== String(id));
+  if (state.selectedStickerId !== null && String(state.selectedStickerId) === String(id)) {
+    state.selectedStickerId = null;
+  }
+  updateStripPreview();
+}
+
+function handleStickerAction(action, stickerId) {
+  const sticker = getStickerById(stickerId);
+  if (!sticker) return;
+
+  if (action === 'smaller') {
+    sticker.size = Math.max(3, sticker.size - 2);
+  } else if (action === 'bigger') {
+    sticker.size = Math.min(20, sticker.size + 2);
+  } else if (action === 'rotate-left') {
+    sticker.rotation = ((sticker.rotation || 0) - 15 + 360) % 360;
+  } else if (action === 'rotate-right') {
+    sticker.rotation = ((sticker.rotation || 0) + 15) % 360;
+  } else if (action === 'delete') {
+    deleteSticker(stickerId);
+    return;
+  } else {
+    return;
+  }
+  updateStripPreview();
+}
+
+// Kéo di chuyển sticker bằng Pointer Events (hỗ trợ cả chuột lẫn cảm ứng).
+// Trong lúc kéo chỉ cập nhật state + style trực tiếp để không re-render mất element.
+let stickerDrag = null;
+
+function onStickerPointerDown(e) {
+  // Không bắt đầu kéo khi bấm vào nút toolbar — chờ sự kiện click của nút
+  if (e.target.closest('.sticker-toolbar')) return;
+  let stickerEl = e.target.closest('.placed-sticker');
+  if (!stickerEl || !document.contains(stickerEl)) return;
+
+  e.preventDefault(); // chặn select chữ/drag ghost của trình duyệt
+  const sticker = getStickerById(stickerEl.dataset.stickerId);
+  if (!sticker) return;
+
+  if (state.selectedStickerId !== String(sticker.id)) {
+    state.selectedStickerId = String(sticker.id);
+    updateStripPreview();
+    // Re-render tạo element mới — lấy lại tham chiếu trước khi kéo
+    const freshEl = stripPreview.querySelector(`[data-sticker-id="${CSS.escape(String(sticker.id))}"]`);
+    if (freshEl) stickerEl = freshEl;
+  }
+
+  stickerDrag = {
+    id: String(sticker.id),
+    el: stickerEl,
+    rect: stripPreview.getBoundingClientRect(),
+    startX: e.clientX,
+    startY: e.clientY,
+    originX: sticker.x,
+    originY: sticker.y,
+    moved: false
+  };
+}
+
+function onStickerPointerMove(e) {
+  if (!stickerDrag) return;
+  const dx = e.clientX - stickerDrag.startX;
+  const dy = e.clientY - stickerDrag.startY;
+  if (!stickerDrag.moved && Math.hypot(dx, dy) < 4) return; // phân biệt bấm với kéo
+  if (!stickerDrag.rect.width || !stickerDrag.rect.height) return;
+  if (!document.contains(stickerDrag.el)) { stickerDrag = null; return; }
+
+  const sticker = getStickerById(stickerDrag.id);
+  if (!sticker) { stickerDrag = null; return; }
+
+  stickerDrag.moved = true;
+  stickerDrag.el.classList.add('dragging');
+
+  // rect đã bao gồm hiệu ứng scale fit-mode nên % tính từ client luôn đúng vị trí
+  const newX = stickerDrag.originX + (dx / stickerDrag.rect.width) * 100;
+  const newY = stickerDrag.originY + (dy / stickerDrag.rect.height) * 100;
+  sticker.x = Math.round(Math.min(99, Math.max(1, newX)) * 100) / 100;
+  sticker.y = Math.round(Math.min(99, Math.max(1, newY)) * 100) / 100;
+
+  stickerDrag.el.style.left = `${sticker.x}%`;
+  stickerDrag.el.style.top = `${sticker.y}%`;
+}
+
+function onStickerPointerUp() {
+  if (!stickerDrag) return;
+  const { moved, el } = stickerDrag;
+  stickerDrag = null;
+  if (!document.contains(el)) return;
+  el.classList.remove('dragging');
+  if (moved) updateStripPreview(); // chuẩn hóa lại vị trí/toolbar sau khi thả
+}
+
+// Kéo pan ảnh trong ô (khi ảnh được phóng to để canh lại mặt). Trong lúc kéo
+// chỉ cập nhật state + style trực tiếp, thả chuột mới lưu phiên — không
+// re-render để thao tác kéo giữ mượt.
+let slotPan = null;
+
+function onSlotPanPointerDown(e) {
+  // Không pan khi bấm vào nút (gỡ ảnh, thu phóng) hay vào sticker đè trên ô
+  if (e.target.closest('[data-remove-slot]') || e.target.closest('[data-slot-zoom]')) return;
+  if (e.target.closest('.placed-sticker')) return;
+  const slotEl = e.target.closest('.strip-slot.filled-slot');
+  if (!slotEl || !document.contains(slotEl)) return;
+
+  const photoId = state.slotAssignments[Number(slotEl.dataset.slotIndex)];
+  const img = slotEl.querySelector('img');
+  if (!photoId || !img) return;
+
+  e.preventDefault(); // chặn drag ảnh mặc định của trình duyệt
+  slotPan = {
+    slotEl,
+    img,
+    rect: slotEl.getBoundingClientRect(),
+    startX: e.clientX,
+    startY: e.clientY,
+    origin: { ...getSlotTransform(photoId) },
+    photoId,
+    moved: false
+  };
+}
+
+function onSlotPanPointerMove(e) {
+  if (!slotPan) return;
+  const dx = e.clientX - slotPan.startX;
+  const dy = e.clientY - slotPan.startY;
+  if (!slotPan.moved && Math.hypot(dx, dy) < 4) return; // phân biệt bấm chọn với kéo pan
+  if (!document.contains(slotPan.slotEl) || !document.contains(slotPan.img)) { slotPan = null; return; }
+
+  const t = getSlotTransform(slotPan.photoId);
+  if (!t) { slotPan = null; return; }
+
+  slotPan.moved = true;
+  // % dịch tính theo bề rộng/cao ô; kéo sang phải = ảnh sang phải (tự nhiên)
+  t.tx = slotPan.origin.tx + (dx / slotPan.rect.width) * 100;
+  t.ty = slotPan.origin.ty + (dy / slotPan.rect.height) * 100;
+  clampSlotTransform(t);
+  slotPan.img.style.transform = `translate(${t.tx}%, ${t.ty}%) scale(${t.z})`;
+}
+
+function onSlotPanPointerUp() {
+  if (!slotPan) return;
+  const { moved } = slotPan;
+  slotPan = null;
+  if (moved) scheduleSessionSave();
 }
 
 function escapeHtml(str) {
@@ -1302,19 +1555,25 @@ async function startShootingSequence(numShots = 1) {
   if (!state.stream || state.busy) return;
 
   state.busy = true;
+  state.cancelShooting = false;
   shootBtn.disabled = true;
   shootSingleBtn.disabled = true;
 
+  let cancelled = false;
   for (let i = 0; i < numShots; i++) {
-    shotStatus.textContent = numShots === 1 
+    if (state.cancelShooting) { cancelled = true; break; }
+
+    shotStatus.textContent = numShots === 1
       ? 'Chuẩn bị chụp thêm 1 tấm… Cười lên nào! ✦'
       : `Đang chụp tấm ${i + 1}/${numShots}… Tạo dáng nhé! ✦`;
 
     for (let sec = state.countdownTime; sec > 0; sec--) {
+      if (state.cancelShooting) { cancelled = true; break; }
       countdownEl.textContent = sec;
       playBeep(sec === 1 ? 1000 : 750, 0.12);
       await sleep(1000);
     }
+    if (cancelled) break;
 
     countdownEl.textContent = '✦';
     playShutterSound();
@@ -1326,7 +1585,7 @@ async function startShootingSequence(numShots = 1) {
       src: shotData,
       timestamp: Date.now()
     };
-    
+
     state.photoPool.push(newPhoto);
 
     const emptyIndex = state.slotAssignments.findIndex(id => id === null);
@@ -1344,7 +1603,12 @@ async function startShootingSequence(numShots = 1) {
   }
 
   countdownEl.textContent = '';
-  shotStatus.textContent = '🎉 Đã lưu vào kho ảnh! Bạn có thể chọn ảnh vào từng ô hoặc chụp thêm.';
+  if (cancelled) {
+    // Giữ lại những tấm đã chụp được — không xóa gì cả
+    shotStatus.textContent = '⏹ Đã hủy lần chụp. Ảnh chụp được vẫn nằm trong kho ảnh.';
+  } else {
+    shotStatus.textContent = '🎉 Đã lưu vào kho ảnh! Bạn có thể chọn ảnh vào từng ô hoặc chụp thêm.';
+  }
   shootBtn.disabled = false;
   shootSingleBtn.disabled = false;
   state.busy = false;
@@ -1357,10 +1621,20 @@ function updateShootButtonLabel() {
   shootBtn.querySelector('strong').textContent = `${actionText} (${count} TẤM)`;
 }
 
-function drawImageCover(ctx, img, x, y, w, h) {
+function drawImageCover(ctx, img, x, y, w, h, transform) {
   const r = Math.max(w / img.width, h / img.height);
-  const nw = img.width * r, nh = img.height * r;
-  const dx = x + (w - nw) / 2, dy = y + (h - nh) / 2;
+  const t = transform && transform.z ? clampSlotTransform({ z: transform.z, tx: transform.tx, ty: transform.ty }) : { z: 1, tx: 0, ty: 0 };
+
+  // Cover crop + zoom quanh tâm + pan. Tính bằng "cửa sổ nguồn" (source rect)
+  // để khớp chính xác với CSS transform trong preview: translate(tx%, ty%)
+  // dịch ảnh đúng tx%×bề-rộng-ô, biên dịch (z-1)/2×100% là mép ảnh phủ kín ô.
+  const srcW = w / r, srcH = h / r;
+  const visW = srcW / t.z, visH = srcH / t.z;
+  let sx = (img.width - visW) / 2 - (t.tx / 100) * srcW;
+  let sy = (img.height - visH) / 2 - (t.ty / 100) * srcH;
+  sx = Math.min(Math.max(sx, 0), img.width - visW);
+  sy = Math.min(Math.max(sy, 0), img.height - visH);
+
   // Canvas does not clip drawImage automatically. Without this clip, the
   // overhang produced by a cover crop can paint over the neighbouring slot or
   // its frame artwork in exported files.
@@ -1368,7 +1642,7 @@ function drawImageCover(ctx, img, x, y, w, h) {
   ctx.beginPath();
   ctx.rect(x, y, w, h);
   ctx.clip();
-  ctx.drawImage(img, dx, dy, nw, nh);
+  ctx.drawImage(img, sx, sy, visW, visH, x, y, w, h);
   ctx.restore();
 }
 
@@ -1433,6 +1707,89 @@ function drawCustomFramePattern(ctx, w, h, frameCfg) {
   // Base background fill
   ctx.fillStyle = baseColor;
   ctx.fillRect(0, 0, w, h);
+
+  // Bộ khung "Chuẩn Studio" — trang trí mảnh đúng phong cách booth ngoài hàng
+  if (id && id.startsWith('std-')) {
+    const inner = Math.round(Math.min(w, h) * 0.02); // khoảng cách viền trong
+    const lineW = Math.max(2, Math.round(w * 0.005));
+
+    if (id === 'std-photoism-cream') {
+      // Hairline kép mảnh quanh mép — kiểu Photoism Classic
+      ctx.strokeStyle = 'rgba(22, 19, 31, 0.35)';
+      ctx.lineWidth = lineW;
+      ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
+      ctx.strokeStyle = 'rgba(22, 19, 31, 0.12)';
+      ctx.strokeRect(inner + lineW * 2.2, inner + lineW * 2.2, w - (inner + lineW * 2.2) * 2, h - (inner + lineW * 2.2) * 2);
+    } else if (id === 'std-haru-black') {
+      // Thanh trắng mảnh ở chân dải — kiểu HaruFilm
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.fillRect(0, h - h * 0.018, w, h * 0.018);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = lineW;
+      ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
+    } else if (id === 'std-seongsu-mint') {
+      ctx.strokeStyle = 'rgba(27, 36, 48, 0.3)';
+      ctx.lineWidth = lineW;
+      ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
+      // Chấm tròn nhỏ hai góc — điểm nhấn cửa hàng mint
+      ctx.fillStyle = 'rgba(27, 36, 48, 0.28)';
+      const dot = Math.max(3, w * 0.008);
+      [inner, w - inner].forEach(cx => {
+        ctx.beginPath();
+        ctx.arc(cx, inner + dot, dot / 2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (id === 'std-ivory-gold') {
+      // Viền vàng đồng mảnh + đường chỉ đôi
+      ctx.strokeStyle = '#C9A227';
+      ctx.lineWidth = lineW;
+      ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
+      ctx.strokeStyle = 'rgba(201, 162, 39, 0.45)';
+      ctx.lineWidth = Math.max(1, lineW / 2);
+      ctx.strokeRect(inner + lineW * 2, inner + lineW * 2, w - (inner + lineW * 2) * 2, h - (inner + lineW * 2) * 2);
+    } else if (id === 'std-seoul-night') {
+      // Dải gradient neon tím-hồng trên đỉnh — đèn phố Seoul
+      const band = ctx.createLinearGradient(0, 0, w, 0);
+      band.addColorStop(0, '#7C3AED');
+      band.addColorStop(0.5, '#EC4899');
+      band.addColorStop(1, '#7C3AED');
+      ctx.fillStyle = band;
+      ctx.fillRect(0, 0, w, Math.max(6, h * 0.012));
+      ctx.strokeStyle = 'rgba(236, 72, 153, 0.4)';
+      ctx.lineWidth = lineW;
+      ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
+    } else if (id === 'std-film-date') {
+      // Thanh cam kiểu máy film dùng 1 lần + khung date chữ nhật
+      ctx.fillStyle = '#EA580C';
+      ctx.fillRect(0, h - h * 0.016, w, h * 0.016);
+      const stampW = w * 0.16, stampH = h * 0.016;
+      ctx.strokeStyle = '#EA580C';
+      ctx.lineWidth = Math.max(2, lineW);
+      ctx.strokeRect(w - stampW - inner, h * 0.02, stampW, stampH);
+      ctx.fillStyle = '#EA580C';
+      ctx.font = `bold ${Math.round(stampH * 0.62)}px "DM Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const now = new Date();
+      const stamp = `'${String(now.getFullYear()).slice(-2)} ${String(now.getMonth() + 1).padStart(2, '0')} ${String(now.getDate()).padStart(2, '0')}`;
+      ctx.fillText(stamp, w - stampW - inner + stampW / 2, h * 0.02 + stampH / 2);
+    } else if (id === 'std-cheongdam-gray') {
+      // Viền mảnh + thanh đen dưới chân — tối giản kiểu Cheongdam
+      ctx.strokeStyle = 'rgba(22, 19, 31, 0.22)';
+      ctx.lineWidth = lineW;
+      ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
+      ctx.fillStyle = '#16131F';
+      ctx.fillRect(0, h - h * 0.014, w, h * 0.014);
+    } else if (id === 'std-rose-quartz') {
+      ctx.strokeStyle = '#D98CA6';
+      ctx.lineWidth = lineW;
+      ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
+      ctx.strokeStyle = 'rgba(217, 140, 166, 0.4)';
+      ctx.lineWidth = Math.max(1, lineW / 2);
+      ctx.strokeRect(inner + lineW * 2, inner + lineW * 2, w - (inner + lineW * 2) * 2, h - (inner + lineW * 2) * 2);
+    }
+    return; // Bộ khung chuẩn không cần các pattern generic bên dưới
+  }
 
   if (id === 'photoism-navy') {
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
@@ -1915,13 +2272,15 @@ const FRAME_ASSET_SPECS = {
   'onestep-burgundy-bloom:6': { size: [1024, 1536], slots: [[257, 420, 238, 288], [531, 420, 237, 288], [257, 745, 238, 281], [531, 745, 237, 281], [257, 1060, 238, 278], [531, 1060, 237, 278]] },
   'onestep-burgundy-bloom:8': { size: [844, 1863], slots: [[218, 485, 189, 266], [439, 485, 189, 266], [220, 784, 188, 272], [440, 784, 188, 271], [220, 1089, 188, 265], [441, 1089, 188, 265], [221, 1387, 187, 264], [441, 1387, 188, 264]] },
   'onestep-burgundy-bloom:9': { size: [1024, 1536], slots: [[136, 433, 226, 268], [396, 433, 232, 268], [663, 431, 226, 270], [136, 736, 226, 254], [396, 735, 232, 254], [663, 735, 226, 254], [136, 1021, 226, 256], [396, 1021, 232, 254], [663, 1021, 226, 254]] },
-  '1': { size: [900, 1100], slots: [[80, 150, 740, 740]] },
-  '2': { size: [760, 1360], slots: [[60, 150, 640, 490], [60, 670, 640, 490]] },
-  '3': { size: [720, 1860], slots: [[193, 521, 407, 337], [193, 901, 407, 338], [193, 1283, 407, 338]] },
-  '4': { size: [700, 2300], slots: [[60, 140, 580, 445], [60, 615, 580, 445], [60, 1090, 580, 445], [60, 1565, 580, 445]] },
-  '6': { size: [1160, 1750], slots: [[65, 140, 500, 440], [595, 140, 500, 440], [65, 610, 500, 440], [595, 610, 500, 440], [65, 1080, 500, 440], [595, 1080, 500, 440]] },
-  '8': { size: [1160, 2150], slots: [[65, 140, 500, 410], [595, 140, 500, 410], [65, 580, 500, 410], [595, 580, 500, 410], [65, 1020, 500, 410], [595, 1020, 500, 410], [65, 1460, 500, 410], [595, 1460, 500, 410]] },
-  '9': { size: [1350, 1480], slots: [[60, 140, 393, 370], [476, 140, 393, 370], [892, 140, 393, 370], [60, 540, 393, 370], [476, 540, 393, 370], [892, 540, 393, 370], [60, 940, 393, 370], [476, 940, 393, 370], [892, 940, 393, 370]] }
+  // These coordinates are the inside edges of the white photo windows in the
+  // supplied raster family.  They are shared by all themed variants.
+  '1': { size: [900, 1100], slots: [[78, 68, 746, 824]] },
+  '2': { size: [760, 1360], slots: [[58, 79, 645, 563], [58, 668, 645, 564]] },
+  '3': { size: [720, 1860], slots: [[58, 79, 604, 533], [58, 639, 604, 533], [58, 1199, 604, 533]] },
+  '4': { size: [700, 2300], slots: [[52, 80, 520, 444], [52, 547, 520, 443], [52, 1014, 520, 444], [52, 1481, 520, 444]] },
+  '6': { size: [1160, 1750], slots: [[63, 79, 505, 497], [593, 79, 505, 497], [63, 601, 505, 497], [593, 601, 505, 497], [63, 1124, 505, 497], [593, 1124, 505, 497]] },
+  '8': { size: [1160, 2150], slots: [[60, 84, 481, 440], [564, 84, 482, 440], [60, 548, 481, 439], [564, 548, 482, 439], [60, 1012, 481, 440], [564, 1012, 482, 440], [60, 1477, 481, 439], [564, 1477, 482, 439]] },
+  '9': { size: [1350, 1480], slots: [[60, 97, 393, 390], [478, 97, 393, 390], [896, 97, 393, 390], [60, 527, 393, 390], [478, 527, 393, 390], [896, 527, 393, 390], [60, 957, 393, 390], [478, 957, 393, 390], [896, 957, 393, 390]] }
 };
 
 const ARTWORK_FRAME_SPECS = {
@@ -1937,31 +2296,9 @@ const ARTWORK_FRAME_SPECS = {
   'ai-kpop-neon:4': { size: [724, 2172], slots: [[112, 312, 500, 312], [112, 672, 500, 308], [112, 1032, 500, 308], [112, 1388, 500, 312]] }
 };
 
-// Source artwork was made with several square and portrait openings.  Those
-// were visually inconsistent with the camera's 3:2 capture, so retain each
-// original opening as a coloured mat and calculate the largest centred 3:2
-// viewfinder inside it.  Both the live DOM preview and the exported PNG use
-// these same values.
+// Raster art defines the authoritative window positions.  The image itself is
+// cover-cropped within those windows, preserving the source photograph ratio.
 function normalizeFramePhotoWells(spec) {
-  if (!spec || spec.wells) return spec;
-  spec.wells = spec.slots.map(slot => [...slot]);
-  spec.slots = spec.wells.map(([x, y, width, height]) => {
-    const inset = Math.min(10, Math.max(2, Math.round(Math.min(width, height) * 0.025)));
-    const usableWidth = Math.max(1, width - inset * 2);
-    const usableHeight = Math.max(1, height - inset * 2);
-    let photoWidth = usableWidth;
-    let photoHeight = photoWidth / PHOTO_ASPECT_RATIO;
-    if (photoHeight > usableHeight) {
-      photoHeight = usableHeight;
-      photoWidth = photoHeight * PHOTO_ASPECT_RATIO;
-    }
-    return [
-      Math.round(x + (width - photoWidth) / 2),
-      Math.round(y + (height - photoHeight) / 2),
-      Math.round(photoWidth),
-      Math.round(photoHeight)
-    ];
-  });
   return spec;
 }
 
@@ -1982,6 +2319,21 @@ function drawFrameWellMats(ctx, wells, frameColor) {
 }
 
 // ==================== HIGH RESOLUTION STRIP EXPORT (300 DPI) ====================
+// Vẽ sticker lên canvas xuất file: vị trí/cỡ theo % đúng như preview, hỗ trợ xoay.
+// Dùng chung cho cả 3 nhánh render (khung raster, khung artwork, khung vẽ CSS).
+function drawStickersOnCanvas(ctx, canvasW, canvasH) {
+  for (const s of state.stickers) {
+    ctx.save();
+    ctx.translate((s.x / 100) * canvasW, (s.y / 100) * canvasH);
+    ctx.rotate(((s.rotation || 0) * Math.PI) / 180);
+    ctx.font = `${Math.round(((s.size || 8) / 100) * canvasW)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(s.emoji, 0, 0);
+    ctx.restore();
+  }
+}
+
 async function generateHighResStrip() {
   const layoutCfg = layoutsConfig.find(l => l.id === state.layout) || layoutsConfig[3];
   const assignedPhotos = state.slotAssignments.map(id => state.photoPool.find(p => p.id === id)).filter(Boolean);
@@ -2016,18 +2368,15 @@ async function generateHighResStrip() {
     const overlayImg = await loadImage(frameCfg.assets[state.layout]);
     ctx.drawImage(overlayImg, 0, 0, canvasW, canvasH);
 
-    // Mask each legacy opening with the new designed mat before the 3:2 photo
-    // is placed. This also hides checkerboard pixels baked into older PNGs.
-    drawFrameWellMats(ctx, assetSpec.wells, frameCfg.color);
-
-    // 3. Draw user photos on top, clipped exactly to their 3:2 viewfinders.
+    // 3. Draw photos inside the artwork's native windows. `drawImageProp`
+    // cover-crops, so capture pixels retain their aspect ratio.
     for (let i = 0; i < assetSpec.slots.length; i++) {
       const [sx, sy, sw, sh] = assetSpec.slots[i];
       const photoId = state.slotAssignments[i];
       const photoObj = state.photoPool.find(p => p.id === photoId);
       if (photoObj) {
         const img = await loadImage(photoObj.src);
-        drawImageProp(ctx, img, sx, sy, sw, sh);
+        drawImageProp(ctx, img, sx, sy, sw, sh, getSlotTransform(photoObj.id));
       } else {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
         ctx.fillRect(sx, sy, sw, sh);
@@ -2035,14 +2384,7 @@ async function generateHighResStrip() {
     }
 
     // 4. Draw stickers
-    for (const s of state.stickers) {
-      const sx = (s.x / 100) * canvasW;
-      const sy = (s.y / 100) * canvasH;
-      ctx.font = '48px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(s.emoji, sx, sy);
-    }
+    drawStickersOnCanvas(ctx, canvasW, canvasH);
 
     return exportCanvas.toDataURL('image/png', 1.0);
   }
@@ -2054,22 +2396,15 @@ async function generateHighResStrip() {
     const ctx = exportCanvas.getContext('2d');
     const artwork = await loadImage(frameCfg.artwork);
     ctx.drawImage(artwork, 0, 0, canvasW, canvasH);
-    drawFrameWellMats(ctx, artworkSpec.wells, frameCfg.color);
-
     for (let i = 0; i < artworkSpec.slots.length; i++) {
       const [x, y, width, height] = artworkSpec.slots[i];
       const photo = state.photoPool.find(item => item.id === state.slotAssignments[i]);
       if (photo) {
-        drawImageCover(ctx, await loadImage(photo.src), x, y, width, height);
+        drawImageCover(ctx, await loadImage(photo.src), x, y, width, height, getSlotTransform(photo.id));
       }
     }
 
-    for (const sticker of state.stickers) {
-      ctx.font = '48px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(sticker.emoji, (sticker.x / 100) * canvasW, (sticker.y / 100) * canvasH);
-    }
+    drawStickersOnCanvas(ctx, canvasW, canvasH);
     return exportCanvas.toDataURL('image/png', 1.0);
   }
 
@@ -2125,7 +2460,7 @@ async function generateHighResStrip() {
 
     if (photoObj) {
       const img = await loadImage(photoObj.src);
-      drawImageProp(ctx, img, x, y, cellW, cellH);
+      drawImageProp(ctx, img, x, y, cellW, cellH, getSlotTransform(photoObj.id));
     } else {
       ctx.fillStyle = 'rgba(255,255,255,0.4)';
       ctx.fillRect(x, y, cellW, cellH);
@@ -2154,14 +2489,7 @@ async function generateHighResStrip() {
   ctx.globalAlpha = 1.0;
 
   // 5. Stickers
-  for (const s of state.stickers) {
-    const sx = (s.x / 100) * canvasW;
-    const sy = (s.y / 100) * canvasH;
-    ctx.font = '48px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(s.emoji, sx, sy);
-  }
+  drawStickersOnCanvas(ctx, canvasW, canvasH);
 
   return exportCanvas.toDataURL('image/png', 1.0);
 }
@@ -2176,9 +2504,9 @@ function loadImage(src) {
   });
 }
 
-function drawImageProp(ctx, img, x, y, w, h) {
+function drawImageProp(ctx, img, x, y, w, h, transform) {
   // Keep canvas exports consistent with CSS object-fit: cover/object-position: center.
-  drawImageCover(ctx, img, x, y, w, h);
+  drawImageCover(ctx, img, x, y, w, h, transform);
 }
 
 // ==================== EXPORT & SHARING ACTIONS ====================
@@ -2191,6 +2519,32 @@ async function downloadStrip() {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
+}
+
+// Chia sẻ file ảnh thật qua menu hệ thống (Zalo, Messenger, AirDrop, Email…)
+// — ảnh đi thẳng thiết bị này sang thiết bị kia, không qua server trung gian.
+async function shareStrip() {
+  const dataUrl = await generateHighResStrip();
+  if (!dataUrl) return;
+
+  try {
+    const blob = await (await fetch(dataUrl)).blob();
+    const file = new File([blob], `snapbox-${state.layout}cuts-${Date.now()}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: 'Snapbox Studio',
+        text: state.caption || 'Ảnh kỷ niệm từ Snapbox Studio ✦'
+      });
+      shotStatus.textContent = '🎉 Đã gửi ảnh qua menu chia sẻ của thiết bị!';
+      return;
+    }
+  } catch (err) {
+    // Người dùng bấm hủy trong menu chia sẻ thì không phải lỗi
+    if (err && err.name === 'AbortError') return;
+    console.warn('Lỗi chia sẻ ảnh:', err);
+  }
+  shotStatus.textContent = '⚠️ Thiết bị này chưa hỗ trợ chia sẻ trực tiếp — bấm “Tải ảnh về máy” rồi gửi file qua Zalo/Messenger nhé.';
 }
 
 async function openQrModal() {
@@ -2208,6 +2562,13 @@ async function openQrModal() {
     });
   } else {
     qrcodeBox.innerHTML = '<p>Đang tải QR code...</p>';
+  }
+  // QR chỉ chứa được link trang web (không thể nhét ảnh vào QR). Khi chạy
+  // localhost thì điện thoại không mở được link — cảnh báo để người dùng biết.
+  const qrLocalWarning = document.querySelector('#qrLocalWarning');
+  if (qrLocalWarning) {
+    const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+    qrLocalWarning.hidden = !isLocal;
   }
   qrModal.hidden = false;
   refreshLucideIcons();
@@ -2280,6 +2641,7 @@ function setupEventListeners() {
       'cyber': 'Màu: 💜 Cyberpunk'
     };
     if (activeFilterLabel) activeFilterLabel.textContent = filterNames[state.filter] || 'Bộ lọc';
+    scheduleSessionSave();
     filterModal.hidden = true;
   });
 
@@ -2303,6 +2665,7 @@ function setupEventListeners() {
     if (activeBgLabel) {
       activeBgLabel.textContent = bgCfg ? `Nền: ${bgCfg.label.split(' ')[0]}` : 'Phông nền';
     }
+    scheduleSessionSave();
     bgModal.hidden = true;
   });
 
@@ -2326,6 +2689,7 @@ function setupEventListeners() {
         renderBackgroundPicker();
         if (activeBgLabel) activeBgLabel.textContent = 'Nền: Tự tải';
         aiStatusBadge.classList.remove('off');
+        scheduleSessionSave(); // data URL nền tự tải cất vào IndexedDB
         bgModal.hidden = true;
       };
       img.src = ev.target.result;
@@ -2336,23 +2700,14 @@ function setupEventListeners() {
   aiSegToggle.addEventListener('change', e => {
     state.aiSegmentation = e.target.checked;
     aiStatusBadge.classList.toggle('off', !state.aiSegmentation || state.background === 'none');
+    scheduleSessionSave();
   });
 
-  // Layout selection
+  // Layout selection (click chuột + phím tắt cùng gọi applyLayout)
   document.querySelector('#layoutPicker').addEventListener('click', e => {
     const btn = e.target.closest('[data-layout]');
     if (!btn || state.busy) return;
-    state.layout = btn.dataset.layout;
-    const selectedFrame = framesConfig.find(f => f.id === state.frame);
-    // Do not leave a removed Burgundy Bloom variant on the stage after the
-    // user switches to 1, 8, or 9 photos. Fall back to the neutral studio
-    // frame, which supports every layout.
-    if (selectedFrame && selectedFrame.hideWhenUnsupported && !frameSupportsLayout(selectedFrame, state.layout)) {
-      state.frame = 'photoism-navy';
-    }
-    renderLayoutPicker();
-    renderFramePicker();
-    syncSlotAssignments();
+    applyLayout(btn.dataset.layout);
   });
 
   // Bật/tắt lọc khung theo bố cục đang chọn
@@ -2498,6 +2853,7 @@ function setupEventListeners() {
       state.frame = 'custom';
       renderFramePicker();
       updateStripPreview();
+      scheduleSessionSave(); // data URL khung tự tải cất vào IndexedDB
     };
     reader.readAsDataURL(file);
   });
@@ -2508,19 +2864,25 @@ function setupEventListeners() {
     if (!btn) return;
     state.countdownTime = Number(btn.dataset.time);
     document.querySelectorAll('#timerSelector .timer-chip').forEach(b => b.classList.toggle('active', b === btn));
+    scheduleSessionSave();
   });
 
   mirrorToggle.addEventListener('change', e => {
     state.mirror = e.target.checked;
     cameraViewport.classList.toggle('mirrored', state.mirror);
+    scheduleSessionSave();
   });
 
   beautySmoothToggle.addEventListener('change', e => {
     state.beautySmooth = e.target.checked;
+    scheduleSessionSave();
   });
 
   // Shoot batch & buttons
-  shotsPerBatchSelect.addEventListener('change', updateShootButtonLabel);
+  shotsPerBatchSelect.addEventListener('change', () => {
+    updateShootButtonLabel();
+    scheduleSessionSave();
+  });
   
   shootBtn.addEventListener('click', () => {
     const count = Number(shotsPerBatchSelect.value) || 4;
@@ -2539,6 +2901,7 @@ function setupEventListeners() {
       const delId = delBtn.dataset.deleteId;
       state.photoPool = state.photoPool.filter(p => p.id !== delId);
       state.slotAssignments = state.slotAssignments.map(id => id === delId ? null : id);
+      delete state.slotTransforms[delId]; // pan/zoom gắn theo ảnh — ảnh xóa thì bỏ
       renderPhotoPool();
       updateStripPreview();
       updateRequirementAlert();
@@ -2587,10 +2950,116 @@ function setupEventListeners() {
       return;
     }
 
+    // Toolbar sticker: thu/phóng, xoay, xóa sticker đang chọn
+    const stickerActionBtn = e.target.closest('[data-sticker-action]');
+    if (stickerActionBtn) {
+      e.stopPropagation();
+      const wrapper = stickerActionBtn.closest('.placed-sticker');
+      handleStickerAction(stickerActionBtn.dataset.stickerAction, wrapper ? wrapper.dataset.stickerId : null);
+      return;
+    }
+
+    // Nút thu phóng ảnh trong ô đang chọn (−/+/⟲)
+    const zoomBtn = e.target.closest('[data-slot-zoom]');
+    if (zoomBtn) {
+      e.stopPropagation();
+      const slotEl = zoomBtn.closest('[data-slot-index]');
+      if (slotEl) {
+        const t = getSlotTransform(state.slotAssignments[Number(slotEl.dataset.slotIndex)]);
+        if (t) {
+          if (zoomBtn.dataset.slotZoom === 'in') t.z += 0.25;
+          else if (zoomBtn.dataset.slotZoom === 'out') t.z -= 0.25;
+          else { t.z = 1; t.tx = 0; t.ty = 0; }
+          clampSlotTransform(t);
+          scheduleSessionSave();
+          updateStripPreview();
+        }
+      }
+      return;
+    }
+
+    // Bấm ra ngoài sticker (kể cả bấm vào ô ảnh) → bỏ chọn sticker
+    if (state.selectedStickerId !== null && !e.target.closest('.placed-sticker')) {
+      state.selectedStickerId = null;
+      updateStripPreview();
+    }
+
     const slotEl = e.target.closest('[data-slot-index]');
     if (!slotEl) return;
     state.activeSlotIndex = Number(slotEl.dataset.slotIndex);
     updateStripPreview();
+  });
+
+  // Kéo di chuyển sticker (chuột + cảm ứng qua Pointer Events)
+  stripPreview.addEventListener('pointerdown', onStickerPointerDown);
+  window.addEventListener('pointermove', onStickerPointerMove);
+  window.addEventListener('pointerup', onStickerPointerUp);
+  window.addEventListener('pointercancel', onStickerPointerUp);
+
+  // Kéo pan ảnh trong ô (khi ảnh được phóng to — mặt người bị cắt đầu giờ kéo được)
+  stripPreview.addEventListener('pointerdown', onSlotPanPointerDown);
+  window.addEventListener('pointermove', onSlotPanPointerMove);
+  window.addEventListener('pointerup', onSlotPanPointerUp);
+  window.addEventListener('pointercancel', onSlotPanPointerUp);
+
+  // Phím tắt chế độ booth (không ăn khi đang gõ trong ô nhập liệu)
+  const shortcutModal = document.querySelector('#shortcutModal');
+  document.addEventListener('keydown', e => {
+    const active = document.activeElement;
+    const typing = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
+
+    // Delete/Backspace xóa sticker đang chọn
+    if (!typing && state.selectedStickerId !== null && (e.key === 'Delete' || e.key === 'Backspace')) {
+      e.preventDefault();
+      deleteSticker(state.selectedStickerId);
+      return;
+    }
+    if (typing) return;
+
+    if (e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar' || e.key === 'Space') {
+      e.preventDefault(); // chặn scroll trang và nút đang focus kích hoạt lại
+      if (!state.busy) startShootingSequence(Number(shotsPerBatchSelect.value) || 4);
+    } else if (e.key === 'Enter') {
+      // Nút đang focus tự nhận Enter rồi — tránh bắn 2 phát liên tiếp
+      if (active && active.tagName === 'BUTTON') return;
+      e.preventDefault();
+      if (!state.busy) startShootingSequence(1);
+    } else if (['1', '2', '3', '4', '6', '8', '9'].includes(e.key)) {
+      if (!state.busy) applyLayout(e.key);
+    } else if (e.key === 'Escape') {
+      if (state.busy) {
+        state.cancelShooting = true;
+        shotStatus.textContent = '⏹ Đang hủy lần chụp…';
+        return;
+      }
+      const openModal = [filterModal, bgModal, qrModal, frameModal, shortcutModal].find(m => m && !m.hidden);
+      if (openModal) {
+        openModal.hidden = true;
+        return;
+      }
+      if (state.selectedStickerId !== null) {
+        state.selectedStickerId = null;
+        updateStripPreview();
+      }
+    } else if (e.key === '?') {
+      if (shortcutModal) {
+        shortcutModal.hidden = false;
+        refreshLucideIcons();
+      }
+    }
+  });
+
+  // Bảng phím tắt
+  const shortcutHelpBtn = document.querySelector('#shortcutHelpBtn');
+  if (shortcutHelpBtn) shortcutHelpBtn.addEventListener('click', () => {
+    if (shortcutModal) {
+      shortcutModal.hidden = false;
+      refreshLucideIcons();
+    }
+  });
+  const closeShortcutModal = document.querySelector('#closeShortcutModal');
+  if (closeShortcutModal) closeShortcutModal.addEventListener('click', () => {
+    if (shortcutModal) shortcutModal.hidden = true;
   });
 
   autoFillBtn.addEventListener('click', autoFillAllSlots);
@@ -2615,12 +3084,16 @@ function setupEventListeners() {
   document.querySelector('#stickerPalette').addEventListener('click', e => {
     const btn = e.target.closest('[data-sticker]');
     if (!btn) return;
-    state.stickers.push({
-      id: Date.now(),
+    const newSticker = {
+      id: 'stk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       emoji: btn.dataset.sticker,
       x: Math.floor(20 + Math.random() * 60),
-      y: Math.floor(15 + Math.random() * 70)
-    });
+      y: Math.floor(15 + Math.random() * 70),
+      size: 8, // % chiều ngang dải ảnh
+      rotation: 0
+    };
+    state.stickers.push(newSticker);
+    state.selectedStickerId = newSticker.id; // dán xong tự chọn để chỉnh ngay
     updateStripPreview();
   });
 
@@ -2636,6 +3109,7 @@ function setupEventListeners() {
     soundToggleBtn.innerHTML = state.soundEnabled 
       ? '<i data-lucide="volume-2" class="w-4 h-4"></i><span>Âm thanh</span>'
       : '<i data-lucide="volume-x" class="w-4 h-4"></i><span>Âm thanh: Tắt</span>';
+    scheduleSessionSave();
     refreshLucideIcons();
   });
 
@@ -2646,17 +3120,22 @@ function setupEventListeners() {
     }
     state.photoPool = [];
     state.slotAssignments = new Array(getTargetSlotCount()).fill(null);
+    state.slotTransforms = {};
     state.activeSlotIndex = 0;
     state.stickers = [];
+    state.selectedStickerId = null;
     updateShootButtonLabel();
     renderPhotoPool();
     updateStripPreview();
     updateRequirementAlert();
+    saveSettingsToLocalStorage(); // xóa sạch là lưu ngay, không debounce
+    savePhotoPoolToIdb();
     shotStatus.textContent = 'Đã xóa toàn bộ ảnh. Hãy tạo dáng và bấm Bắt đầu chụp nhé ✦';
   });
 
-  // Export, QR, Print
+  // Export, Share, QR, Print
   downloadBtn.addEventListener('click', downloadStrip);
+  shareBtn.addEventListener('click', shareStrip);
   qrBtn.addEventListener('click', openQrModal);
   printBtn.addEventListener('click', printStrip);
   closeQrModal.addEventListener('click', () => { qrModal.hidden = true; });
@@ -2686,6 +3165,7 @@ function getCategoryBadgeLabel(cat) {
     'viet-holiday': '🎊 Lễ hội VN',
     'viet-travel': '🧳 Du lịch VN',
     'trend-2026': '🔥 Trend 2026',
+    'studio-standard': '⭐ Chuẩn Studio',
     'all': 'Tất cả'
   };
   return map[cat] || cat;
@@ -3113,20 +3593,241 @@ function renderBackgroundPicker(category = 'all') {
   container.innerHTML = html;
 }
 
-// ==================== APP INITIALIZATION ====================
-function initApp() {
-  renderLayoutPicker();
-  renderFramePicker();
+// ==================== LƯU PHIÊN (PERSISTENCE) ====================
+// Ảnh & khung/nền tự tải lưu vào IndexedDB (dung lượng lớn), còn lại lưu
+// localStorage. F5 hoặc tắt mở lại máy vẫn khôi phục đúng phiên đang dở.
+const SETTINGS_KEY = 'snapbox.settings.v1';
+const IDB_NAME = 'snapbox-studio';
+const IDB_STORE = 'session';
+const IDB_KEY = 'photoPool';
+let sessionRestoreInProgress = false;
+let sessionSaveTimer = null;
+
+function openSessionDb() {
+  return new Promise(resolve => {
+    if (!('indexedDB' in window)) { resolve(null); return; }
+    try {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+function saveSettingsToLocalStorage() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+      layout: state.layout,
+      filter: state.filter,
+      frame: state.frame,
+      background: state.background,
+      aiSegmentation: state.aiSegmentation,
+      soundEnabled: state.soundEnabled,
+      countdownTime: state.countdownTime,
+      mirror: state.mirror,
+      beautySmooth: state.beautySmooth,
+      caption: state.caption,
+      showDate: state.showDate,
+      showLogo: state.showLogo,
+      stickers: state.stickers,
+      selectedStickerId: state.selectedStickerId,
+      slotAssignments: state.slotAssignments,
+      slotTransforms: state.slotTransforms,
+      activeSlotIndex: state.activeSlotIndex,
+      shotsPerBatch: shotsPerBatchSelect ? shotsPerBatchSelect.value : '8'
+    }));
+  } catch { /* localStorage đầy/chặn — không làm chết app */ }
+}
+
+function loadSettingsFromLocalStorage() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function savePhotoPoolToIdb() {
+  const db = await openSessionDb();
+  if (!db) return;
+  await new Promise(resolve => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      // Khung PNG tự tải & nền tự tải là data URL lớn — cất chung đây thay vì localStorage
+      tx.objectStore(IDB_STORE).put({
+        photos: state.photoPool,
+        customFrameUrl: state.customFrameUrl || null,
+        customBgUrl: state.customBgUrl || null
+      }, IDB_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+      tx.onabort = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}
+
+async function loadSessionFromIdb() {
+  const db = await openSessionDb();
+  if (!db) return null;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+function scheduleSessionSave() {
+  if (sessionRestoreInProgress) return;
+  clearTimeout(sessionSaveTimer);
+  sessionSaveTimer = setTimeout(() => {
+    saveSettingsToLocalStorage();
+    savePhotoPoolToIdb();
+  }, 600);
+}
+
+// Đồng bộ các control trên UI với state sau khi khôi phục phiên
+function syncUiFromState() {
+  document.querySelectorAll('#timerSelector .timer-chip').forEach(b =>
+    b.classList.toggle('active', Number(b.dataset.time) === state.countdownTime));
+
+  document.querySelectorAll('#filterPicker .filter-card').forEach(b =>
+    b.classList.toggle('active', b.dataset.filter === state.filter));
+  cameraViewport.className = `camera-screen filter-${state.filter} ${state.mirror ? 'mirrored' : ''}`;
+  const filterNames = {
+    'none': 'Màu: Tự nhiên',
+    'k-beauty': 'Màu: ✨ K-Beauty',
+    'vintage': 'Màu: 🎞 Film 90s',
+    'bw': 'Màu: 🖤 Noir B&W',
+    'warm': 'Màu: 🍑 Warm Peach',
+    'cyber': 'Màu: 💜 Cyberpunk'
+  };
+  if (activeFilterLabel) activeFilterLabel.textContent = filterNames[state.filter] || 'Bộ lọc';
+
   renderBackgroundPicker();
+  aiStatusBadge.classList.toggle('off', !state.aiSegmentation || state.background === 'none');
+  const bgCfg = backgroundsConfig.find(b => b.id === state.background);
+  if (activeBgLabel) activeBgLabel.textContent =
+    state.background === 'custom' ? 'Nền: Tự tải' :
+    bgCfg ? `Nền: ${bgCfg.label.split(' ')[0]}` : 'Phông nền';
+
+  mirrorToggle.checked = state.mirror;
+  beautySmoothToggle.checked = state.beautySmooth;
+  aiSegToggle.checked = state.aiSegmentation;
+  captionInput.value = state.caption;
+  showDateToggle.checked = state.showDate;
+  showLogoToggle.checked = state.showLogo;
+
+  soundToggleBtn.classList.toggle('active', state.soundEnabled);
+  soundToggleBtn.innerHTML = state.soundEnabled
+    ? '<i data-lucide="volume-2" class="w-4 h-4"></i><span>Âm thanh</span>'
+    : '<i data-lucide="volume-x" class="w-4 h-4"></i><span>Âm thanh: Tắt</span>';
+
+  updateShootButtonLabel();
+}
+
+async function restoreSession() {
+  sessionRestoreInProgress = true;
+  try {
+    const saved = loadSettingsFromLocalStorage();
+    const session = await loadSessionFromIdb();
+    let restoredPhotoCount = 0;
+
+    if (session && Array.isArray(session.photos)) {
+      // Chỉ giữ ảnh data URL hợp lệ — phòng dữ liệu cũ/hỏng từ phiên trước
+      state.photoPool = session.photos.filter(p => p && p.id && typeof p.src === 'string' && p.src.startsWith('data:'));
+      restoredPhotoCount = state.photoPool.length;
+      if (typeof session.customFrameUrl === 'string' && session.customFrameUrl.startsWith('data:')) {
+        state.customFrameUrl = session.customFrameUrl;
+      }
+      if (typeof session.customBgUrl === 'string' && session.customBgUrl.startsWith('data:')) {
+        state.customBgUrl = session.customBgUrl;
+      }
+    }
+
+    if (saved) {
+      ['layout', 'filter', 'frame', 'background', 'aiSegmentation', 'soundEnabled', 'countdownTime',
+       'mirror', 'beautySmooth', 'caption', 'showDate', 'showLogo'].forEach(key => {
+        if (saved[key] !== undefined) state[key] = saved[key];
+      });
+      if (Array.isArray(saved.stickers)) state.stickers = saved.stickers;
+      if (typeof saved.selectedStickerId === 'string') state.selectedStickerId = saved.selectedStickerId;
+      if (typeof saved.activeSlotIndex === 'number') state.activeSlotIndex = saved.activeSlotIndex;
+      if (shotsPerBatchSelect && saved.shotsPerBatch) shotsPerBatchSelect.value = saved.shotsPerBatch;
+
+      // Khung/nền tự tải là data URL cất trong IndexedDB — thiếu thì quay về mặc định
+      if (state.frame === 'custom' && !state.customFrameUrl) state.frame = 'photoism-navy';
+      if (state.background === 'custom' && !state.customBgUrl) state.background = 'none';
+
+      // Gán ảnh vào ô: bỏ những id không còn tồn tại trong kho
+      if (Array.isArray(saved.slotAssignments)) {
+        const validIds = new Set(state.photoPool.map(p => p.id));
+        state.slotAssignments = saved.slotAssignments.map(id => (id && validIds.has(id)) ? id : null);
+      }
+      // Pan/zoom từng ô khôi phục theo id ảnh còn tồn tại
+      if (saved.slotTransforms && typeof saved.slotTransforms === 'object') {
+        const validIds = new Set(state.photoPool.map(p => p.id));
+        Object.entries(saved.slotTransforms).forEach(([photoId, t]) => {
+          if (validIds.has(photoId) && t && typeof t === 'object') {
+            state.slotTransforms[photoId] = clampSlotTransform({ z: t.z, tx: t.tx, ty: t.ty });
+          }
+        });
+      }
+    }
+
+    // Vẽ lại toàn bộ picker/UI theo state đã khôi phục
+    applyLayout(state.layout);
+    syncUiFromState();
+    renderPhotoPool();
+    updateRequirementAlert();
+
+    if (restoredPhotoCount) {
+      shotStatus.textContent = `👋 Chào mừng trở lại! Đã khôi phục ${restoredPhotoCount} ảnh của phiên trước. Bấm “Chụp mới ↺” nếu muốn bắt đầu từ đầu.`;
+    }
+    return restoredPhotoCount;
+  } finally {
+    sessionRestoreInProgress = false;
+  }
+}
+
+// ==================== APP INITIALIZATION ====================
+async function initApp() {
   // Bind controls before any rendering/media work that may fail independently.
   // This keeps layout and frame selection usable even when an optional icon,
   // camera, or third-party AI dependency is unavailable.
   setupEventListeners();
-  syncSlotAssignments();
-  updateShootButtonLabel();
+  const restoredPhotos = await restoreSession();
   initMediaPipe();
-  startCamera();
+  await startCamera();
+  // Camera sẵn sàng đè mất lời chào — nhắc lại phiên đã khôi phục sau cùng
+  if (restoredPhotos > 0 && state.stream) {
+    shotStatus.textContent = `👋 Chào mừng trở lại! Đã khôi phục ${restoredPhotos} ảnh của phiên trước. Bấm “Chụp mới ↺” nếu muốn bắt đầu từ đầu.`;
+  }
   refreshLucideIcons();
+  // Cửa sổ debug tự động hóa/kiểm tra (console: window.__snapbox)
+  window.__snapbox = {
+    state,
+    applyLayout,
+    renderPhotoPool,
+    updateStripPreview,
+    generateHighResStrip,
+    getSlotTransform,
+    clampSlotTransform
+  };
 }
 
 window.addEventListener('DOMContentLoaded', initApp);

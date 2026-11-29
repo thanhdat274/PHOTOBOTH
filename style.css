@@ -1048,6 +1048,24 @@ body {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 
+/* AI-artwork frames only ship one painted PNG, designed for the 4-photo strip.
+   On any other layout, keep that frame's own accent color instead of falling
+   through to the plain default navy box every other AI frame would share. */
+.strip.adaptive-ai-frame {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--adaptive-accent) 80%, white), var(--adaptive-accent) 55%, color-mix(in srgb, var(--adaptive-accent) 75%, black)) !important;
+  border: 3px solid color-mix(in srgb, var(--adaptive-accent) 50%, white) !important;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.18), inset 0 0 22px rgba(0, 0, 0, 0.18), 0 12px 28px rgba(0, 0, 0, 0.28) !important;
+}
+.strip.adaptive-ai-frame .strip-slot {
+  border-color: rgba(255, 255, 255, 0.88) !important;
+  border-radius: 3px;
+}
+.strip.adaptive-ai-frame .strip-header,
+.strip.adaptive-ai-frame .strip-footer {
+  padding-inline: 4px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
 /* OneStep Film Strip keeps its camera identity even in responsive mode. Its
    old PNG windows were not 3:2, so the camera is recreated as decoration and
    never occupies or constrains a photo cell. */
@@ -1389,9 +1407,246 @@ body {
 .placed-sticker {
   position: absolute;
   font-size: 18px;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
   pointer-events: auto;
   cursor: grab;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  /* Cho phép kéo mượt trên cảm ứng, chặn select chữ khi kéo */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 6;
+}
+
+.placed-sticker.dragging {
+  cursor: grabbing;
+}
+
+.sticker-emoji {
+  line-height: 1;
+  padding: 2px;
+  border-radius: 8px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  pointer-events: none;
+}
+
+.placed-sticker.selected .sticker-emoji {
+  outline: 1.5px dashed var(--studio-pink);
+  outline-offset: 1px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* Thanh công cụ nhỏ hiện dưới sticker đang chọn */
+.sticker-toolbar {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 4px;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--studio-border);
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  z-index: 7;
+}
+
+.sticker-toolbar.above {
+  top: auto;
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: 4px;
+}
+
+.sticker-toolbar.edge-left {
+  left: 0;
+  transform: none;
+}
+
+.sticker-toolbar.edge-right {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.sticker-toolbar button {
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 11px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: #444;
+  padding: 0;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.sticker-toolbar button:hover {
+  background: var(--studio-pink-soft);
+  color: var(--studio-pink);
+}
+
+.sticker-toolbar button[data-sticker-action="delete"]:hover {
+  background: #FEE2E2;
+  color: #DC2626;
+}
+
+/* Cảnh báo chạy bản Local trong modal QR */
+.qr-local-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 10px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  text-align: left;
+  color: #92400E;
+}
+
+/* Bảng phím tắt chế độ booth */
+.shortcut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  background: #F8F6F2;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #44403C;
+}
+
+.kbd {
+  display: inline-block;
+  min-width: 44px;
+  padding: 3px 8px;
+  background: #16131F;
+  color: #fff;
+  border-radius: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+}
+
+/* Cụm nút thu phóng ảnh trong ô đang chọn */
+.slot-zoom-controls {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--studio-border);
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  z-index: 4;
+}
+
+.slot-zoom-controls button {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 12px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: #44403C;
+  padding: 0;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.slot-zoom-controls button:hover {
+  background: var(--studio-pink-soft);
+  color: var(--studio-pink);
+}
+
+.slot-zoom-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #78716C;
+  min-width: 30px;
+  text-align: center;
+  user-select: none;
+}
+
+/* ============ BỘ KHUNG "CHUẨN STUDIO" — chuẩn booth ngoài hàng ============ */
+/* Preview khớp với nhánh vẽ canvas 'std-*' trong drawCustomFramePattern. */
+.frame-std-photoism-cream {
+  background: #F7F2E9 !important;
+  color: #16131F !important;
+  box-shadow: inset 0 0 0 1px rgba(22, 19, 31, 0.35), inset 0 0 0 4px rgba(22, 19, 31, 0.08);
+}
+
+.frame-std-haru-black {
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.92) 0, rgba(255, 255, 255, 0.92) 8px, transparent 8px), #16131F !important;
+  color: #fff !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.frame-std-seongsu-mint {
+  background: #DCF0EA !important;
+  color: #16131F !important;
+  box-shadow: inset 0 0 0 1px rgba(27, 36, 48, 0.3);
+}
+
+.frame-std-ivory-gold {
+  background: #FBF6EA !important;
+  color: #16131F !important;
+  box-shadow: inset 0 0 0 1px #C9A227, inset 0 0 0 4px rgba(201, 162, 39, 0.25);
+}
+
+.frame-std-seoul-night {
+  background: linear-gradient(to bottom, #7C3AED 0, #EC4899 6px, transparent 6px), #171226 !important;
+  color: #fff !important;
+  box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.4);
+}
+
+.frame-std-film-date {
+  background: linear-gradient(to top, #EA580C 0, #EA580C 7px, transparent 7px), #FDF4DC !important;
+  color: #16131F !important;
+}
+
+.frame-std-cheongdam-gray {
+  background: linear-gradient(to top, #16131F 0, #16131F 6px, transparent 6px), #E9E7E4 !important;
+  color: #16131F !important;
+  box-shadow: inset 0 0 0 1px rgba(22, 19, 31, 0.22);
+}
+
+.frame-std-rose-quartz {
+  background: #F7E6EA !important;
+  color: #16131F !important;
+  box-shadow: inset 0 0 0 1px #D98CA6, inset 0 0 0 4px rgba(217, 140, 166, 0.22);
 }
 
 /* ================== TABS TÙY BIẾN DẢI ẢNH ================== */
@@ -3584,13 +3839,13 @@ body {
   color: #fff !important;
 }
 
-/* Imported PNG files do not all share the dimensions used by their historical
-   coordinate maps. Preserve the artwork coordinates, but let each photo cell
-   derive its height from its displayed width so it is always a true 3:2 well. */
+/* The raster artwork owns each photo window's exact width and height.  Images
+   use object-fit: cover, so camera captures are cropped rather than stretched
+   while the frame's designed geometry remains intact. */
 .strip.has-positioned-asset .strip-slot,
 .strip.has-positioned-artwork .strip-slot {
   height: auto !important;
-  aspect-ratio: 3 / 2 !important;
+  aspect-ratio: var(--asset-slot-aspect) !important;
 }
 
 /* Pixel-positioned raster frames must expose their full border box as the
