@@ -648,6 +648,7 @@
           <div class="shortcut-row"><span class="kbd">1 2 3 4 6 8 9</span><span>Đổi bố cục tương ứng</span></div>
           <div class="shortcut-row"><span class="kbd">Esc</span><span>Hủy lần chụp / đóng cửa sổ</span></div>
           <div class="shortcut-row"><span class="kbd">Delete</span><span>Xóa sticker đang chọn</span></div>
+          <div class="shortcut-row"><span class="kbd">F</span><span>Bật/tắt toàn màn hình (chế độ kiosk)</span></div>
           <div class="shortcut-row"><span class="kbd">?</span><span>Mở bảng phím tắt này</span></div>
         </div>
         <p class="text-[10px] text-stone-400 mt-3 text-center">Mẹo chạy booth: bấm <b>Space</b> rồi đứng vào khung là đủ — không cần chạm chuột!</p>
@@ -657,10 +658,11 @@
     <!-- Canvas phụ để render ảnh xuất HD 300 DPI -->
     <canvas id="exportCanvas" hidden></canvas>
     
-    <!-- Bộ ghép GIF + module in ảnh + AR props bám mặt — nạp trước app.js -->
+    <!-- Bộ ghép GIF + module in ảnh + AR props + dáng gợi ý/giọng đọc — nạp trước app.js -->
     <script src="gif-encoder.js?v=20261129-gif-v1"></script>
     <script src="print-utils.js?v=20261129-print-v1"></script>
     <script src="face-props.js?v=20261129-prop-v1"></script>
-    <script type="module" src="app.js?v=20261129-prop-v1"></script>
+    <script src="pose-voice.js?v=20261129-fs-v1"></script>
+    <script type="module" src="app.js?v=20261129-fs-v1"></script>
   </body>
 </html>

@@ -1,7 +1,6 @@
 // ==================== BỘ GHÉP GIF THUẦN JAVASCRIPT ====================
-// GIF89a encoder tự viết — 100% client-side, không thư viện ngoài, không server.
-// Chỉ dùng cho nút "GIF Boomerang": ghép các tấm ảnh trong khung thành ảnh động.
-// Bảng màu thích nghi 255 màu (histogram RGB 5:5:5 trên toàn bộ frame) + nén LZW.
+// GIF89a encoder tự viết — 100% client-side, không thư viện ngoài. Dùng cho
+// nút "GIF Boomerang". Bảng màu thích nghi 255 màu + nén LZW.
 
 (function (global) {
   'use strict';

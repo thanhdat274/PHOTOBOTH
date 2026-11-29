@@ -13,7 +13,7 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + gói kiosk + GIF Boomerang + pose prompt/giọng đọc.
 
-### Giai đoạn đang làm — chưa có (sẽ chọn từ backlog đầu GĐ008)
+### Giai đoạn đang làm — chưa có (sẽ chọn từ backlog đầu GĐ009)
 
 ### Các giai đoạn đã xong gần đây:
 
@@ -24,13 +24,15 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + gói kiosk + GIF Boomerang + po
 - **GĐ005 — Rà UI tổng thể + dọn CSS chết (backlog #8):** audit toàn bộ class selector trong style.css (433) đối chiếu tham chiếu thật trong index.html/app.js/gif-encoder.js → xóa 42 rule chỉ chứa selector chết (~6,8 KB, gồm các nhánh khung cũ không còn code sinh: bunny/gothic/mermaid/matcha/camcorder/hoian/wide…, `film-perforations`, `ticket-cutout-*`); style.css 4.026→3.668 dòng, 124→116 KB; payload 348→341 KB. Đối chiếu pixel before/after 14 màn hình (2 viewport × main + 2 tab + 4 modal): khác biệt chỉ là nhiễu camera <1,4%, không vỡ gì; rà UI không tìm thấy lệch mới. Whitelist dùng thật còn lại: `selected`, `above`, `edge-left/right`, `has-asset-thumbnail`, `selected-in-slot` (ternary).
 - **GĐ006 — In đôi dải 2×6 trên giấy 4×6 (backlog #3):** file mới `print-utils.js` (IIFE gắn `window.SnapboxPrint`, nạp trước app.js) — bấm "In trực tiếp" ở bố cục '4' (2×6) tự động in ĐÔI: canvas 1200×1800 (giấy 4×6 @300 DPI) chứa 2 dải giống nhau + đường cắt đứt ✂ ở giữa; bố cục khác in đơn như cũ; thêm hint `@page size 4in 6in / 6in 8in` cho máy in ảnh photobooth. `printStrip` chuyển từ app.js sang module (app.js gọi `SnapboxPrint.printStrip(dataUrl, state.layout)` — app.js giảm còn 3.970 dòng). Bài học test: so hai nửa canvas đôi phải đối xứng offset quanh x=600 (so 610 với 0 là lệch 10px → sai dương giả).
 - **GĐ007 — AR props bám mặt (backlog #1):** file mới `face-props.js` (`window.SnapboxFaceProps`): 4 phụ kiện emoji (🕶️ kính / 👑 vương miện / 🐰 tai thỏ cặp / 🎀 nơ) neo theo landmark MediaPipe FaceLandmarker (mắt 33/263 nghiêng theo trục mắt, đỉnh đầu 10, thái dương 127/356), model float16 tải LAZY lần đầu chọn prop (GPU→CPU fallback), detect có guard chống gọi chồng. Props vẽ trực tiếp vào `liveCanvas` trong render loop → tự động vào ảnh chụp; không thấy mặt → không vẽ; 'off' → không nạp model. Toggle nằm trong modal Nền (đổi concept thành "Tách nền AI & Phụ kiện", hàng chip tái dùng `.f-chip` — 0 modal/nút/CSS mới); nhãn dock "Nền: … + 🕶️"; `state.faceProp` persist (đọc bản cũ mặc định 'off' — rule 5 an toàn). **Săn được bug thật:** `scheduleSessionSave()` bị guard `sessionRestoreInProgress` rơi lặng lẽ nếu người dùng đổi setting trong lúc khôi phục phiên → sửa thành HOÃN save (flag `sessionSavePending`, xả sau restore). Perf đo được 60fps với prop bật. Test dùng hook `__setTestLandmarks` (mặt giả 478 điểm) vì camera giả không có mặt.
+- **GĐ008 — Tách pose-voice + Fullscreen kiosk:** chuyển POSE_PROMPTS/giọng đọc sang `pose-voice.js` (`window.SnapboxVoice`: `init(beepFn)` / `beginPose(i,total,soundOn)` / `countdownTick(sec,soundOn)` / `hidePose()` / `cancelSpeech()`) — app.js giảm 3.999→3.932 dòng, giải phóng 67 dòng cho Event mode. Thêm phím **F** bật/tắt toàn màn hình (kiosk) + hàng mới trong bảng phím tắt; F bị bỏ qua khi đang gõ trong ô input. Bài học test quan trọng: **headless Chrome coi trang là ẩn → throttle `setTimeout`** → debounce save 600ms có thể bắn trễ ~4s → test persist phải đợi localStorage thật sự ghi trước khi F5 (không đợi cứng 1.1s).
 
 - **GĐ001 — Trình sửa sticker (A1):** bấm chọn, kéo di chuyển, đổi cỡ (−/+), xoay ±15°, xóa từng cái (✕/phím Delete), tự bỏ chọn; sticker lưu `size`/`rotation` theo % khung; xuất PNG giữ đúng cỡ/góc xoay ở cả 3 nhánh render.
 - **GĐ002 — Gói kiosk + khung Chuẩn Studio (A2–A5):** nút "Gửi qua Zalo/Mess." (Web Share API) + modal QR trung thực với cảnh báo localhost; lưu phiên (IndexedDB ảnh/khung/nền tự tải + localStorage cài đặt, khôi phục có chào mừng, dữ liệu rác tự lọc); phím tắt Space/Enter/1-9/Esc + hủy chụp giữa đường + bảng phím tắt; pan/zoom từng ô ảnh (kéo + −/+/⟲, đồng bộ preview↔xuất); 8 khung "Chuẩn Studio" vẽ canvas theo tỷ lệ booth ngoài hàng, hỗ trợ đủ 8 bố cục.
 
 ## Quy ước kỹ thuật cần nhớ
 
-- **Version cache:** sửa `app.js`/`style.css` xong phải bump `?v=` trong `index.html` (hiện `20261129-prop-v1`; `gif-encoder.js`/`print-utils.js`/`face-props.js` giữ cùng nhịp bump khi sửa).
+- **Version cache:** sửa `app.js`/`style.css` xong phải bump `?v=` trong `index.html` (hiện `20261129-fs-v1`; các module `gif-encoder.js`/`print-utils.js`/`face-props.js`/`pose-voice.js` giữ cùng nhịp bump khi sửa).
+- **Pose/voice:** module `pose-voice.js` — app gọi `SnapboxVoice.beginPose/countdownTick/hidePose/cancelSpeech`; `SnapboxVoice.init(playBeep)` gọi 1 lần trong `initApp`.
 - **In ảnh:** module `print-utils.js` (`window.SnapboxPrint.printStrip(dataUrl, layoutId)`) — bố cục '4' tự động in đôi 2×6 lên giấy 4×6 kèm đường cắt ✂; Image phải qua `ensureCanvas()` trước khi `toDataURL` (Image không có toDataURL).
 - **AR props:** module `face-props.js` (`window.SnapboxFaceProps.ensureReady/isReady/drawLive/__setTestLandmarks`) — props vẽ vào liveCanvas trong render loop; `state.faceProp` trong settings; model FaceLandmarker chỉ nạp khi chọn prop lần đầu; hook `__setTestLandmarks` dùng cho QA (mặt giả 478 điểm chuẩn MediaPipe).
 - **Lưu phiên:** nếu người dùng đổi setting trong lúc khôi phục phiên, save bị HOÃN (`sessionSavePending`) chứ không bị bỏ — đừng xóa flag này nếu không hiểu ngữ cảnh restore.
@@ -55,9 +57,9 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + gói kiosk + GIF Boomerang + po
 
 ## Cần theo dõi / Cần duyệt
 
-- Đã test kiosk + GIF + pose prompt + in đôi + AR props trên headless Chrome (desktop 1280×720 + viewport mobile 390×844, camera giả); **chưa test trên điện thoại thật** có camera trước/sau, giọng vi thật và mặt thật (AR props) — cần một lần chạy thật trước khi đem ra sự kiện.
-- **app.js còn 1 dòng trước trần 4.000 (3.999)** — tính năng/sửa đổi tới NHẤT ĐỊNH phải tách file riêng hoặc chuyển code sang module.
-- Ngân sách payload: bytes thật 349,739 B (~341.7 KB) ≤ 350 KB ✓; đo bằng `du -k` thì ra 352K do làm tròn cluster 4KB NTFS — so sánh bằng bytes (`wc -c`) cho chính xác.
+- Đã test kiosk + GIF + pose prompt + in đôi + AR props + fullscreen trên headless Chrome (desktop 1280×720 + viewport mobile 390×844, camera giả); **chưa test trên điện thoại thật** có camera trước/sau, giọng vi thật và mặt thật (AR props) — cần một lần chạy thật trước khi đem ra sự kiện. Fullscreen chưa test trên máy cài kiosk thật (headless Chrome có đặc thù riêng về visibility).
+- **app.js còn 68 dòng dư địa (3.932/4.000)** sau khi tách pose-voice — Event mode tới vẫn nên code vào module riêng.
+- Ngân sách payload: 351,774 bytes = **343.5 KiB** ≤ 350 (đơn vị KiB khớp convention `du -k` của bảng); nếu hiểu 350KB thập phân thì còn vượt ~2KB — giai đoạn tới nên cắt gọn thêm comment module cũ nếu thêm code nặng.
 - Bộ khung PNG tham chiếu một số file asset không tồn tại ở đường dẫn phẳng (vd `assets/frames/tet-an-vui.png`) — chưa thấy ảnh hưởng lúc chạy (probe quét toàn bộ khung×bố cục không gặp 404 runtime); rà lại khi làm Frame Studio.
 
 ## Backlog (theo thứ tự ưu tiên)
@@ -78,3 +80,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + gói kiosk + GIF Boomerang + po
 - GĐ005 (2026-11-30): Rà UI tổng thể + dọn CSS chết — xóa 42 rule (~6,8 KB), style.css 4.026→3.668 dòng, payload 348→341 KB, pixel-diff 14 màn hình không vỡ.
 - GĐ006 (2026-11-30): In đôi dải 2×6 — file `print-utils.js`, bố cục '4' in 2 dải cạnh nhau trên giấy 4×6 có đường cắt ✂, hint @page giấy chuẩn; app.js giảm còn 3.970 dòng.
 - GĐ007 (2026-11-30): AR props bám mặt — file `face-props.js`, 4 phụ kiện emoji theo landmark, model lazy, props vào liveCanvas tự vào ảnh; săn được bug save-bị-rơi-khi-restore và sửa; app.js 3.999 dòng.
+- GĐ008 (2026-11-30): Tách pose-voice.js (app.js 3.999→3.932 dòng) + phím F toàn màn hình kiosk; bài học headless throttle setTimeout ảnh hưởng test persist.

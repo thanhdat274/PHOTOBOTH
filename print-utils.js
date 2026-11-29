@@ -1,8 +1,6 @@
 // ==================== MODULE IN ẢNH (PHOTOBOTH PRINT) ====================
-// Tách khỏi app.js để giữ ngân sách dòng. Chức năng:
-//  - In đơn cho dải 4×6 / 6×8 (bố cục 1/2/3/6/8/9).
-//  - In ĐÔI tự động cho dải 2×6 (bố cục '4'): 2 dải giống nhau cạnh nhau trên
-//    giấy 4×6 chuẩn máy in photobooth, có đường cắt đứt ở giữa.
+// Tách khỏi app.js để giữ ngân sách dòng. In đơn cho 4×6/6×8; bố cục '4' (2×6)
+// tự động in ĐÔI 2 dải cạnh nhau trên giấy 4×6 kèm đường cắt — chuẩn máy in booth.
 (function (global) {
   'use strict';
 
@@ -17,7 +15,7 @@
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, sheet.width, sheet.height);
 
-    // Hai dải giống nhau, mỗi dải 600×1800
+    // Hai dải giống nhau (600×1800 mỗi dải)
     ctx.drawImage(stripImg, 0, 0, 600, 1800);
     ctx.drawImage(stripImg, 600, 0, 600, 1800);
 

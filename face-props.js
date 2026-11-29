@@ -1,8 +1,6 @@
 // ==================== AR PROPS BÁM MẶT (FACE LANDMARKER) ====================
-// Tách khỏi app.js để giữ ngân sách dòng. Dùng FaceLandmarker của MediaPipe
-// tasks-vision (cùng bundle đã nạp cho tách nền) — model tải lazy khi người
-// dùng chọn phụ kiện lần đầu, không tải nếu không dùng (tiết kiệm mạng).
-// Props vẽ trực tiếp lên liveCanvas → tự động được đưa vào ảnh khi chụp.
+// Tách khỏi app.js để giữ ngân sách dòng. Model tải lazy lần đầu chọn prop;
+// props vẽ trực tiếp lên liveCanvas → tự động được đưa vào ảnh khi chụp.
 (function (global) {
   'use strict';
 
@@ -10,8 +8,8 @@
   const FACE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task';
   const EMOJI_FONT = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
 
-  // Phụ kiện: anchor quyết định điểm neo (33/263 đuôi mắt, 10 đỉnh đầu,
-  // 127/356 hai bên thái dương). size là tỉ lệ so với chiều rộng mặt.
+  // anchor: điểm neo theo landmark (33/263 mắt, 10 đỉnh đầu, 127/356 thái dương);
+  // size là tỉ lệ so với chiều rộng mặt.
   const PROPS = {
     shades: { emoji: '🕶️', anchor: 'eyes', size: 0.9, lift: 0.02 },
     crown: { emoji: '👑', anchor: 'head', size: 0.6, lift: 0.28 },
@@ -36,7 +34,7 @@
     }
   }
 
-  // Nạp model đúng 1 lần — promise cache để nhiều lần gọi không tải trùng
+  // Nạp model đúng 1 lần (promise cache)
   function ensureReady() {
     if (landmarker) return Promise.resolve(true);
     if (!loadingPromise) {
