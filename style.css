@@ -3160,27 +3160,6 @@ body {
   background: rgba(244, 114, 182, 0.85);
   transform: rotate(-16deg);
 }
-.decor-stamp-corner {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  border: 1.5px dashed #991B1B;
-  background: rgba(255, 255, 255, 0.85);
-  color: #991B1B;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font: 800 8.5px 'DM Mono', monospace;
-  transform: rotate(8deg);
-  box-shadow: 0 2px 5px rgba(0,0,0,0.08);
-}
-.decor-postcard-footer {
-  display: flex;
-  justify-content: space-between;
-  padding: 4px 10px;
-  font: 700 9px 'DM Mono', monospace;
-  color: #78350F;
-  border-top: 1px dashed rgba(120, 53, 15, 0.3);
-}
 
 /* 3. Chibi Bear */
 .decor-bear-header, .decor-bear-footer {
@@ -3215,12 +3194,6 @@ body {
   color: #1E293B;
   background: #F1F5F9;
 }
-.boarding-barcode {
-  letter-spacing: -1px;
-  font-weight: 900;
-  font-size: 13px;
-  color: #0F172A;
-}
 
 /* 5. Vintage Cinema Ticket */
 .cinema-header {
@@ -3240,33 +3213,6 @@ body {
   font: 800 9px 'DM Mono', monospace;
   color: #991B1B;
 }
-.cinema-barcode {
-  letter-spacing: -0.5px;
-  font-weight: 900;
-  font-size: 12px;
-}
-.ticket-cutout-left {
-  position: absolute;
-  top: 50%;
-  left: -8px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--studio-bg);
-  transform: translateY(-50%);
-  box-shadow: inset -2px 0 4px rgba(0,0,0,0.15);
-}
-.ticket-cutout-right {
-  position: absolute;
-  top: 50%;
-  right: -8px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--studio-bg);
-  transform: translateY(-50%);
-  box-shadow: inset 2px 0 4px rgba(0,0,0,0.15);
-}
 
 /* 6. Y2K Cyberstar */
 .cyber-header {
@@ -3285,37 +3231,6 @@ body {
   color: #C084FC;
   text-shadow: 0 0 6px rgba(192, 132, 252, 0.8);
 }
-
-/* 7. Tết Việt Nam */
-.tet-lantern-row {
-  display: flex;
-  justify-content: space-around;
-  padding-top: 4px;
-  font-size: 13px;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-}
-.tet-footer-banner {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-  font-size: 10.5px;
-  padding-bottom: 6px;
-  color: #FEF08A;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.6);
-}
-
-/* 8. Sài Gòn Retro */
-.saigon-header-banner {
-  text-align: center;
-  font-weight: 900;
-  font-size: 11px;
-  padding-top: 5px;
-  letter-spacing: 1.5px;
-  color: #991B1B;
-  text-transform: uppercase;
-}
 .saigon-stamp {
   text-align: center;
   font-weight: 800;
@@ -3325,7 +3240,7 @@ body {
   font-family: 'DM Mono', monospace;
 }
 
-/* 9. Hà Nội Cổ Kính */
+/* 7. Tết Việt Nam */
 .hanoi-header {
   display: flex;
   justify-content: space-between;
@@ -3342,280 +3257,12 @@ body {
   padding-bottom: 5px;
   color: #CBD5E1;
 }
-
-/* 10. Birthday Party */
-.bday-garland {
-  display: flex;
-  justify-content: space-around;
-  padding-top: 4px;
-  font-size: 13px;
-}
-.bday-footer-row {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-  font-size: 10px;
-  padding-bottom: 5px;
-  color: #BE185D;
-}
-
-/* 11. Love Polaroid */
-.love-postmark {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1.5px dashed #E11D48;
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  transform: rotate(12deg);
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 2px 6px rgba(225, 29, 72, 0.15);
-}
-.love-kiss {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-  font-size: 10px;
-  padding-bottom: 5px;
-  color: #E11D48;
-}
-
-/* 12. 35mm Perforations */
-.film-perforations {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 14px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  align-items: center;
-  pointer-events: none;
-}
-.film-perforations.film-left { left: 3px; }
-.film-perforations.film-right { right: 3px; }
-.film-hole {
-  width: 8px;
-  height: 10px;
-  border-radius: 2px;
-  background: #FFFFFF;
-  opacity: 0.9;
-  margin: 3px 0;
-}
-
-/* 13. Đêm Hội Trăng Rằm (Trung Thu) */
-.decor-trung-thu-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 5px 8px;
-  font-weight: 800;
-  font-size: 10px;
-  color: #FEF08A;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
-  letter-spacing: 0.5px;
-}
-.decor-trung-thu-footer {
-  text-align: center;
-  font-weight: 800;
-  font-size: 9.5px;
-  padding: 5px 8px;
-  color: #FEF08A;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
-}
-
-/* 14. 90s Camcorder VHS */
-.camcorder-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 5px 10px;
-  font-family: 'DM Mono', monospace;
-  font-size: 9px;
-  font-weight: 800;
-  color: #FFFFFF;
-  background: rgba(0, 0, 0, 0.65);
-}
-.cam-rec {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.rec-dot {
-  color: #EF4444;
-  font-size: 11px;
-  animation: recBlink 1s infinite;
-}
 @keyframes recBlink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.2; }
 }
-.camcorder-footer {
-  display: flex;
-  justify-content: space-between;
-  padding: 4px 10px;
-  font-family: 'DM Mono', monospace;
-  font-size: 8.5px;
-  color: #E4E4E7;
-  background: rgba(0, 0, 0, 0.65);
-}
 
-/* 15. Bunny & Daisy */
-.bunny-header {
-  text-align: center;
-  font-weight: 800;
-  font-size: 10px;
-  padding: 5px 8px;
-  color: #065F46;
-}
-.bunny-footer {
-  text-align: center;
-  font-weight: 700;
-  font-size: 9px;
-  padding: 4px 8px;
-  color: #047857;
-}
-
-/* 16. Gothic Dark Heart */
-.gothic-header {
-  text-align: center;
-  font-weight: 900;
-  font-size: 10px;
-  padding: 5px 8px;
-  color: #E4E4E7;
-  letter-spacing: 1px;
-}
-.gothic-footer {
-  text-align: center;
-  font-weight: 700;
-  font-size: 9px;
-  padding: 4px 8px;
-  color: #A1A1AA;
-}
-
-/* 17. Sweet Cherry Vichy */
-.cherry-header {
-  text-align: center;
-  font-weight: 800;
-  font-size: 10.5px;
-  padding: 5px 8px;
-  color: #BE123C;
-}
-.cherry-footer {
-  text-align: center;
-  font-weight: 700;
-  font-size: 9px;
-  padding: 4px 8px;
-  color: #E11D48;
-}
-
-/* 18. Mermaid Ocean Pearl */
-.mermaid-header {
-  text-align: center;
-  font-weight: 800;
-  font-size: 10px;
-  padding: 5px 8px;
-  color: #0E7490;
-}
-.mermaid-footer {
-  text-align: center;
-  font-weight: 700;
-  font-size: 9px;
-  padding: 4px 8px;
-  color: #155E75;
-}
-
-/* 19. Matcha Latte Korean Studio */
-.matcha-header {
-  text-align: center;
-  font-weight: 800;
-  font-size: 10px;
-  padding: 5px 8px;
-  color: #2E4F3E;
-}
-.matcha-footer {
-  text-align: center;
-  font-weight: 700;
-  font-size: 9px;
-  padding: 4px 8px;
-  color: #3F6A54;
-}
-
-/* 20. Kỷ Yếu & Sự Kiện */
-.grad-header {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 8px;
-  font-weight: 800;
-  font-size: 10px;
-  color: #FEF3C7;
-}
-.grad-footer {
-  text-align: center;
-  font-weight: 700;
-  font-size: 9px;
-  padding: 4px 8px;
-  color: #FDE047;
-}
-.womens-header {
-  text-align: center;
-  font-weight: 800;
-  font-size: 10px;
-  padding: 5px 8px;
-  color: #BE185D;
-}
-.womens-footer {
-  text-align: center;
-  font-weight: 700;
-  font-size: 9px;
-  padding: 4px 8px;
-  color: #DB2777;
-}
-.hoian-header {
-  text-align: center;
-  font-weight: 800;
-  font-size: 10px;
-  padding: 5px 8px;
-  color: #FEF3C7;
-}
-.hoian-footer {
-  text-align: center;
-  font-weight: 700;
-  font-size: 9px;
-  padding: 4px 8px;
-  color: #FDE68A;
-}
-
-/* Dynamic Layout Adapters (Polaroid Chin & Wide Headers) */
-.polaroid-chin {
-  padding-top: 14px !important;
-  padding-bottom: 12px !important;
-  font-size: 11px !important;
-}
-.wide-header {
-  padding-left: 14px !important;
-  padding-right: 14px !important;
-  font-size: 11px !important;
-  letter-spacing: 0.5px !important;
-}
-.wide-footer {
-  padding-left: 14px !important;
-  padding-right: 14px !important;
-  font-size: 10px !important;
-}
-
-/* ================== DYNAMIC ASSET FRAMES SYSTEM (15 THEMES x 8 LAYOUTS) ================== */
+/* 8. Sài Gòn Retro */
 .strip.has-asset-frame {
   position: relative;
   background-color: transparent !important;
@@ -3632,14 +3279,11 @@ body {
   height: 100%;
   object-fit: fill;
   pointer-events: none;
-  /* A number of supplied "transparent" frame PNGs contain a baked-in
-     checkerboard instead of alpha. Keep the asset behind calibrated photo
-     slots so that checkerboard can never cover the user's photos. */
+  /* 9. Hà Nội Cổ Kính */
   z-index: 1;
 }
 
-/* Asset frames use their PNG's exact transparent-window coordinates. This avoids
-   the drift caused by padding and grid gaps in long film-strip layouts. */
+/* 10. Birthday Party */
 .strip.has-positioned-asset .strip-photos,
 .strip.has-positioned-artwork .strip-photos {
   position: absolute;
@@ -3718,7 +3362,7 @@ body {
   display: none !important;
 }
 
-/* Precision padding calibration matching Python generator LAYOUT_SPECS */
+/* 11. Love Polaroid */
 .strip.has-asset-frame.layout-1 {
   width: 216px;
   aspect-ratio: 900 / 1100;
@@ -3752,7 +3396,7 @@ body {
   aspect-ratio: 407 / 338;
 }
 
-/* OneStep Film Strip: each generated variant has precisely aligned film windows. */
+/* 12. 35mm Perforations */
 .strip.frame-polaroid-onestep-film.has-asset-frame.layout-1 {
   width: 216px;
   aspect-ratio: 1024 / 1536;
@@ -3776,7 +3420,7 @@ body {
   aspect-ratio: 675 / 465;
 }
 
-/* The reference-inspired OneStep frame has a taller camera header and true 35mm windows. */
+/* 13. Đêm Hội Trăng Rằm (Trung Thu) */
 .strip.frame-polaroid-onestep-film.has-asset-frame.layout-3 {
   width: 180px;
   aspect-ratio: 780 / 2014;
@@ -3808,7 +3452,7 @@ body {
   display: block;
 }
 
-/* Burgundy Bloom has individual transparent overlays for every supported layout. */
+/* 14. 90s Camcorder VHS */
 .strip.frame-onestep-burgundy-bloom.has-asset-frame.layout-1 { width: 216px; aspect-ratio: 954 / 1648; padding: 0 !important; display: block; }
 .strip.frame-onestep-burgundy-bloom.has-asset-frame.layout-2 { width: 205px; aspect-ratio: 941 / 1672; padding: 0 !important; display: block; }
 .strip.frame-onestep-burgundy-bloom.has-asset-frame.layout-6 { width: 270px; aspect-ratio: 1024 / 1536; padding: 0 !important; display: block; }
@@ -3866,7 +3510,7 @@ body {
   aspect-ratio: 393.33 / 406.67;
 }
 
-/* Ensure clean slot border for asset frames so photos fit snugly inside cutout windows */
+/* 15. Bunny & Daisy */
 .strip.has-asset-frame:not(.has-positioned-asset) .strip-slot {
   border: 2px solid rgba(255, 255, 255, 0.4) !important;
   border-radius: 2px !important;
@@ -3879,24 +3523,21 @@ body {
   color: #fff !important;
 }
 
-/* The raster artwork owns each photo window's exact width and height.  Images
-   use object-fit: cover, so camera captures are cropped rather than stretched
-   while the frame's designed geometry remains intact. */
+/* 16. Gothic Dark Heart */
 .strip.has-positioned-asset .strip-slot,
 .strip.has-positioned-artwork .strip-slot {
   height: auto !important;
   aspect-ratio: var(--asset-slot-aspect) !important;
 }
 
-/* Pixel-positioned raster frames must expose their full border box as the
-   percentage coordinate system; decorative borders/padding already live in PNG. */
+/* 17. Sweet Cherry Vichy */
 .strip.has-positioned-asset.has-asset-frame,
 .strip.has-positioned-asset.has-positioned-artwork {
   padding: 0 !important;
   border: 0 !important;
 }
 
-/* ================== FILTER PRESETS ================== */
+/* 18. Mermaid Ocean Pearl */
 .filter-none { filter: none; }
 .filter-k-beauty { filter: brightness(1.06) contrast(1.03) saturate(1.15); }
 .filter-vintage { filter: sepia(0.32) contrast(1.1) brightness(0.95) saturate(0.85); }
@@ -3904,7 +3545,7 @@ body {
 .filter-warm { filter: sepia(0.2) saturate(1.3) hue-rotate(-8deg) brightness(1.04); }
 .filter-cyber { filter: saturate(1.45) hue-rotate(240deg) contrast(1.15); }
 
-/* ================== TREND RADAR 2026 FRAME PRESETS ================== */
+/* 19. Matcha Latte Korean Studio */
 .frame-trend-glitchy-glam, .strip.frame-trend-glitchy-glam { background: linear-gradient(135deg, #170724 0 25%, #F72585 25% 28%, #4CC9F0 28% 52%, #170724 52% 56%, #7B2CBF 56%) !important; color: #fff !important; border: 3px solid #F72585; }
 .frame-trend-cool-blue, .strip.frame-trend-cool-blue { background: linear-gradient(135deg, #EFFFFF, #A5D8FF 50%, #DAF3FF) !important; color: #164E63 !important; border: 2px solid #fff; box-shadow: inset 0 0 14px #fff; }
 .frame-trend-poetcore, .strip.frame-trend-poetcore { background: #F5F0E7 repeating-linear-gradient(0deg, transparent 0 21px, rgba(117, 84, 54, .16) 22px 23px) !important; color: #563D2A !important; border: 2px solid #9D7652; }
@@ -3924,7 +3565,7 @@ body {
 .frame-trend-cafe-camcorder, .strip.frame-trend-cafe-camcorder { background: #A76A45 repeating-linear-gradient(0deg, #0000 0 8px, #fff2 9px 10px) !important; color: #FFF6E8 !important; border: 3px solid #4C2B20; }
 .frame-trend-chrome-heart, .strip.frame-trend-chrome-heart { background: linear-gradient(135deg, #8B95A7, #FFF 32%, #AEB7C7 50%, #FFF 72%, #8892A2) !important; color: #242B38 !important; border: 2px solid #fff; }
 
-/* ================== VIETNAM HOLIDAYS & DESTINATIONS ================== */
+/* 20. Kỷ Yếu & Sự Kiện */
 .frame-vn-tet-nguyen-dan, .strip.frame-vn-tet-nguyen-dan { background: #B3132B radial-gradient(circle at 20% 20%, #F5CF4C 0 3%, transparent 4%) !important; background-size: 24px 24px !important; color: #FFE9A7 !important; border: 3px solid #F5CF4C; }
 .frame-vn-xuan-que-huong, .strip.frame-vn-xuan-que-huong, .frame-vn-da-lat-flower, .strip.frame-vn-da-lat-flower { background: #F9CBD7 radial-gradient(#E97B9D 1.5px, transparent 1.5px) !important; background-size: 12px 12px !important; color: #8B2851 !important; }
 .frame-vn-gio-to-hung-vuong, .strip.frame-vn-gio-to-hung-vuong, .frame-vn-giong-festival, .strip.frame-vn-giong-festival { background: linear-gradient(135deg, #684125, #C29A47 55%, #50301D) !important; color: #FFF0B1 !important; border: 3px double #FFF0B1; }
@@ -3957,7 +3598,7 @@ body {
 .frame-vn-can-tho, .strip.frame-vn-can-tho, .frame-vn-chau-doc, .strip.frame-vn-chau-doc { background: #8E9F46 repeating-linear-gradient(90deg, #0000 0 14px, #F1D46A55 15px 17px) !important; color: #fff !important; }
 .frame-vn-phu-quoc, .strip.frame-vn-phu-quoc { background: linear-gradient(135deg, #F5D775, #1EAD9C 55%, #0D6B80) !important; color: #fff !important; }
 
-/* ================== RESPONSIVE ================== */
+/* Dynamic Layout Adapters (Polaroid Chin & Wide Headers) */
 @media (max-width: 1060px) {
   .studio-workspace,
   .studio-workspace-secondary {
