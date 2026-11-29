@@ -1553,6 +1553,78 @@ function triggerFlashEffect() {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// ==================== GỢI Ý DÁNG + GIỌNG ĐỌC (kiểu Photoism) ====================
+// Khách đứng trước booth thường lúng túng không biết tạo dáng gì — hiện một
+// dáng gợi ý ngẫu nhiên trên live view và đọc to bằng giọng tiếng Việt (nếu
+// máy có giọng vi). Không có giọng vi thì giữ beep như cũ — degrade sạch.
+const posePromptChip = document.querySelector('#posePromptChip');
+
+const POSE_PROMPTS = [
+  'Giơ hai ngón tay thôi ✌️',
+  'Cười thật to nào 😄',
+  'Làm mặt lạnh kiểu Seoul 😎',
+  'Đứng nghiêng người nhẹ nhàng 💫',
+  'Nhìn xuống rồi ngước lên 😊',
+  'Vén tóc một bên cho ngầu 💇',
+  'Hai tay gập trước ngực 🤍',
+  'Giơ đồ uống lên nào 🧋',
+  'Ôm vai người bên cạnh 🤗',
+  'Cả nhóm giơ tay cao quá đầu 🙌',
+  'Áp má sát nhau đi 🥰',
+  'Chụm đầu sát lại nhau 😊',
+  'Đá chân một góc cho vui 🦵',
+  'Nhắm mắt lại rồi mở ra ✨'
+];
+
+let lastPoseIdx = -1;
+function pickPosePrompt() {
+  let idx = Math.floor(Math.random() * POSE_PROMPTS.length);
+  if (idx === lastPoseIdx) idx = (idx + 1) % POSE_PROMPTS.length; // không lặp dáng vừa rồi
+  lastPoseIdx = idx;
+  return POSE_PROMPTS[idx];
+}
+
+// Bảng số đọc bằng tiếng Việt (đếm ngược từ 10 về 1)
+const VI_NUMBERS = [null, 'Một', 'Hai', 'Ba', 'Bốn', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Chín', 'Mười'];
+
+function getVietnameseVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  try {
+    const voices = speechSynthesis.getVoices();
+    return voices.find(v => /^vi/i.test(v.lang)) || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function speakVietnamese(text) {
+  if (!state.soundEnabled || !text) return;
+  try {
+    if (!('speechSynthesis' in window)) return;
+    const voice = getVietnameseVoice();
+    if (!voice) return; // không có giọng vi — giữ beep, không đọc giọng lạ
+    speechSynthesis.cancel(); // dọn câu cũ để số đếm không trễ nhịp
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.voice = voice;
+    utter.lang = voice.lang || 'vi-VN';
+    utter.rate = 1.15;
+    utter.pitch = 1.05;
+    speechSynthesis.speak(utter);
+  } catch (e) {
+    // Giọng đọc lỗi thì thôi — không được làm chết chuỗi chụp
+  }
+}
+
+function showPosePrompt(text, shotIndex, totalShots) {
+  if (!posePromptChip) return;
+  posePromptChip.innerHTML = `<small>✨ Dáng gợi ý ${shotIndex}/${totalShots}</small><strong>${text}</strong>`;
+  posePromptChip.hidden = false;
+}
+
+function hidePosePrompt() {
+  if (posePromptChip) posePromptChip.hidden = true;
+}
+
 async function startShootingSequence(numShots = 1) {
   await startCamera();
   if (!state.stream || state.busy) return;
@@ -1570,10 +1642,23 @@ async function startShootingSequence(numShots = 1) {
       ? 'Chuẩn bị chụp thêm 1 tấm… Cười lên nào! ✦'
       : `Đang chụp tấm ${i + 1}/${numShots}… Tạo dáng nhé! ✦`;
 
+    const poseText = pickPosePrompt();
+    showPosePrompt(poseText, i + 1, numShots);
+    // Đọc dáng gợi ý: bỏ emoji để giọng đọc không nhét ký tự lạ
+    speakVietnamese(poseText.replace(/[^\p{L}\s]/gu, '').trim());
+
     for (let sec = state.countdownTime; sec > 0; sec--) {
       if (state.cancelShooting) { cancelled = true; break; }
       countdownEl.textContent = sec;
-      playBeep(sec === 1 ? 1000 : 750, 0.12);
+      if (sec === 1) {
+        // Giây cuối: beep cao + hô "Cười lên nào!" đúng lúc flash sắp bắn
+        playBeep(1000, 0.12);
+        speakVietnamese('Cười lên nào!');
+      } else if (getVietnameseVoice()) {
+        speakVietnamese(VI_NUMBERS[sec] || String(sec));
+      } else {
+        playBeep(750, 0.12);
+      }
       await sleep(1000);
     }
     if (cancelled) break;
@@ -1606,6 +1691,11 @@ async function startShootingSequence(numShots = 1) {
   }
 
   countdownEl.textContent = '';
+  hidePosePrompt();
+  // Dọn giọng đọc còn treo khi người dùng hủy giữa đường
+  if (cancelled && 'speechSynthesis' in window) {
+    try { speechSynthesis.cancel(); } catch (e) { /* bỏ qua */ }
+  }
   if (cancelled) {
     // Giữ lại những tấm đã chụp được — không xóa gì cả
     shotStatus.textContent = '⏹ Đã hủy lần chụp. Ảnh chụp được vẫn nằm trong kho ảnh.';

@@ -352,6 +352,45 @@ body {
   z-index: 10;
 }
 
+/* Chip gợi ý dáng trên live view — hiện trong lúc đếm ngược từng tấm.
+   Nằm thấp hơn hàng badge (LIVE / Khung / AI) để không che nhau. */
+.pose-prompt-chip {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(85%, 320px);
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(6px);
+  border: 1.5px solid var(--studio-pink);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 999px;
+  text-align: center;
+  line-height: 1.35;
+  z-index: 10;
+  animation: pose-pop 0.25s ease;
+  pointer-events: none;
+}
+
+.pose-prompt-chip small {
+  display: block;
+  font: 700 9px 'DM Mono', monospace;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.75);
+  text-transform: uppercase;
+}
+
+.pose-prompt-chip strong {
+  display: block;
+  font: 800 12px 'Plus Jakarta Sans', sans-serif;
+}
+
+@keyframes pose-pop {
+  from { opacity: 0; transform: translateX(-50%) scale(0.85); }
+  to { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+
 .live-dot {
   width: 7px;
   height: 7px;
