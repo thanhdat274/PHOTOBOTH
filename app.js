@@ -671,8 +671,7 @@ function startRenderLoop() {
 
       liveCtx.restore();
 
-      // AR props bám mặt — vẽ sau cùng lên liveCanvas để tự vào ảnh khi chụp.
-      // Tắt prop thì không load model, không tốn CPU (guard trong face-props.js).
+      // AR props vẽ sau cùng lên liveCanvas → tự vào ảnh khi chụp (guard trong face-props.js)
       if (state.faceProp !== 'off' && window.SnapboxFaceProps) {
         SnapboxFaceProps.drawLive(liveCtx, video, crop, state.faceProp, now);
       }
@@ -1582,8 +1581,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // SnapboxVoice.beginPose / countdownTick / cancelSpeech trong chuỗi chụp.
 
 // ==================== WAKE LOCK — GIỮ MÀN HÌNH SÁNG CHO KIOSK ====================
-// Máy cài ở quán/tiếng: màn hình tự khóa/dim giữa 2 nhóm khách là chết prés.
-// Xin lock khi bắt đầu chụp; tab quay lại từ nền thì xin lại. Không hỗ trợ thì bỏ qua.
+// Xin lock khi bắt đầu chụp; tab quay lại từ nền thì xin lại. Bỏ qua nếu không hỗ trợ.
 let wakeLock = null;
 async function requestWakeLock() {
   try {
@@ -2604,13 +2602,12 @@ async function buildBoomerangGif() {
     const pingPong = frames.concat(frames.slice(1, -1).reverse());
     const gifBlob = SnapboxGif.encode(pingPong, 10); // 100ms/frame
 
-    // Ưu tiên chia sẻ thẳng qua menu hệ thống (Zalo/Messenger trên điện thoại);
-    // máy không hỗ trợ thì tải file về như cũ — không bao giờ bế tong.
+    // Ưu tiên chia sẻ qua menu hệ thống; không hỗ trợ thì tải file về.
     const gifFile = new File([gifBlob], `snapbox-boomerang-${state.layout}cuts-${Date.now()}.gif`, { type: 'image/gif' });
     if (navigator.canShare && navigator.canShare({ files: [gifFile] })) {
       try {
-        // Guard 20s: một số môi trường (kiosk biến thể) mở sheet vô hình rồi treo
-        // vĩnh viễn — quá hạn thì vẫn tải file về cho người dùng có GIF trong tay.
+        // Guard 20s: vài môi trường kiosk mở sheet vô hình rồi treo — quá hạn
+        // thì tải file về cho người dùng có GIF trong tay.
         const shared = await Promise.race([
           navigator.share({
             files: [gifFile],

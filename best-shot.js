@@ -1,8 +1,6 @@
-// ==================== BEST-SHOT — CHẤM ĐỘ NÉT ẢNH (BLUR DETECTION) ====================
-// Tách khỏi app.js để giữ ngân sách dòng. Chụp dư 8–10 tấm cho vài ô là cách
-// chơi thật của booth: "Điền nhanh" sẽ ưu tiên những tấm SHARP nhất thay vì thứ
-// tự chụp. Đo bằng Laplacian variance trên ảnh thu nhỏ — nhanh, deterministic,
-// không cần model AI, chạy 100% client-side.
+// ==================== BEST-SHOT — CHẤM ĐỘ NÉT (BLUR DETECTION) ====================
+// "Điền nhanh" ưu tiên tấm SHARP nhất khi chụp dư. Laplacian variance trên ảnh
+// thu nhỏ — nhanh, deterministic, không model, 100% client-side.
 (function (global) {
   'use strict';
 
@@ -27,13 +25,13 @@
     ctx.drawImage(img, 0, 0, w, h);
     const data = ctx.getImageData(0, 0, w, h).data;
 
-    // Chuyển xám trước cho nhẹ tính toán
+    // Chuyển xám
     const gray = new Float32Array(w * h);
     for (let i = 0; i < w * h; i++) {
       gray[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
     }
 
-    // Laplacian [0,1,0; 1,-4,1; 0,1,0] — biên càng nhiều, tấm càng nét
+    // Laplacian [0,1,0; 1,-4,1; 0,1,0] — biên nhiều = nét
     let sum = 0, sumSq = 0, count = 0;
     for (let y = 1; y < h - 1; y++) {
       for (let x = 1; x < w - 1; x++) {
@@ -47,8 +45,7 @@
     return sumSq / count - mean * mean; // phương sai
   }
 
-  // Sắp xếp kho ảnh theo độ nét giảm dần; ngang điểm thì ảnh chụp trước ưu tiên.
-  // Trả về [{ id, score }] — lỗi từng ảnh không làm chết cả danh sách.
+  // Sắp giảm dần theo độ nét; ngang điểm ưu tiên chụp trước; lỗi 1 ảnh không chết cả danh sách
   async function rank(photoPool) {
     const scored = [];
     for (const p of photoPool) {

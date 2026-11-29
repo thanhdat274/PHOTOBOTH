@@ -4,14 +4,14 @@
 (function (global) {
   'use strict';
 
-  // Dựng canvas in đôi: hai dải 2×6 cạnh nhau trên giấy 4×6 (1200×1800)
+  // Canvas in đôi: 2 dải 2×6 cạnh nhau trên giấy 4×6 (1200×1800)
   function buildDoubleStripCanvas(stripImg) {
     const sheet = document.createElement('canvas');
     sheet.width = 1200;  // giấy 4×6 in @300 DPI
     sheet.height = 1800;
     const ctx = sheet.getContext('2d');
 
-    // Nền trắng sạch cho phần in
+    // Nền trắng
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, sheet.width, sheet.height);
 
@@ -36,7 +36,7 @@
     return sheet;
   }
 
-  // Chuyển Image (không có toDataURL) sang canvas để lấy dữ liệu PNG
+  // Image không có toDataURL → bọc canvas
   function ensureCanvas(source) {
     if (typeof source.toDataURL === 'function') return source;
     const c = document.createElement('canvas');

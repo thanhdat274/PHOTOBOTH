@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  // --- Nén LZW theo spec GIF (đóng gói bit LSB-first, sinh sub-block ≤255 byte) ---
+  // Nén LZW spec GIF: bit LSB-first, sub-block ≤255 byte
   function lzwEncode(indexStream, minCodeSize) {
     const clearCode = 1 << minCodeSize;
     const eoiCode = clearCode + 1;
@@ -38,7 +38,7 @@
       } else {
         emitCode(prefix);
         if (nextCode === 4096) {
-          // Bảng mã đầy — gửi mã Clear để giải nén phía bên kia dọn bảng theo.
+          // Bảng mã đầy — gửi mã Clear để bên giải nén dọn bảng theo
           emitCode(clearCode);
           nextCode = eoiCode + 1;
           codeSize = minCodeSize + 1;
@@ -54,7 +54,7 @@
     emitCode(eoiCode);
     if (curBits > 0) out.push(cur & 0xff);
 
-    // Đóng gói thành sub-block: [độ dài ≤255][dữ liệu]… rồi byte kết thúc 0x00
+    // Đóng gói sub-block kèm byte kết thúc 0x00
     const blocks = [];
     for (let i = 0; i < out.length; i += 255) {
       const chunk = out.slice(i, i + 255);
@@ -65,8 +65,7 @@
     return blocks;
   }
 
-  // --- Bảng màu toàn cục: đếm màu phổ biến nhất trên mọi frame (RGB 5:5:5) ---
-  // pixelDataList: mảng ImageData — dữ liệu màu nằm trong .data
+  // Bảng màu toàn cục 255 màu phổ biến nhất (histogram RGB 5:5:5)
   function buildPalette(pixelDataList) {
     const histogram = new Map();
     for (const frame of pixelDataList) {
@@ -78,7 +77,7 @@
       }
     }
 
-    // Chọn 255 bin đông pixel nhất → màu đại diện (tâm bin)
+    // 255 bin đông nhất → màu đại diện (tâm bin)
     const sorted = Array.from(histogram.entries()).sort((a, b) => b[1] - a[1]).slice(0, 255);
     const palette = new Uint8Array(256 * 3); // bảng màu 256 ô, phần thừa tô đen
     const binToIndex = new Map();
@@ -90,7 +89,7 @@
       binToIndex.set(bin, i);
     }
 
-    // Cache màu hiếm (không nằm trong 255 màu) → tìm màu gần nhất 1 lần duy nhất
+    // Cache màu hiếm → tìm gần nhất đúng 1 lần
     const missCache = new Map();
     function nearestIndex(r, g, b) {
       const bin = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
@@ -113,8 +112,7 @@
     return { palette, nearestIndex };
   }
 
-  // --- Ghép chuỗi frame ImageData thành file GIF (Blob), lặp vô hạn ---
-  // frames: mảng ImageData (cùng kích thước); delayCs: thời gian mỗi frame (1/100 giây)
+  // Ghép chuỗi ImageData thành file GIF (Blob) lặp vô hạn; delayCs = 1/100 giây
   function encode(frames, delayCs) {
     const w = frames[0].width;
     const h = frames[0].height;
@@ -134,7 +132,7 @@
     const push = (...vals) => { for (const v of vals) bytes.push(v); };
     const pushU16 = (v) => push(v & 0xff, (v >> 8) & 0xff);
 
-    // Header + Logical Screen Descriptor (có bảng màu toàn cục 256 màu)
+    // Header + LSD (bảng màu toàn cục 256 màu)
     push(0x47, 0x49, 0x46, 0x38, 0x39, 0x61); // "GIF89a"
     pushU16(w); pushU16(h);
     push(0x80 | 0x70 | 7); // GCT bật, độ phân giải màu 8 bit, bảng 256 ô
@@ -142,19 +140,17 @@
 
     bytes.push(...palette);
 
-    // Netscape Looping: lặp vô hạn (boomerang chạy mãi khi xem ở Zalo/trình duyệt)
+    // Netscape Looping: lặp vô hạn
     push(0x21, 0xFF, 0x0B);
     for (const ch of 'NETSCAPE2.0') push(ch.charCodeAt(0));
     push(0x03, 0x01); pushU16(0); push(0x00);
 
     for (let f = 0; f < frames.length; f++) {
-      // Graphic Control Extension: giữ nguyên frame trước (disposal 1) + độ trễ
+      // GCE (disposal 1 + độ trễ) + Image Descriptor toàn khung
       push(0x21, 0xF9, 0x04, 0x04); pushU16(delayCs); push(0x00, 0x00);
-      // Image Descriptor: toàn khung, không bảng màu riêng, không interlace
       push(0x2C); pushU16(0); pushU16(0); pushU16(w); pushU16(h); push(0x00);
       push(8); // cỡ mã LZW tối thiểu
-      // lzwEncode đã đóng gói sub-block kèm byte kết thúc 0x00 ở cuối
-      bytes.push(...lzwEncode(indexStreams[f], 8));
+      bytes.push(...lzwEncode(indexStreams[f], 8)); // kèm terminator 0x00
     }
 
     push(0x3B); // Trailer

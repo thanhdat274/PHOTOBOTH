@@ -1,6 +1,5 @@
 // ==================== AR PROPS BÁM MẶT (FACE LANDMARKER) ====================
-// Tách khỏi app.js để giữ ngân sách dòng. Model tải lazy lần đầu chọn prop;
-// props vẽ trực tiếp lên liveCanvas → tự động được đưa vào ảnh khi chụp.
+// Model tải lazy lần đầu chọn prop; props vẽ lên liveCanvas → vào cả ảnh chụp.
 (function (global) {
   'use strict';
 
@@ -25,16 +24,11 @@
   function onStatus(text) {
     const badge = document.querySelector('#aiStatusBadge');
     if (!badge) return;
-    if (text) {
-      badge.textContent = text;
-      badge.classList.remove('off');
-    } else {
-      badge.textContent = '';
-      badge.classList.add('off');
-    }
+    if (text) { badge.textContent = text; badge.classList.remove('off'); }
+    else { badge.textContent = ''; badge.classList.add('off'); }
   }
 
-  // Nạp model đúng 1 lần (promise cache)
+  // Nạp model đúng 1 lần
   function ensureReady() {
     if (landmarker) return Promise.resolve(true);
     if (!loadingPromise) {
@@ -57,12 +51,12 @@
               numFaces: 1
             });
           }
-          onStatus(null); // trả badge về trạng thái mặc định
+          onStatus(null);
           return true;
         } catch (err) {
           console.warn('Không tải được FaceLandmarker:', err);
           onStatus('AI FACE LỖI');
-          loadingPromise = null; // cho phép thử lại lần sau
+          loadingPromise = null; // cho phép thử lại
           return false;
         }
       })();
@@ -77,7 +71,7 @@
     return Math.hypot(dx, dy);
   }
 
-  // Nhận diện mặt cho frame hiện tại (chỉ chạy khi props bật)
+  // Nhận diện mặt mỗi frame (chỉ chạy khi props bật)
   function detect(video, timestampMs) {
     if (!landmarker || faceBusy || video.readyState < 2) return;
     faceBusy = true;

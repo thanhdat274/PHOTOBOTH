@@ -1,6 +1,5 @@
 // ==================== GỢI Ý DÁNG + GIỌNG ĐỌC (pose-voice) ====================
-// Tách khỏi app.js để giữ ngân sách dòng. Dáng gợi ý ngẫu nhiên trên live view
-// + đọc tiếng Việt nếu máy có giọng vi, không thì giữ beep (degrade sạch).
+// Dáng gợi ý ngẫu nhiên trên live view + đọc tiếng Việt nếu có giọng vi.
 (function (global) {
   'use strict';
 
@@ -65,7 +64,7 @@
     // App nạp hàm beep một lần lúc khởi tạo
     init(beep) { beepFn = beep; },
 
-    // Bắt đầu đếm cho 1 tấm: chọn dáng (không lặp liền trước), hiện chip, đọc dáng
+    // Chọn dáng (không lặp liền trước), hiện chip, đọc dáng
     beginPose(shotIndex, totalShots, soundEnabled) {
       let idx = Math.floor(Math.random() * POSE_PROMPTS.length);
       if (idx === lastPoseIdx) idx = (idx + 1) % POSE_PROMPTS.length;
@@ -93,9 +92,7 @@
       return 'tick';
     },
 
-    hidePose() {
-      if (chip) chip.hidden = true;
-    },
+    hidePose() { if (chip) chip.hidden = true; },
 
     cancelSpeech() {
       if ('speechSynthesis' in window) {
@@ -104,7 +101,6 @@
       this.hidePose();
     },
 
-    // Hỗ trợ QA: giọng vi có sẵn hay không (không đếm giây bằng beep)
     hasVoice: getVietnameseVoice
   };
 })(window);
