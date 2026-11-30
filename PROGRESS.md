@@ -13,7 +13,9 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (sẽ chọn từ backlog đầu GĐ016)
+### Giai đoạn đang làm — chưa có (sẽ chọn từ backlog đầu GĐ017)
+
+### Các giai đoạn đã xong gần đây:
 
 ### Các giai đoạn đã xong gần đây:
 
@@ -26,6 +28,7 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - **GĐ007 — AR props bám mặt (backlog #1):** file mới `face-props.js` (`window.SnapboxFaceProps`): 4 phụ kiện emoji (🕶️ kính / 👑 vương miện / 🐰 tai thỏ cặp / 🎀 nơ) neo theo landmark MediaPipe FaceLandmarker (mắt 33/263 nghiêng theo trục mắt, đỉnh đầu 10, thái dương 127/356), model float16 tải LAZY lần đầu chọn prop (GPU→CPU fallback), detect có guard chống gọi chồng. Props vẽ trực tiếp vào `liveCanvas` trong render loop → tự động vào ảnh chụp; không thấy mặt → không vẽ; 'off' → không nạp model. Toggle nằm trong modal Nền (đổi concept thành "Tách nền AI & Phụ kiện", hàng chip tái dùng `.f-chip` — 0 modal/nút/CSS mới); nhãn dock "Nền: … + 🕶️"; `state.faceProp` persist (đọc bản cũ mặc định 'off' — rule 5 an toàn). **Săn được bug thật:** `scheduleSessionSave()` bị guard `sessionRestoreInProgress` rơi lặng lẽ nếu người dùng đổi setting trong lúc khôi phục phiên → sửa thành HOÃN save (flag `sessionSavePending`, xả sau restore). Perf đo được 60fps với prop bật. Test dùng hook `__setTestLandmarks` (mặt giả 478 điểm) vì camera giả không có mặt.
 - **GĐ008 — Tách pose-voice + Fullscreen kiosk:** chuyển POSE_PROMPTS/giọng đọc sang `pose-voice.js` (`window.SnapboxVoice`: `init(beepFn)` / `beginPose(i,total,soundOn)` / `countdownTick(sec,soundOn)` / `hidePose()` / `cancelSpeech()`) — app.js giảm 3.999→3.932 dòng, giải phóng 67 dòng cho Event mode. Thêm phím **F** bật/tắt toàn màn hình (kiosk) + hàng mới trong bảng phím tắt; F bị bỏ qua khi đang gõ trong ô input. Bài học test quan trọng: **headless Chrome coi trang là ẩn → throttle `setTimeout`** → debounce save 600ms có thể bắn trễ ~4s → test persist phải đợi localStorage thật sự ghi trước khi F5 (không đợi cứng 1.1s).
 - **GĐ009 — PWA offline (backlog #4):** `manifest.json` (standalone, theme studio) + `icon.svg` + `sw.js` (70 dòng): precache 8 file local (?v= tự bust cache khi bump), runtime-cache CDN + model AI cache-first, index.html network-first (online luôn nhận bản mới, offline đọc cache). Đăng ký bằng script nhỏ trong index.html (app.js không đụng). Test: SW install → chặn mạng → reload app sống + camera/AI hoạt động; online lại nhận bản mới. Payload trang +~0.5KB (352,302 B = 344 KiB). Lưu ý: SW chỉ chạy trên https/localhost; test headless pass nhưng **chưa test cài PWA thật trên máy booth**.
+- **GĐ016 — Kiểm định hiệu năng + tối ưu FPS AI (Luật 7):** đo baseline headless Chrome: FPS camera 61 → **AI bật chỉ 13 FPS (vi phạm Luật 7)**. Tìm nút cổ chai từng thành phần: inference MediaPipe copy frame 1920×1080 (~6MB) mỗi frame trên CPU XNNPACK. Tối ưu 3 tầng: (1) blur/contrast mask chuyển từ filter phóng to 5× sang làm ở kích thước mask 256px; (2) inference chạy trên **snapshot 480×270** thay frame gốc; (3) composite người trên full-frame nửa res, crop 3:2 sau composite; ảnh chụp composite full-res riêng one-shot (giữ chất lượng). **Kết quả: FPS AI 13→48, AI+props 17→55** (≥30 đạt); GIF 8 tấm 80ms, best-shot 10 ảnh 203ms, cold load 3.1s, warm load 1.0s (SW). Đã sửa kèm 1 bug hình học tự gây ra trong quá trình tối ưu (crop trước composite làm lệch mask). Bump `perf-v1`.
 - **GĐ015 — Frame Studio v2 — preview trực tiếp + lưu mẫu (đào sâu GĐ014):** canvas xem trước mini vẽ lại ngay khi đổi màu/pattern/chữ (không cần bấm Áp dụng); "Mẫu của tôi" lưu tối đa 5 cfg (`state.studioSamples` trong settings) — chip nạp 1 click, ✕ xóa từng mẫu, chặn lưu trùng/đủ chỗ với thông báo giữ trên hint (không re-render xóa thông báo); thêm 2 hoa văn: gradient nền (2 tông cùng màu qua shadeColor) + ngôi sao. QA 7/7 + full regression PASS. Payload ~372.9KB (364.1 KiB ≤ 380).
 - **GĐ014 — Frame Studio v1 (backlog #2):** module `frame-studio.js` tự-wire chèn mục "🎨 Tự tạo khung" vào modal Khung (0 modal/nút header mới, tái dùng `.f-chip`/`.input-with-icon`): 8 màu preset + 4 hoa văn (trơn/chấm bi/sọc/trái tim) + chữ trên/dưới + nút Áp dụng → `frame-drawing.js` có `drawStudioFrame()` vẽ nền/hoa văn/chữ chỉ ở dải mép (vùng ảnh để trống) → sinh PNG đúng khổ giấy bố cục → cấp vào đường `customFrameUrl` có sẵn. Đổi bố cục tự regenerate (hook 1 dòng trong `applyLayout`); config lưu settings (restore boot). **Săn được bug cũ có sẵn:** khung 'custom' không có entry framesConfig → fallback `framesConfig[0]` (khung asset) chiếm nhánh render → "Khung riêng PNG" upload bị vẽ méo ở bố cục 1/2/4 cả preview lẫn export — sửa cho custom frame đi thẳng nhánh generic (preview + export, header/footer lấy textLight từ studio cfg). QA 6/6 + full regression; test GIF animation sửa triệt để flake ImageDecoder (decoder riêng từng frame).
 - **GĐ013 — Tách engine vẽ khung sang `frame-drawing.js` (chuẩn bị Frame Studio):** ~430 dòng code vẽ khung canvas (Chuẩn Studio, adaptive, glyph, drawStar) chuyển ra module `window.SnapboxFrameDraw` — app.js 3.992 → **3.555 dòng** (giải phóng 437 dòng!), không đụng app.js khi thêm nhánh khung mới. Verify cực đoan: so ảnh xuất PNG trước/sau refactor từng byte — khác biệt duy nhất là dòng ngày-giờ in trên dải (đổi giữa 2 lần chạy, đúng chủ đích); thêm `frame-drawing.js` vào SW precache. Bump `framedraw-v1`.
@@ -36,10 +39,24 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - **GĐ001 — Trình sửa sticker (A1):** bấm chọn, kéo di chuyển, đổi cỡ (−/+), xoay ±15°, xóa từng cái (✕/phím Delete), tự bỏ chọn; sticker lưu `size`/`rotation` theo % khung; xuất PNG giữ đúng cỡ/góc xoay ở cả 3 nhánh render.
 - **GĐ002 — Gói kiosk + khung Chuẩn Studio (A2–A5):** nút "Gửi qua Zalo/Mess." (Web Share API) + modal QR trung thực với cảnh báo localhost; lưu phiên (IndexedDB ảnh/khung/nền tự tải + localStorage cài đặt, khôi phục có chào mừng, dữ liệu rác tự lọc); phím tắt Space/Enter/1-9/Esc + hủy chụp giữa đường + bảng phím tắt; pan/zoom từng ô ảnh (kéo + −/+/⟲, đồng bộ preview↔xuất); 8 khung "Chuẩn Studio" vẽ canvas theo tỷ lệ booth ngoài hàng, hỗ trợ đủ 8 bố cục.
 
+## Baseline hiệu năng (đo GĐ016, headless Chrome, CPU XNNPACK — tái đo bằng perf-audit.js)
+
+| Chỉ số | Giá trị | Ngưỡng |
+|---|---|---|
+| FPS camera trơn | 61 | ≥ 30 |
+| FPS tách nền AI | 48 | ≥ 30 |
+| FPS AI + AR props | 55 | ≥ 30 |
+| Cold load → app sẵn sàng | ~3.1s | ≤ 4s |
+| Warm load (có SW) | ~1.0s | — |
+| Ghép GIF 8 tấm 480×320 | ~80ms | — |
+| Best-shot chấm 10 ảnh | ~200ms | — |
+| Load model FaceLandmarker (lazy lần đầu) | ~1.3s | hiển thị status chờ |
+
 ## Quy ước kỹ thuật cần nhớ
 
 - **Version cache:** sửa `app.js`/`style.css` xong phải bump `?v=` trong `index.html` (hiện `20261129-best-v1`; các module + `manifest.json`/`sw.js` giữ cùng nhịp bump — sw.js CACHE_NAME cũng bump khi đổi cấu trúc cache).
 - **Best-shot:** module `best-shot.js` (`window.SnapboxBestShot.rank(pool)`); "Điền nhanh" chỉ dùng rank khi kho DƯ số ô — đừng đổi điều kiện này nếu không hiểu lý do (kho ít ảnh điền theo thứ tự là hành vi giữ trải nghiệm cũ).
+- **Tách nền AI (tối ưu GĐ016):** inference từ snapshot 480×270 (`segInputCanvas`) KHÔNG phải video gốc; composite full-frame nửa res (`segCanvas`) rồi mới crop 3:2 — mask khớp FULL FRAME, tuyệt đối đừng crop trước composite (lệch viền người); ảnh chụp composite full-res riêng trên `aiCaptureCanvas` một lần.
 - **Chia sẻ/Wake Lock:** `buildBoomerangGif` ưu tiên `navigator.share` với guard 20s (môi trường kiosk có sheet vô hình treo mãi); wake lock re-acquire khi tab visible — mock trong test PHẢI dùng `Object.defineProperty` vì `canShare`/`wakeLock` là accessor chỉ-đọc.
 - **PWA offline:** `sw.js` precache file local + runtime-cache CDN/model; index.html network-first. SW chỉ hoạt động trên https/localhost — file:// sẽ bỏ qua (guard trong index.html).
 - **Pose/voice:** module `pose-voice.js` — app gọi `SnapboxVoice.beginPose/countdownTick/hidePose/cancelSpeech`; `SnapboxVoice.init(playBeep)` gọi 1 lần trong `initApp`.
@@ -97,3 +114,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ013 (2026-11-30): Tách frame-drawing.js (engine vẽ khung, ~430 dòng) — app.js 3.555 dòng, verify export byte-identical trừ ngày-giờ.
 - GĐ014 (2026-11-30): Frame Studio v1 — tự tạo khung (màu/hoa văn/chữ) ngay trong modal Khung; sửa bug cũ khung 'custom' bị vẽ méo ở bố cục 1/2/4; payload ~368.9KB (trần 380 KiB).
 - GĐ015 (2026-11-30): Frame Studio v2 — preview mini trực tiếp, lưu 5 mẫu khung, hoa văn gradient + ngôi sao; payload 364.1 KiB.
+- GĐ016 (2026-11-30): Kiểm định hiệu năng — FPS AI 13→48 (snapshot 480px + composite nửa res + blur mask nhỏ); baseline ghi tại perf-baseline.json (qa harness).

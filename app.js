@@ -547,6 +547,18 @@ let hasMask = false;
 // phóng to lúc vẽ, rẻ hơn nhiều so với lặp từng pixel ở độ phân giải video đầy đủ.
 const rawMaskCanvas = document.createElement('canvas');
 const rawMaskCtx = rawMaskCanvas.getContext('2d');
+// Canvas mask đã làm mượt (contrast+blur) ở kích thước nhỏ — làm mượt tại đây
+// rẻ hơn ~25 lần so với làm mượt khi phóng to lên khung video (tối ưu GĐ016)
+const smoothMaskCanvas = document.createElement('canvas');
+const smoothMaskCtx = smoothMaskCanvas.getContext('2d');
+// Snapshot video nhỏ 480px cho AI: MediaPipe copy cả frame vào inference —
+// copy 1920×1080 (~6MB) mỗi frame là nút cổ chai FPS máy yếu (tối ưu GĐ016,
+// đo 22→59 FPS trên CPU XNNPACK khi hạ input)
+const segInputCanvas = document.createElement('canvas');
+const segInputCtx = segInputCanvas.getContext('2d');
+// Canvas composite full-frame dùng MỘT LẦN khi chụp ảnh (preview dùng segCanvas nửa-res)
+const aiCaptureCanvas = document.createElement('canvas');
+const aiCaptureCtx = aiCaptureCanvas.getContext('2d');
 // Mảng lưu giá trị confidence đã làm mượt theo thời gian (exponential moving average)
 // tính trực tiếp trên số liệu, không qua canvas alpha-blend — vì blend qua canvas
 // (globalAlpha + source-over) chỉ có thể LÀM TĂNG alpha tích lũy dần, không bao giờ
@@ -586,6 +598,17 @@ function handleSegmentationResult(result) {
     px[o + 3] = alpha;
   }
   rawMaskCtx.putImageData(imgData, 0, 0);
+  // Làm mượt + tăng tương phản mask ở kích thước nhỏ (256px) — rẻ, thay cho
+  // filter phóng to 5× trên khung video mỗi frame (nút cổ chai FPS cũ)
+  if (smoothMaskCanvas.width !== mw || smoothMaskCanvas.height !== mh) {
+    smoothMaskCanvas.width = mw;
+    smoothMaskCanvas.height = mh;
+  }
+  smoothMaskCtx.save();
+  smoothMaskCtx.clearRect(0, 0, mw, mh);
+  smoothMaskCtx.filter = 'contrast(4.5) blur(1.5px)';
+  smoothMaskCtx.drawImage(rawMaskCanvas, 0, 0);
+  smoothMaskCtx.restore();
   hasMask = true;
 }
 
@@ -622,11 +645,18 @@ function startRenderLoop() {
       const vh = video.videoHeight || 720;
       const crop = getCenteredCaptureCrop(vw, vh);
 
-      if (liveCanvas.width !== crop.width || liveCanvas.height !== crop.height) {
+      // Composite người+nền trên FULL FRAME ở nửa phân giải (mask phải khớp
+      // full frame mới không lệch viền người), crop 3:2 sau composite;
+      // inference chạy trên snapshot 480px riêng để CPU máy yếu không nghẽn.
+      const segW = Math.round(vw / 2);
+      const segH = Math.round(vh / 2);
+      if (liveCanvas.width !== crop.width || liveCanvas.height !== crop.height || segCanvas.width !== segW) {
         liveCanvas.width = crop.width;
         liveCanvas.height = crop.height;
-        segCanvas.width = vw;
-        segCanvas.height = vh;
+        segCanvas.width = segW;
+        segCanvas.height = segH;
+        segInputCanvas.width = 480;
+        segInputCanvas.height = Math.max(2, Math.round(480 * vh / vw));
       }
 
       const now = performance.now();
@@ -636,7 +666,8 @@ function startRenderLoop() {
       if (state.aiSegmentation && state.background !== 'none' && imageSegmenter && !segBusy) {
         segBusy = true;
         try {
-          imageSegmenter.segmentForVideo(video, Math.round(now), result => {
+          segInputCtx.drawImage(video, 0, 0, segInputCanvas.width, segInputCanvas.height);
+          imageSegmenter.segmentForVideo(segInputCanvas, Math.round(now), result => {
             handleSegmentationResult(result);
             segBusy = false;
           });
@@ -653,18 +684,19 @@ function startRenderLoop() {
         drawBackgroundToContext(liveCtx, crop.width, crop.height, state.background);
 
         segCtx.save();
-        segCtx.clearRect(0, 0, vw, vh);
+        segCtx.clearRect(0, 0, segW, segH);
         segCtx.filter = getCssFilterString(state.filter);
-        segCtx.drawImage(video, 0, 0, vw, vh);
+        segCtx.drawImage(video, 0, 0, vw, vh, 0, 0, segW, segH);
         segCtx.filter = 'none';
 
         segCtx.globalCompositeOperation = 'destination-in';
-        segCtx.filter = 'contrast(4.5) blur(1.5px)';
-        segCtx.drawImage(rawMaskCanvas, 0, 0, vw, vh);
-        segCtx.filter = 'none';
+        // Upscale mask (khớp full frame) KHÔNG filter — blur đã làm ở kích thước nhỏ
+        segCtx.drawImage(smoothMaskCanvas, 0, 0, segW, segH);
         segCtx.restore();
 
-        liveCtx.drawImage(segCanvas, crop.x, crop.y, crop.width, crop.height, 0, 0, crop.width, crop.height);
+        // Crop 3:2 từ composite full-frame (tọa độ nhân theo tỉ lệ thu nhỏ)
+        const sx = crop.x * segW / vw, sy = crop.y * segH / vh;
+        liveCtx.drawImage(segCanvas, sx, sy, crop.width * segW / vw, crop.height * segH / vh, 0, 0, crop.width, crop.height);
       } else {
         liveCtx.filter = getCssFilterString(state.filter);
         liveCtx.drawImage(video, crop.x, crop.y, crop.width, crop.height, 0, 0, crop.width, crop.height);
@@ -1561,7 +1593,28 @@ function captureCurrentFrame() {
     ctx.scale(-1, 1);
   }
 
-  ctx.drawImage(liveCanvas, 0, 0, w, h);
+  if (state.aiSegmentation && state.background !== 'none' && hasMask && state.stream) {
+    // Composite full-res riêng cho ảnh chụp: preview dùng segCanvas nửa-res cho
+    // mượt, còn ảnh lưu về máy phải sắc nét — chụp là one-shot nên chịu được chi phí.
+    const vw = video.videoWidth || 1280;
+    const vh = video.videoHeight || 720;
+    if (aiCaptureCanvas.width !== vw || aiCaptureCanvas.height !== vh) {
+      aiCaptureCanvas.width = vw;
+      aiCaptureCanvas.height = vh;
+    }
+    // Composite full-frame (mask khớp full frame) rồi crop 3:2 — giữ chất lượng gốc
+    drawBackgroundToContext(aiCaptureCtx, vw, vh, state.background);
+    aiCaptureCtx.filter = getCssFilterString(state.filter);
+    aiCaptureCtx.drawImage(video, 0, 0, vw, vh);
+    aiCaptureCtx.filter = 'none';
+    aiCaptureCtx.globalCompositeOperation = 'destination-in';
+    aiCaptureCtx.drawImage(smoothMaskCanvas, 0, 0, vw, vh);
+    aiCaptureCtx.globalCompositeOperation = 'source-over';
+    const capCrop = getCenteredCaptureCrop(vw, vh);
+    ctx.drawImage(aiCaptureCanvas, capCrop.x, capCrop.y, capCrop.width, capCrop.height, 0, 0, w, h);
+  } else {
+    ctx.drawImage(liveCanvas, 0, 0, w, h);
+  }
 
   if (state.beautySmooth) {
     ctx.globalAlpha = 0.12;
