@@ -482,12 +482,21 @@ function drawCustomFramePattern(ctx, w, h, frameCfg) {
     const fg = cfg.textLight ? '#ffffff' : '#181424';
     const soft = cfg.textLight ? 'rgba(255,255,255,0.55)' : 'rgba(24,20,36,0.4)';
 
-    ctx.fillStyle = cfg.bg || '#181424';
+    // Nền: gradient 2 tông cùng màu nếu chọn pattern 'gradient', còn lại nền phẳng
+    if (cfg.pattern === 'gradient') {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, shadeColor(cfg.bg || '#181424', -0.22));
+      g.addColorStop(0.5, cfg.bg || '#181424');
+      g.addColorStop(1, shadeColor(cfg.bg || '#181424', 0.24));
+      ctx.fillStyle = g;
+    } else {
+      ctx.fillStyle = cfg.bg || '#181424';
+    }
     ctx.fillRect(0, 0, w, h);
 
     // Hoa văn trong 2 dải mép ngang + 2 cột biên dọc
     const topBand = h * 0.065, botBand = h * 0.075, side = w * 0.045;
-    if (cfg.pattern && cfg.pattern !== 'none') {
+    if (cfg.pattern && cfg.pattern !== 'none' && cfg.pattern !== 'gradient') {
       ctx.save();
       ctx.fillStyle = soft;
       const step = Math.max(18, Math.round(w * 0.045));
@@ -525,6 +534,13 @@ function drawCustomFramePattern(ctx, w, h, frameCfg) {
           ctx.textBaseline = 'middle';
           for (let y = zy + step / 2; y < zy + zh; y += step) {
             for (let x = zx + step / 2; x < zx + zw; x += step) ctx.fillText('♥', x, y);
+          }
+        } else if (cfg.pattern === 'stars') {
+          ctx.font = Math.max(12, step * 0.5) + 'px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (let y = zy + step / 2; y < zy + zh; y += step) {
+            for (let x = zx + step / 2; x < zx + zw; x += step) ctx.fillText('★', x, y);
           }
         }
         ctx.restore();

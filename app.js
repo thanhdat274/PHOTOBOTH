@@ -18,7 +18,8 @@ const state = {
   customBgImg: null,
   aiSegmentation: true,
   faceProp: 'off',
-  studioFrame: null, // Frame Studio: { bg, pattern, topText, bottomText, textLight } hoặc null // phụ kiện bám mặt AR: 'off' | 'shades' | 'crown' | 'bunny' | 'bow'
+  studioFrame: null,
+  studioSamples: [], // Frame Studio: tối đa 5 mẫu khung tự tạo người dùng đã lưu // Frame Studio: { bg, pattern, topText, bottomText, textLight } hoặc null // phụ kiện bám mặt AR: 'off' | 'shades' | 'crown' | 'bunny' | 'bow'
   soundEnabled: true,
   countdownTime: 5,
   mirror: true,
@@ -3327,6 +3328,7 @@ function saveSettingsToLocalStorage() {
       aiSegmentation: state.aiSegmentation,
       faceProp: state.faceProp,
       studioFrame: state.studioFrame,
+      studioSamples: state.studioSamples,
       soundEnabled: state.soundEnabled,
       countdownTime: state.countdownTime,
       mirror: state.mirror,
@@ -3463,7 +3465,7 @@ async function restoreSession() {
     }
 
     if (saved) {
-      ['layout', 'filter', 'frame', 'background', 'aiSegmentation', 'faceProp', 'studioFrame', 'soundEnabled', 'countdownTime',
+      ['layout', 'filter', 'frame', 'background', 'aiSegmentation', 'faceProp', 'studioFrame', 'studioSamples', 'soundEnabled', 'countdownTime',
        'mirror', 'beautySmooth', 'caption', 'showDate', 'showLogo'].forEach(key => {
         if (saved[key] !== undefined) state[key] = saved[key];
       });

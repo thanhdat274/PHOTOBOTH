@@ -1,7 +1,9 @@
 // ==================== FRAME STUDIO — NGƯỜI DÙNG TỰ TẠO KHUNG ====================
 // Chèn mục "Tự tạo khung" vào modal Thư viện Khung (không thêm modal mới).
-// Áp dụng = sinh PNG nền đúng tỷ lệ giấy của bố cục hiện tại rồi cấp vào đường
-// `customFrameUrl` có sẵn (preview, xuất PNG, in, lưu phiên dùng lại toàn bộ).
+// v2: canvas xem trước cập nhật tức thì khi đổi thiết kế + lưu tối đa 5 mẫu
+// ("Mẫu của tôi") vào settings. Áp dụng = sinh PNG nền đúng tỷ lệ giấy của bố
+// cục hiện tại rồi cấp vào đường `customFrameUrl` có sẵn (preview, xuất PNG,
+// in, lưu phiên dùng lại toàn bộ).
 (function (global) {
   'use strict';
 
@@ -15,11 +17,20 @@
     ['#1B2430', 'Navy cổ điển'], ['#0F4C3A', 'Xanh rêu'], ['#FFF7EE', 'Kem Photoism'],
     ['#FFE3EC', 'Hồng pastel'], ['#F7E8D0', 'Be ấm']
   ];
-  const PATTERNS = [['none', 'Trơn'], ['dots', 'Chấm bi'], ['stripes', 'Sọc'], ['hearts', 'Trái tim']];
+  const PATTERNS = [['none', 'Trơn'], ['dots', 'Chấm bi'], ['stripes', 'Sọc'], ['hearts', 'Trái tim'], ['stars', 'Ngôi sao'], ['gradient', 'Gradient']];
+  const MAX_SAMPLES = 5;
 
   let cfg = { bg: '#181424', pattern: 'dots', topText: '', bottomText: '', textLight: true };
 
   function app() { return global.__snapbox; }
+
+  function paintPreview() {
+    const cv = document.querySelector('#studioFramePreview');
+    if (!cv || !global.SnapboxFrameDraw) return;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    SnapboxFrameDraw.drawStudioFrame(ctx, cv.width, cv.height, cfg);
+  }
 
   // Sinh PNG nền theo bố cục hiện tại rồi cấp vào đường khung riêng có sẵn
   function regenerate() {
@@ -45,29 +56,38 @@
     if (!box) return;
     const s = app();
     const isApplied = s && s.state && s.state.frame === 'custom' && s.state.studioFrame;
+    const samples = (s && s.state && s.state.studioSamples) || [];
     box.innerHTML = `
-      <strong class="text-xs block text-stone-800 mb-1.5">🎨 Tự tạo khung (Frame Studio)</strong>
-      <div class="flex gap-1.5 flex-wrap mb-2">
-        ${COLORS.map(([c, t]) => chip('', t, cfg.bg === c, `background:${c};width:30px;height:24px;border:2px solid ${cfg.bg === c ? 'var(--studio-pink)' : 'rgba(0,0,0,0.12)'}`, `data-sf-color="${c}"`)).join('')}
-      </div>
-      <div class="flex gap-1.5 flex-wrap mb-2">
-        ${PATTERNS.map(([p, t]) => chip(t, t, cfg.pattern === p, '', `data-sf-pattern="${p}"`)).join('')}
-        <button type="button" class="f-chip${cfg.textLight ? ' active' : ''}" data-sf-textlight title="Đổi màu chữ sáng/tối cho khớp nền">Chữ sáng</button>
-      </div>
-      <div class="flex gap-1.5 flex-wrap mb-2">
-        <div class="input-with-icon flex-1 min-w-[140px]">
-          <input type="text" data-sf-top maxlength="24" placeholder="Chữ trên khung (VD: SINH NHẬT LAN)" value="${cfg.topText}" />
+      <div class="flex gap-3">
+        <canvas id="studioFramePreview" width="96" height="144" class="rounded-lg border border-stone-200 shrink-0" title="Xem trước khung"></canvas>
+        <div class="flex-1 min-w-0">
+          <div class="flex gap-1.5 flex-wrap mb-2">
+            ${COLORS.map(([c, t]) => chip('', t, cfg.bg === c, `background:${c};width:30px;height:24px;border:2px solid ${cfg.bg === c ? 'var(--studio-pink)' : 'rgba(0,0,0,0.12)'}`, `data-sf-color="${c}"`)).join('')}
+          </div>
+          <div class="flex gap-1.5 flex-wrap mb-2">
+            ${PATTERNS.map(([p, t]) => chip(t, t, cfg.pattern === p, '', `data-sf-pattern="${p}"`)).join('')}
+            <button type="button" class="f-chip${cfg.textLight ? ' active' : ''}" data-sf-textlight title="Đổi màu chữ sáng/tối cho khớp nền">Chữ sáng</button>
+          </div>
+          <div class="flex gap-1.5 flex-wrap">
+            <div class="input-with-icon flex-1 min-w-[130px]">
+              <input type="text" data-sf-top maxlength="24" placeholder="Chữ trên khung" value="${cfg.topText}" />
+            </div>
+            <div class="input-with-icon flex-1 min-w-[130px]">
+              <input type="text" data-sf-bottom maxlength="24" placeholder="Chữ dưới khung ✦" value="${cfg.bottomText}" />
+            </div>
+          </div>
         </div>
-        <div class="input-with-icon flex-1 min-w-[140px]">
-          <input type="text" data-sf-bottom maxlength="24" placeholder="Chữ dưới khung (VD: 12.12.2026 ✦)" value="${cfg.bottomText}" />
-        </div>
       </div>
-      <div class="flex gap-1.5 items-center">
+      <div class="flex gap-1.5 flex-wrap items-center mt-2">
         <button type="button" class="f-chip active" data-sf-apply>✨ Áp dụng khung này</button>
         ${isApplied ? '<button type="button" class="f-chip" data-sf-clear title="Bỏ khung tự tạo, về khung mặc định">Bỏ khung này</button>' : ''}
+        <span class="text-stone-300">|</span>
+        <button type="button" class="f-chip" data-sf-save title="Lưu thiết kế hiện tại vào Mẫu của tôi (tối đa 5)">＋ Lưu mẫu</button>
+        ${samples.map((sm, i) => chip(`● ${sm.topText || sm.bg}`, 'Nạp lại mẫu này', false, '', `data-sf-load="${i}"`) + `<button type="button" class="text-stone-300 hover:text-rose-500 text-[10px]" data-sf-del="${i}" title="Xóa mẫu này">✕</button>`).join('')}
       </div>
-      <small class="text-[11px] text-stone-500 block mt-1">Khung áp dụng cho bố cục hiện tại (${(app().state.layout)} ô) — đổi bố cục sẽ tự sinh lại khớp giấy.</small>
+      <small class="text-[11px] text-stone-500 block mt-1" data-sf-hint>Khung áp dụng cho bố cục hiện tại (${app().state.layout} ô) — đổi bố cục sẽ tự sinh lại khớp giấy.</small>
     `;
+    paintPreview();
   }
 
   function wireEvents() {
@@ -96,14 +116,48 @@
         s.renderFramePicker();
         s.scheduleSessionSave();
         renderControls();
+        return;
+      }
+      const saveEl = e.target.closest('[data-sf-save]');
+      if (saveEl) {
+        const samples = s.state.studioSamples || [];
+        const hint = box.querySelector('[data-sf-hint]');
+        const json = JSON.stringify(cfg);
+        if (samples.some(x => JSON.stringify(x) === json)) {
+          // Không re-render để thông báo không bị xóa ngay (chips không đổi gì)
+          if (hint) hint.textContent = 'Mẫu này đã có trong danh sách rồi nhé ✦';
+          return;
+        }
+        if (samples.length >= MAX_SAMPLES) {
+          if (hint) hint.textContent = `Đủ ${MAX_SAMPLES} mẫu — xóa bớt 1 mẫu để lưu mẫu mới.`;
+          return;
+        }
+        s.state.studioSamples = [...samples, { ...cfg }];
+        s.scheduleSessionSave();
+        renderControls();
+        return;
+      }
+      const loadEl = e.target.closest('[data-sf-load]');
+      if (loadEl) {
+        const sm = (s.state.studioSamples || [])[Number(loadEl.dataset.sfLoad)];
+        if (sm) { cfg = { ...cfg, ...sm }; regenerate(); renderControls(); }
+        return;
+      }
+      const delEl = e.target.closest('[data-sf-del]');
+      if (delEl) {
+        const i = Number(delEl.dataset.sfDel);
+        const samples = s.state.studioSamples || [];
+        s.state.studioSamples = samples.filter((_, idx) => idx !== i);
+        s.scheduleSessionSave();
+        renderControls();
       }
     });
     box.addEventListener('input', (e) => {
-      if (e.target.matches('[data-sf-top]')) { cfg.topText = e.target.value; return; }
-      if (e.target.matches('[data-sf-bottom]')) { cfg.bottomText = e.target.value; }
+      if (e.target.matches('[data-sf-top]')) { cfg.topText = e.target.value; paintPreview(); return; }
+      if (e.target.matches('[data-sf-bottom]')) { cfg.bottomText = e.target.value; paintPreview(); }
     });
     box.addEventListener('change', (e) => {
-      // Gõ chữ xong nhấn chỗ khác/đóng modal — nếu đang dùng khung studio thì vẽ lại
+      // Gõ chữ xong rời ô — nếu đang dùng khung studio thì vẽ lại PNG thật
       if ((e.target.matches('[data-sf-top]') || e.target.matches('[data-sf-bottom]')) && app() && app().state.frame === 'custom' && app().state.studioFrame) {
         app().state.studioFrame = { ...cfg };
         regenerate();
@@ -117,7 +171,6 @@
     const section = document.createElement('div');
     section.className = 'mt-3 pt-2 border-t border-stone-100';
     section.innerHTML = '<div id="studioFrameBox"></div>';
-    // Chèn trước ghi chú "Mẹo" ở cuối modal
     const hint = card.querySelector('p.text-\\[10px\\], .text-\\[10px\\]');
     if (hint) card.insertBefore(section, hint.parentElement || hint);
     else card.appendChild(section);
@@ -125,14 +178,18 @@
     wireEvents();
   }
 
-  // Khôi phục khung studio đã lưu từ phiên trước (nếu có)
+  // Khôi phục khung studio + mẫu đã lưu từ phiên trước (nếu có)
   function restoreFromState() {
     const s = app();
     if (!s || !s.state) return;
+    if (Array.isArray(s.state.studioSamples)) {
+      // samples được load từ settings — không cần làm gì thêm
+    }
     if (s.state.studioFrame) {
       cfg = { ...cfg, ...s.state.studioFrame };
       regenerate();
     }
+    renderControls();
   }
 
   global.SnapboxStudioFrame = {
