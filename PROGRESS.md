@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — GĐ028 (chờ `@designer` chốt kế hoạch)
+### Giai đoạn đang làm — GĐ029 (chờ `@designer` chốt kế hoạch)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ028 — Thêm 2 phụ kiện AR bám mặt mới (Má hồng tim & Lấp lánh):** thêm `hearts` (`cheeks`) và `sparkles` (`temples`) vào `face-props.js`, 2 chip vào `#facePropPicker` (`index.html`), `PROP_EMOJI` (`app.js`); payload 368.4 KB, QA pass desktop + mobile.
 
 - **GĐ027 — Thêm 2 bộ lọc màu mới (Seoul Film & Soft Peach):** thêm `seoul-film` và `soft-peach` vào `getCssFilterString`, `filterNames` (`app.js`) và `#filterModal` (`index.html`); `app.js` 3.814 dòng, payload 367.5 KB, QA pass desktop + mobile.
 
@@ -147,3 +149,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ025 (2026-12-05): Đảo ngược thứ tự ảnh trên dải — nút `#reverseSlotsBtn` đảo `slotAssignments` (giữ `slotTransforms`); QA pass desktop + mobile.
 - GĐ026 (2026-12-05): Thêm 2 khung Chuẩn Studio mới — Matcha Cream (`std-matcha`) & Lavender Haze (`std-lavender`) đồng bộ preview ↔ xuất PNG 300 DPI; QA pass desktop + mobile.
 - GĐ027 (2026-12-05): Thêm 2 bộ lọc màu mới — Seoul Film (`seoul-film`) & Soft Peach (`soft-peach`) áp dụng đồng bộ lên live preview & ảnh chụp; QA pass desktop + mobile.
+- GĐ028 (2026-12-05): Thêm 2 phụ kiện AR bám mặt mới — Má hồng tim (`hearts`) & Lấp lánh (`sparkles`) dùng lại landmark FaceLandmarker; QA pass desktop + mobile.

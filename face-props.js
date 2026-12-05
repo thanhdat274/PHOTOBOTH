@@ -13,7 +13,9 @@
     shades: { emoji: '🕶️', anchor: 'eyes', size: 0.9, lift: 0.02 },
     crown: { emoji: '👑', anchor: 'head', size: 0.6, lift: 0.28 },
     bunny: { emoji: '🐰', anchor: 'ears', size: 0.38, lift: 0.34 },
-    bow: { emoji: '🎀', anchor: 'side', size: 0.42, lift: 0.22 }
+    bow: { emoji: '🎀', anchor: 'side', size: 0.42, lift: 0.22 },
+    hearts: { emoji: '🩷', anchor: 'cheeks', size: 0.24, lift: -0.22 },
+    sparkles: { emoji: '✨', anchor: 'temples', size: 0.26, lift: 0.04 }
   };
 
   let landmarker = null;
@@ -125,6 +127,17 @@
       const top = lm(10);
       const side = lm(356);
       ctx.fillText(def.emoji, side.x, top.y - faceW * def.lift);
+    } else if (def.anchor === 'cheeks') {
+      // Má hồng tim: hai bên gò má
+      const left = lm(127), right = lm(356);
+      const cxL = left.x + faceW * 0.14, cxR = right.x - faceW * 0.14;
+      ctx.fillText(def.emoji, cxL, eyeL.y - faceW * def.lift);
+      ctx.fillText(def.emoji, cxR, eyeR.y - faceW * def.lift);
+    } else if (def.anchor === 'temples') {
+      // Lấp lánh: hai bên thái dương
+      const left = lm(127), right = lm(356);
+      ctx.fillText(def.emoji, left.x, eyeL.y - faceW * def.lift);
+      ctx.fillText(def.emoji, right.x, eyeR.y - faceW * def.lift);
     } else {
       // Đỉnh đầu (vương miện)
       const top = lm(10);

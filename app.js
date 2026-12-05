@@ -3692,7 +3692,7 @@ function syncUiFromState() {
   renderBackgroundPicker();
   aiStatusBadge.classList.toggle('off', !state.aiSegmentation || state.background === 'none');
   const bgCfg = backgroundsConfig.find(b => b.id === state.background);
-  const PROP_EMOJI = { shades: '🕶️', crown: '👑', bunny: '🐰', bow: '🎀' };
+  const PROP_EMOJI = { shades: '🕶️', crown: '👑', bunny: '🐰', bow: '🎀', hearts: '🩷', sparkles: '✨' };
   const propSuffix = state.faceProp !== 'off' ? ` + ${PROP_EMOJI[state.faceProp] || ''}` : '';
   if (activeBgLabel) activeBgLabel.textContent =
     (state.background === 'custom' ? 'Nền: Tự tải' :
