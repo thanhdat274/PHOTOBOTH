@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — GĐ026 (chờ `@designer` chốt kế hoạch)
+### Giai đoạn đang làm — GĐ027 (chờ `@designer` chốt kế hoạch)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ026 — Thêm 2 khung Chuẩn Studio (Matcha Cream & Lavender Haze):** thêm `std-matcha` và `std-lavender` vào `framesConfig`, `frame-drawing.js` và `.frame-std-*` trong `style.css`; `app.js` 3.808 dòng, payload 366.7 KB, QA pass desktop + mobile.
 
 - **GĐ025 — Đảo ngược thứ tự ảnh trên dải (Reverse Strip Order):** thêm nút `#reverseSlotsBtn` ("⇄ Đảo thứ tự") cạnh `#autoFillBtn` để đảo ngược `state.slotAssignments` (giữ `slotTransforms`); `app.js` 3.806 dòng, payload 364.9 KB, QA pass desktop + mobile.
 
@@ -141,3 +143,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ023 (2026-12-05): Thêm 2 khung Chuẩn Studio mới — Champagne Gold (`std-champagne`) & Retro Film (`std-retro-film`) đồng bộ preview ↔ xuất PNG 300 DPI; QA pass desktop + mobile.
 - GĐ024 (2026-12-05): Rà UI lần 4 — tinh chỉnh `.slot-zoom-controls` chống tràn trên ô hẹp/mobile 390px; QA pass desktop + mobile.
 - GĐ025 (2026-12-05): Đảo ngược thứ tự ảnh trên dải — nút `#reverseSlotsBtn` đảo `slotAssignments` (giữ `slotTransforms`); QA pass desktop + mobile.
+- GĐ026 (2026-12-05): Thêm 2 khung Chuẩn Studio mới — Matcha Cream (`std-matcha`) & Lavender Haze (`std-lavender`) đồng bộ preview ↔ xuất PNG 300 DPI; QA pass desktop + mobile.

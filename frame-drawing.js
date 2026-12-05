@@ -197,6 +197,35 @@ function drawCustomFramePattern(ctx, w, h, frameCfg) {
         ctx.fillRect(w - inner * 0.35 - holeW, y, holeW, holeH);
       }
       ctx.restore();
+    } else if (id === 'std-matcha') {
+      // Nền xanh kem dịu + viền xanh trà + chấm nhỏ tinh tế ở mép
+      ctx.strokeStyle = '#4A7C59';
+      ctx.lineWidth = lineW;
+      ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
+      ctx.save();
+      ctx.fillStyle = 'rgba(74, 124, 89, 0.45)';
+      const step = Math.max(36, Math.round(w * 0.1));
+      const r = Math.max(2.5, w * 0.004);
+      for (let x = inner * 2; x <= w - inner * 2; x += step) {
+        ctx.beginPath();
+        ctx.arc(x, inner * 0.55, r, 0, Math.PI * 2);
+        ctx.arc(x, h - inner * 0.55, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (id === 'std-lavender') {
+      // Nền tím pastel + viền tím studio + sao nhỏ ở mép
+      ctx.strokeStyle = '#795290';
+      ctx.lineWidth = lineW;
+      ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
+      ctx.save();
+      ctx.fillStyle = 'rgba(121, 82, 144, 0.5)';
+      const step = Math.max(40, Math.round(w * 0.12));
+      for (let x = inner * 2; x <= w - inner * 2; x += step) {
+        drawStar(ctx, x, inner * 0.55, 4, Math.max(4, w * 0.008), Math.max(2, w * 0.0035));
+        drawStar(ctx, x, h - inner * 0.55, 4, Math.max(4, w * 0.008), Math.max(2, w * 0.0035));
+      }
+      ctx.restore();
     }
     return; // Bộ khung chuẩn không cần các pattern generic bên dưới
   }
