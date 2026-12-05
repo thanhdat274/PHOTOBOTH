@@ -17,7 +17,11 @@
     'Áp má sát nhau đi 🥰',
     'Chụm đầu sát lại nhau 😊',
     'Đá chân một góc cho vui 🦵',
-    'Nhắm mắt lại rồi mở ra ✨'
+    'Nhắm mắt lại rồi mở ra ✨',
+    'Chạm má trái tim đôi cùng nhau 🫶',
+    'Cùng nhìn sang trái cười thật tươi 😄',
+    'Một người nháy mắt, một người thả tim 😉',
+    'Chụm đầu lại làm mặt ngầu 😎'
   ];
 
   // Bảng số đọc bằng tiếng Việt (đếm ngược từ 10 về 1)
