@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–032 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–033 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ033 — Thêm 2 khung Chuẩn Studio (Denim Blue & Coral Sunset):** thêm `std-denim` và `std-coral` vào `framesConfig`, `frame-drawing.js` và `.frame-std-*` trong `style.css`; `app.js` 3.842 dòng, payload 375.0 KB, QA pass desktop + mobile.
 
 - **GĐ032 — Bảo vệ ảnh chưa xuất (Unsaved Photos Guard):** thêm `hasUnexportedChanges` + `beforeunload` cảnh báo khi đóng/tải lại trang nếu còn ảnh chưa xuất; `app.js` 3.840 dòng, payload 373.4 KB, QA pass desktop + mobile.
 
@@ -162,3 +164,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ030 (2026-12-05): Rà soát ngân sách payload & syntax — `node --check` pass toàn bộ JS, payload 372.3 KB (<= 380 KiB), QA pass desktop + mobile.
 - GĐ031 (2026-12-05): Dọn nhanh kho ảnh (Clear Photo Pool) — nút `#clearPoolBtn` xóa sạch kho & ô dải ảnh, tự disabled khi kho trống; QA pass desktop + mobile.
 - GĐ032 (2026-12-06): Bảo vệ ảnh chưa xuất (Unsaved Photos Guard) — `hasUnexportedChanges` + `beforeunload` cảnh báo khi còn ảnh chưa xuất; QA pass desktop + mobile.
+- GĐ033 (2026-12-06): Thêm 2 khung Chuẩn Studio mới — Denim Blue (`std-denim`) & Coral Sunset (`std-coral`) đồng bộ preview ↔ xuất PNG 300 DPI; QA pass desktop + mobile.

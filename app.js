@@ -338,7 +338,9 @@ const framesConfig = [
   { id: 'std-champagne', label: 'Chuẩn: Champagne Gold', category: 'studio-standard', color: '#FAF3E0' },
   { id: 'std-retro-film', label: 'Chuẩn: Retro Film', category: 'studio-standard', color: '#1A1A1D', textLight: true },
   { id: 'std-matcha', label: 'Chuẩn: Matcha Cream', category: 'studio-standard', color: '#E9F0E2' },
-  { id: 'std-lavender', label: 'Chuẩn: Lavender Haze', category: 'studio-standard', color: '#F1EBF8' }
+  { id: 'std-lavender', label: 'Chuẩn: Lavender Haze', category: 'studio-standard', color: '#F1EBF8' },
+  { id: 'std-denim', label: 'Chuẩn: Denim Blue', category: 'studio-standard', color: '#2B4162', textLight: true },
+  { id: 'std-coral', label: 'Chuẩn: Coral Sunset', category: 'studio-standard', color: '#FFE5D9' }
 ];
 
 const backgroundsConfig = [

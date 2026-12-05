@@ -226,6 +226,30 @@ function drawCustomFramePattern(ctx, w, h, frameCfg) {
         drawStar(ctx, x, h - inner * 0.55, 4, Math.max(4, w * 0.008), Math.max(2, w * 0.0035));
       }
       ctx.restore();
+    } else if (id === 'std-denim') {
+      // Nền xanh denim + viền chỉ khâu nét đứt ở mép ngoài
+      ctx.save();
+      ctx.strokeStyle = '#E8D8C4';
+      ctx.lineWidth = Math.max(2, lineW * 1.1);
+      ctx.setLineDash([Math.max(8, w * 0.015), Math.max(6, w * 0.01)]);
+      ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
+      ctx.restore();
+    } else if (id === 'std-coral') {
+      // Nền cam san hô dịu + viền mảnh + chấm tròn nhỏ tinh tế
+      ctx.strokeStyle = '#FF6B6B';
+      ctx.lineWidth = lineW;
+      ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 107, 107, 0.45)';
+      const step = Math.max(36, Math.round(w * 0.1));
+      const r = Math.max(2.5, w * 0.004);
+      for (let x = inner * 2; x <= w - inner * 2; x += step) {
+        ctx.beginPath();
+        ctx.arc(x, inner * 0.55, r, 0, Math.PI * 2);
+        ctx.arc(x, h - inner * 0.55, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
     return; // Bộ khung chuẩn không cần các pattern generic bên dưới
   }
