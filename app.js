@@ -44,6 +44,7 @@ const state = {
   cancelShooting: false, // Esc để hủy giữa chừng khi đang chụp loạt
   isAiReady: false
 };
+let hasUnexportedChanges = false; // cảnh báo khi đóng/tải lại trang nếu còn ảnh chưa xuất
 
 // ==================== PRESET DATA ====================
 // DSLR/mirrorless capture and landscape photo wells use the 3:2 standard.
@@ -1785,6 +1786,7 @@ async function startShootingSequence(numShots = 1, targetSlotIndex = null) {
     };
 
     state.photoPool.push(newPhoto);
+    hasUnexportedChanges = true;
 
     if (targetSlotIndex !== null && targetSlotIndex >= 0 && targetSlotIndex < state.slotAssignments.length) {
       state.slotAssignments[targetSlotIndex] = newPhoto.id;
@@ -2359,6 +2361,7 @@ async function downloadStrip() {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
+  hasUnexportedChanges = false;
 }
 
 // Chia sẻ file ảnh thật qua menu hệ thống (Zalo, Messenger, AirDrop, Email…)
@@ -2420,6 +2423,7 @@ async function printStrip() {
   if (!dataUrl) return;
   if (typeof SnapboxPrint === 'undefined') return; // module in chưa nạp — bỏ qua im lặng
   await SnapboxPrint.printStrip(dataUrl, state.layout);
+  hasUnexportedChanges = false;
 }
 
 // ==================== EVENT HANDLERS & SETUP ====================
@@ -3013,6 +3017,7 @@ function setupEventListeners() {
       state.photoPool = [];
       state.slotAssignments = state.slotAssignments.map(() => null);
       state.slotTransforms = {};
+      hasUnexportedChanges = false;
       renderPhotoPool();
       updateStripPreview();
       scheduleSessionSave();
@@ -3110,6 +3115,7 @@ async function copyStripToClipboard() {
     const dataUrl = await generateHighResStrip();
     const blob = await (await fetch(dataUrl)).blob();
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    hasUnexportedChanges = false;
     shotStatus.textContent = '✅ Đã sao chép ảnh! Dán (Ctrl+V) vào Zalo/Mess.';
   } catch {
     shotStatus.textContent = '⚠️ Không thể sao chép vào clipboard — hãy dùng nút Tải ảnh PNG nhé.';
@@ -3823,5 +3829,12 @@ async function initApp() {
     clampSlotTransform
   };
 }
+
+window.addEventListener('beforeunload', e => {
+  if (hasUnexportedChanges && state.photoPool.length > 0) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
 
 window.addEventListener('DOMContentLoaded', initApp);
