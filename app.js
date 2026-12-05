@@ -333,7 +333,9 @@ const framesConfig = [
   { id: 'std-seoul-night', label: 'Chuẩn: Đêm Seoul', category: 'studio-standard', color: '#171226', textLight: true },
   { id: 'std-film-date', label: 'Chuẩn: Film Date Stamp', category: 'studio-standard', color: '#FDF4DC' },
   { id: 'std-cheongdam-gray', label: 'Chuẩn: Xám Cheongdam', category: 'studio-standard', color: '#E9E7E4' },
-  { id: 'std-rose-quartz', label: 'Chuẩn: Hồng Quartz', category: 'studio-standard', color: '#F7E6EA' }
+  { id: 'std-rose-quartz', label: 'Chuẩn: Hồng Quartz', category: 'studio-standard', color: '#F7E6EA' },
+  { id: 'std-champagne', label: 'Chuẩn: Champagne Gold', category: 'studio-standard', color: '#FAF3E0' },
+  { id: 'std-retro-film', label: 'Chuẩn: Retro Film', category: 'studio-standard', color: '#1A1A1D', textLight: true }
 ];
 
 const backgroundsConfig = [

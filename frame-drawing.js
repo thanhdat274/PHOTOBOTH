@@ -168,8 +168,35 @@ function drawCustomFramePattern(ctx, w, h, frameCfg) {
       ctx.lineWidth = lineW;
       ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
       ctx.strokeStyle = 'rgba(217, 140, 166, 0.4)';
-      ctx.lineWidth = Math.max(1, lineW / 2);
-      ctx.strokeRect(inner + lineW * 2, inner + lineW * 2, w - (inner + lineW * 2) * 2, h - (inner + lineW * 2) * 2);
+      ctx.strokeRect(inner + 8, inner + 8, w - (inner + 8) * 2, h - (inner + 8) * 2);
+    } else if (id === 'std-champagne') {
+      // Nền kem ánh kim + viền vàng đồng + chấm sao nhỏ tinh tế ở mép
+      ctx.strokeStyle = '#C9A227';
+      ctx.lineWidth = lineW;
+      ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
+      ctx.save();
+      ctx.fillStyle = 'rgba(201, 162, 39, 0.65)';
+      const step = Math.max(40, Math.round(w * 0.12));
+      for (let x = inner * 2; x <= w - inner * 2; x += step) {
+        drawStar(ctx, x, inner * 0.55, 4, Math.max(4, w * 0.008), Math.max(2, w * 0.0035));
+        drawStar(ctx, x, h - inner * 0.55, 4, Math.max(4, w * 0.008), Math.max(2, w * 0.0035));
+      }
+      ctx.restore();
+    } else if (id === 'std-retro-film') {
+      // Nền đen than + lỗ phim cổ điển ở 2 mép dải
+      ctx.strokeStyle = 'rgba(244, 239, 230, 0.35)';
+      ctx.lineWidth = lineW;
+      ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
+      ctx.save();
+      ctx.fillStyle = 'rgba(244, 239, 230, 0.45)';
+      const holeW = Math.max(8, Math.round(w * 0.018));
+      const holeH = Math.max(12, Math.round(holeW * 1.4));
+      const holeGap = holeH * 2.2;
+      for (let y = inner; y < h - inner; y += holeGap) {
+        ctx.fillRect(inner * 0.35, y, holeW, holeH);
+        ctx.fillRect(w - inner * 0.35 - holeW, y, holeW, holeH);
+      }
+      ctx.restore();
     }
     return; // Bộ khung chuẩn không cần các pattern generic bên dưới
   }
