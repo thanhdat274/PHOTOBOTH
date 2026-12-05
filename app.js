@@ -2978,6 +2978,12 @@ function setupEventListeners() {
     } else if (e.key.toLowerCase() === 'f') {
       // Chế độ kiosk: bật/tắt toàn màn hình — ẩn UI trình duyệt khi cài máy
       toggleFullscreen();
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'r') {
+      if (!state.busy && state.activeSlotIndex !== null && state.activeSlotIndex >= 0) {
+        startShootingSequence(1, state.activeSlotIndex);
+      }
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'c') {
+      if (!state.busy) copyStripToClipboard();
     }
   });
 
