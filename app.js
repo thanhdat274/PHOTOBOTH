@@ -542,6 +542,8 @@ function getCssFilterString(filterKey) {
     case 'bw': return 'grayscale(1) contrast(1.25) brightness(1.05)';
     case 'warm': return 'sepia(0.2) saturate(1.3) hue-rotate(-8deg) brightness(1.04)';
     case 'cyber': return 'saturate(1.45) hue-rotate(240deg) contrast(1.15)';
+    case 'seoul-film': return 'contrast(1.08) saturate(0.88) sepia(0.14) brightness(1.02)';
+    case 'soft-peach': return 'brightness(1.06) contrast(0.96) saturate(1.12) sepia(0.08)';
     default: return 'none';
   }
 }
@@ -2459,7 +2461,9 @@ function setupEventListeners() {
       'vintage': 'Màu: 🎞 Film 90s',
       'bw': 'Màu: 🖤 Noir B&W',
       'warm': 'Màu: 🍑 Warm Peach',
-      'cyber': 'Màu: 💜 Cyberpunk'
+      'cyber': 'Màu: 💜 Cyberpunk',
+      'seoul-film': 'Màu: 🎬 Seoul Film',
+      'soft-peach': 'Màu: 🌸 Soft Peach'
     };
     if (activeFilterLabel) activeFilterLabel.textContent = filterNames[state.filter] || 'Bộ lọc';
     scheduleSessionSave();
@@ -3679,7 +3683,9 @@ function syncUiFromState() {
     'vintage': 'Màu: 🎞 Film 90s',
     'bw': 'Màu: 🖤 Noir B&W',
     'warm': 'Màu: 🍑 Warm Peach',
-    'cyber': 'Màu: 💜 Cyberpunk'
+    'cyber': 'Màu: 💜 Cyberpunk',
+    'seoul-film': 'Màu: 🎬 Seoul Film',
+    'soft-peach': 'Màu: 🌸 Soft Peach'
   };
   if (activeFilterLabel) activeFilterLabel.textContent = filterNames[state.filter] || 'Bộ lọc';
 
