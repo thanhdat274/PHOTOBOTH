@@ -47,7 +47,7 @@
     <!-- QR Code Library -->
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261206-gd035-v1" />
+    <link rel="stylesheet" href="style.css?v=20261206-gd036-v1" />
     <link rel="stylesheet" href="responsive.css?v=1" />
   </head>
   <body class="bg-studio-bg text-studio-dark font-sans min-h-screen selection:bg-rose-500 selection:text-white antialiased">
@@ -685,6 +685,7 @@
           <div class="shortcut-row"><span class="kbd">F</span><span>Bật/tắt toàn màn hình (chế độ kiosk)</span></div>
           <div class="shortcut-row"><span class="kbd">R</span><span>Chụp lại ô ảnh đang chọn</span></div>
           <div class="shortcut-row"><span class="kbd">C</span><span>Sao chép dải ảnh vào Clipboard</span></div>
+          <div class="shortcut-row"><span class="kbd">M</span><span>Bật/tắt âm thanh nhanh</span></div>
           <div class="shortcut-row"><span class="kbd">?</span><span>Mở bảng phím tắt này</span></div>
         </div>
         <p class="text-[10px] text-stone-400 mt-3 text-center">Mẹo chạy booth: bấm <b>Space</b> rồi đứng vào khung là đủ — không cần chạm chuột!</p>
@@ -702,12 +703,12 @@
     <script src="best-shot.js?v=20261129-best-v1"></script>
     <script src="frame-drawing.js?v=20261206-gd033-v1"></script>
     <script src="frame-studio.js?v=20261129-studio-v3"></script>
-    <script type="module" src="app.js?v=20261206-gd035-v1"></script>
+    <script type="module" src="app.js?v=20261206-gd036-v1"></script>
     <!-- Đăng ký service worker: chạy offline sau lần tải đầu (chỉ trên https/localhost) -->
     <script>
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('sw.js?v=20261206-gd035-v1').catch(() => {});
+          navigator.serviceWorker.register('sw.js?v=20261206-gd036-v1').catch(() => {});
         });
       }
     </script>

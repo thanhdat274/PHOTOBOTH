@@ -2987,6 +2987,8 @@ function setupEventListeners() {
       }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'c') {
       if (!state.busy) copyStripToClipboard();
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'm') {
+      if (soundToggleBtn) soundToggleBtn.click();
     }
   });
 
