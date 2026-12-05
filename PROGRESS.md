@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–034 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–035 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ035 — Tự động cuộn tới dải ảnh trên mobile:** sau khi chụp xong (`startShootingSequence`), nếu `window.innerWidth <= 768` tự cuộn mượt tới `stripPreview`; `app.js` 3.851 dòng, payload 375.7 KB, QA pass desktop + mobile.
 
 - **GĐ034 — Phím tắt nhanh R & C:** phím `R` chụp lại ô đang chọn, phím `C` sao chép dải ảnh vào clipboard (bỏ qua khi đang gõ/giữ modifier), cập nhật `#shortcutModal`; `app.js` 3.848 dòng, payload 375.6 KB, QA pass desktop + mobile.
 
@@ -168,3 +170,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ032 (2026-12-06): Bảo vệ ảnh chưa xuất (Unsaved Photos Guard) — `hasUnexportedChanges` + `beforeunload` cảnh báo khi còn ảnh chưa xuất; QA pass desktop + mobile.
 - GĐ033 (2026-12-06): Thêm 2 khung Chuẩn Studio mới — Denim Blue (`std-denim`) & Coral Sunset (`std-coral`) đồng bộ preview ↔ xuất PNG 300 DPI; QA pass desktop + mobile.
 - GĐ034 (2026-12-06): Phím tắt nhanh `R` (chụp lại ô đang chọn) & `C` (sao chép dải ảnh vào clipboard) + cập nhật `#shortcutModal`; QA pass desktop + mobile.
+- GĐ035 (2026-12-06): Tự động cuộn tới dải ảnh sau khi chụp xong trên mobile (`<= 768px`); QA pass desktop + mobile.

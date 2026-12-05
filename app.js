@@ -1818,6 +1818,9 @@ async function startShootingSequence(numShots = 1, targetSlotIndex = null) {
     shotStatus.textContent = '⏹ Đã hủy lần chụp. Ảnh chụp được vẫn nằm trong kho ảnh.';
   } else {
     shotStatus.textContent = '🎉 Đã lưu vào kho ảnh! Bạn có thể chọn ảnh vào từng ô hoặc chụp thêm.';
+    if (window.innerWidth <= 768 && stripPreview) {
+      stripPreview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }
   shootBtn.disabled = false;
   shootSingleBtn.disabled = false;
