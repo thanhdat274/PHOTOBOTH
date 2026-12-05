@@ -373,6 +373,7 @@ const shotStatus = document.querySelector('#shotStatus');
 const poolCounter = document.querySelector('#poolCounter');
 const photoPoolGrid = document.querySelector('#photoPoolGrid');
 const autoFillBtn = document.querySelector('#autoFillBtn');
+const reverseSlotsBtn = document.querySelector('#reverseSlotsBtn');
 const slotStatusIndicator = document.querySelector('#slotStatusIndicator');
 const slotRequirementAlert = document.querySelector('#slotRequirementAlert');
 const slotRequirementText = document.querySelector('#slotRequirementText');
@@ -1403,6 +1404,7 @@ function updateStripPreview() {
   qrBtn.disabled = !canExport;
   printBtn.disabled = !canExport;
   if (copyStripBtn) copyStripBtn.disabled = !canExport;
+  if (reverseSlotsBtn) reverseSlotsBtn.disabled = filledCount < 2;
   // GIF cần tối thiểu 2 tấm để chạy boomerang được
   gifBtn.disabled = !canExport || filledCount < 2;
   updateActiveFrameHeroCard(frameCfg);
@@ -2988,6 +2990,15 @@ function setupEventListeners() {
   });
 
   autoFillBtn.addEventListener('click', autoFillAllSlots);
+  if (reverseSlotsBtn) {
+    reverseSlotsBtn.addEventListener('click', () => {
+      if (state.slotAssignments.filter(Boolean).length < 2) return;
+      state.slotAssignments.reverse();
+      renderPhotoPool();
+      updateStripPreview();
+      scheduleSessionSave();
+    });
+  }
 
   // Caption, date, logo
   captionInput.addEventListener('input', e => {
