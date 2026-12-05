@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (backlog nạp lại ở GĐ017 — xem Cần theo dõi)
+### Giai đoạn đang làm — GĐ019 (chờ `@designer` chốt kế hoạch)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ018 — Đổi chỗ & Chụp lại từng ô ảnh:** thêm 2 nút `⇄` (đổi chỗ 2 ô kèm `slotTransforms`, Esc để hủy) và `📷` (chụp lại trực tiếp vào ô đang chọn) ngay trong `.slot-zoom-controls` (0 modal/nút header/nhóm dock mới); `app.js` 3.726 dòng, payload 336.7 KB, QA pass desktop + mobile.
 
 ### Các giai đoạn đã xong gần đây:
 
@@ -117,3 +119,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ015 (2026-11-30): Frame Studio v2 — preview mini trực tiếp, lưu 5 mẫu khung, hoa văn gradient + ngôi sao; payload 364.1 KiB.
 - GĐ016 (2026-11-30): Kiểm định hiệu năng — FPS AI 13→48 (snapshot 480px + composite nửa res + blur mask nhỏ); baseline ghi tại perf-baseline.json (qa harness).
 - GĐ017 (2026-11-30): Rà UI lần 3 — sạch, không phát hiện lỗi mới; backlog nạp lại và chờ kiểm nghiệm máy thật.
+- GĐ018 (2026-12-05): Đổi chỗ & Chụp lại từng ô ảnh — nút `⇄` hoán đổi 2 ô (kèm pan/zoom, Esc hủy) và `📷` chụp lại 1 ô trực tiếp trong `.slot-zoom-controls`; QA pass desktop + mobile.

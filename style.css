@@ -1630,6 +1630,30 @@ body {
   color: var(--studio-pink);
 }
 
+.slot-zoom-controls button.is-swapping {
+  background: var(--studio-pink);
+  color: #fff;
+}
+
+.slot-zoom-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.strip-slot.swap-source {
+  outline: 2px dashed var(--studio-pink);
+  outline-offset: -2px;
+}
+
+.strip-slot.swap-target {
+  cursor: pointer;
+}
+
+.strip-slot.swap-target:hover {
+  outline: 2px solid var(--studio-pink);
+  outline-offset: -2px;
+}
+
 .slot-zoom-label {
   font-size: 9.5px;
   font-weight: 800;

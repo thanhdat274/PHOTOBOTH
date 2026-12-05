@@ -36,6 +36,7 @@ const state = {
   photoPool: [], // array of { id, src, timestamp }
   slotAssignments: [], // array of photo IDs assigned to each slot [id0, id1, ...]
   slotTransforms: {}, // pan/zoom của ảnh theo photo id: { [photoId]: { z, tx, ty } }
+  swapSourceSlot: null, // chỉ số ô nguồn khi đang ở chế độ đổi chỗ ô ảnh
   activeSlotIndex: 0, // slot currently selected to receive a photo
 
   stream: null,
@@ -1303,15 +1304,20 @@ function updateStripPreview() {
         ? `transform: translate(${t.tx}%, ${t.ty}%) scale(${t.z});`
         : '';
       const zoomControls = isActive ? `
-          <div class="slot-zoom-controls" title="Thu phóng ảnh trong ô">
+          <div class="slot-zoom-controls" title="Điều chỉnh ảnh trong ô">
             <button data-slot-zoom="out" title="Thu nhỏ ảnh">−</button>
             <span class="slot-zoom-label">${Math.round(t.z * 100)}%</span>
             <button data-slot-zoom="in" title="Phóng to ảnh">+</button>
             <button data-slot-zoom="reset" title="Đưa ảnh về giữa khung">⟲</button>
+            <button data-slot-swap class="${state.swapSourceSlot === idx ? 'is-swapping' : ''}" title="Đổi chỗ với ô khác">⇄</button>
+            <button data-slot-retake ${state.busy ? 'disabled' : ''} title="Chụp lại ô này">📷</button>
           </div>
         ` : '';
+      const swapClass = state.swapSourceSlot !== null
+        ? (state.swapSourceSlot === idx ? 'swap-source' : 'swap-target')
+        : '';
       return `
-        <div class="strip-slot filled-slot ${isActive ? 'active-slot' : ''}" data-slot-index="${idx}" style="${assetVars}" title="Bấm chọn ô • kéo ảnh để dịch khung">
+        <div class="strip-slot filled-slot ${isActive ? 'active-slot' : ''} ${swapClass}" data-slot-index="${idx}" style="${assetVars}" title="Bấm chọn ô • kéo ảnh để dịch khung">
           <img src="${photo.src}" alt="Slot ${idx + 1}" draggable="false" style="${imgStyle}" />
           <span class="slot-index-tag">Ô ${idx + 1}</span>
           ${zoomControls}
@@ -1319,8 +1325,11 @@ function updateStripPreview() {
         </div>
       `;
     } else {
+      const swapClass = state.swapSourceSlot !== null
+        ? (state.swapSourceSlot === idx ? 'swap-source' : 'swap-target')
+        : '';
       return `
-        <div class="strip-slot empty-slot ${isActive ? 'active-slot' : ''}" data-slot-index="${idx}" ${assetPosition}>
+        <div class="strip-slot empty-slot ${isActive ? 'active-slot' : ''} ${swapClass}" data-slot-index="${idx}" ${assetPosition}>
           <span class="slot-plus">+</span>
           <span>Ô ${idx + 1}</span>
         </div>
@@ -1525,6 +1534,7 @@ function onStickerPointerUp() {
 // chỉ cập nhật state + style trực tiếp, thả chuột mới lưu phiên — không
 // re-render để thao tác kéo giữ mượt.
 let slotPan = null;
+let slotPinch = null; // pinch-to-zoom 2 ngón trên ô ảnh (mobile)
 
 function onSlotPanPointerDown(e) {
   // Không pan khi bấm vào nút (gỡ ảnh, thu phóng) hay vào sticker đè trên ô
@@ -1538,6 +1548,27 @@ function onSlotPanPointerDown(e) {
   if (!photoId || !img) return;
 
   e.preventDefault(); // chặn drag ảnh mặc định của trình duyệt
+
+  // Pinch-to-zoom: ngón thứ hai chạm cùng ô → chuyển sang thu phóng bằng cử chỉ
+  if (slotPinch && slotPinch.photoId === photoId) {
+    slotPinch.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    return;
+  }
+  if (slotPan && slotPan.photoId === photoId) {
+    // Đang pan bằng ngón 1, ngón 2 tới → khởi tạo pinch từ vị trí hiện tại
+    const p1 = { x: slotPan.startX, y: slotPan.startY };
+    const p2 = { x: e.clientX, y: e.clientY };
+    slotPinch = {
+      photoId,
+      img,
+      pointers: new Map([[slotPan.__pid || 1, p1], [e.pointerId, p2]]),
+      startDist: Math.hypot(p1.x - p2.x, p1.y - p2.y),
+      startZ: getSlotTransform(photoId).z
+    };
+    slotPan = null;
+    return;
+  }
+
   slotPan = {
     slotEl,
     img,
@@ -1550,7 +1581,24 @@ function onSlotPanPointerDown(e) {
   };
 }
 
+// Thu phóng 2 ngón: tỉ lệ khoảng cách 2 ngón so với lúc bắt đầu → zoom
+function updatePinchZoom() {
+  const pts = [...slotPinch.pointers.values()];
+  if (pts.length < 2) return;
+  const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  const t = getSlotTransform(slotPinch.photoId);
+  const startDist = slotPinch.startDist;
+  if (!startDist) { slotPinch.startDist = dist; return; }
+  t.z = clampSlotTransform({ z: slotPinch.startZ * (dist / startDist), tx: t.tx, ty: t.ty }).z;
+  slotPinch.img.style.transform = `translate(${t.tx}%, ${t.ty}%) scale(${t.z})`;
+}
+
 function onSlotPanPointerMove(e) {
+  if (slotPinch && slotPinch.pointers.has(e.pointerId)) {
+    slotPinch.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    updatePinchZoom();
+    return;
+  }
   if (!slotPan) return;
   const dx = e.clientX - slotPan.startX;
   const dy = e.clientY - slotPan.startY;
@@ -1568,7 +1616,30 @@ function onSlotPanPointerMove(e) {
   slotPan.img.style.transform = `translate(${t.tx}%, ${t.ty}%) scale(${t.z})`;
 }
 
-function onSlotPanPointerUp() {
+function onSlotPanPointerUp(e) {
+  if (slotPinch && e && slotPinch.pointers.has(e.pointerId)) {
+    slotPinch.pointers.delete(e.pointerId);
+    // Còn 1 ngón → chuyển về pan tại vị trí ngón đó cho mượt
+    const remain = [...slotPinch.pointers.values()][0];
+    if (remain && slotPinch.pointers.size === 1) {
+      const photoId = slotPinch.photoId;
+      const img = slotPinch.img;
+      slotPan = {
+        img,
+        rect: img.getBoundingClientRect(),
+        startX: remain.x,
+        startY: remain.y,
+        origin: { ...getSlotTransform(photoId) },
+        photoId,
+        moved: false
+      };
+      slotPinch = null;
+    } else if (!slotPinch.pointers.size) {
+      slotPinch = null;
+      scheduleSessionSave();
+    }
+    return;
+  }
   if (!slotPan) return;
   const { moved } = slotPan;
   slotPan = null;
@@ -1655,7 +1726,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && state.stream) requestWakeLock();
 });
 
-async function startShootingSequence(numShots = 1) {
+async function startShootingSequence(numShots = 1, targetSlotIndex = null) {
   await startCamera();
   if (!state.stream || state.busy) return;
 
@@ -1669,9 +1740,11 @@ async function startShootingSequence(numShots = 1) {
   for (let i = 0; i < numShots; i++) {
     if (state.cancelShooting) { cancelled = true; break; }
 
-    shotStatus.textContent = numShots === 1
-      ? 'Chuẩn bị chụp thêm 1 tấm… Cười lên nào! ✦'
-      : `Đang chụp tấm ${i + 1}/${numShots}… Tạo dáng nhé! ✦`;
+    shotStatus.textContent = targetSlotIndex !== null
+      ? `Chụp lại Ô ${targetSlotIndex + 1}… Cười lên nào! ✦`
+      : (numShots === 1
+        ? 'Chuẩn bị chụp thêm 1 tấm… Cười lên nào! ✦'
+        : `Đang chụp tấm ${i + 1}/${numShots}… Tạo dáng nhé! ✦`);
 
     SnapboxVoice.beginPose(i + 1, numShots, state.soundEnabled);
 
@@ -1697,11 +1770,16 @@ async function startShootingSequence(numShots = 1) {
 
     state.photoPool.push(newPhoto);
 
-    const emptyIndex = state.slotAssignments.findIndex(id => id === null);
-    if (emptyIndex !== -1) {
-      state.slotAssignments[emptyIndex] = newPhoto.id;
-      const nextEmpty = state.slotAssignments.findIndex(id => id === null);
-      state.activeSlotIndex = nextEmpty !== -1 ? nextEmpty : 0;
+    if (targetSlotIndex !== null && targetSlotIndex >= 0 && targetSlotIndex < state.slotAssignments.length) {
+      state.slotAssignments[targetSlotIndex] = newPhoto.id;
+      state.activeSlotIndex = targetSlotIndex;
+    } else {
+      const emptyIndex = state.slotAssignments.findIndex(id => id === null);
+      if (emptyIndex !== -1) {
+        state.slotAssignments[emptyIndex] = newPhoto.id;
+        const nextEmpty = state.slotAssignments.findIndex(id => id === null);
+        state.activeSlotIndex = nextEmpty !== -1 ? nextEmpty : 0;
+      }
     }
 
     renderPhotoPool();
@@ -2715,6 +2793,37 @@ function setupEventListeners() {
       return;
     }
 
+    // Nút đổi chỗ ô ảnh (⇄)
+    const swapBtn = e.target.closest('[data-slot-swap]');
+    if (swapBtn) {
+      e.stopPropagation();
+      const slotEl = swapBtn.closest('[data-slot-index]');
+      if (slotEl) {
+        const idx = Number(slotEl.dataset.slotIndex);
+        state.swapSourceSlot = state.swapSourceSlot === idx ? null : idx;
+        if (slotStatusIndicator) {
+          slotStatusIndicator.textContent = state.swapSourceSlot !== null
+            ? 'Chọn ô muốn đổi chỗ (Esc để hủy)'
+            : `Đang chọn Ô ${idx + 1}`;
+        }
+        updateStripPreview();
+      }
+      return;
+    }
+
+    // Nút chụp lại trực tiếp vào ô đang chọn (📷)
+    const retakeBtn = e.target.closest('[data-slot-retake]');
+    if (retakeBtn) {
+      e.stopPropagation();
+      if (state.busy) return;
+      const slotEl = retakeBtn.closest('[data-slot-index]');
+      if (slotEl) {
+        state.swapSourceSlot = null;
+        startShootingSequence(1, Number(slotEl.dataset.slotIndex));
+      }
+      return;
+    }
+
     // Bấm ra ngoài sticker (kể cả bấm vào ô ảnh) → bỏ chọn sticker
     if (state.selectedStickerId !== null && !e.target.closest('.placed-sticker')) {
       state.selectedStickerId = null;
@@ -2723,7 +2832,20 @@ function setupEventListeners() {
 
     const slotEl = e.target.closest('[data-slot-index]');
     if (!slotEl) return;
-    state.activeSlotIndex = Number(slotEl.dataset.slotIndex);
+    const clickedIdx = Number(slotEl.dataset.slotIndex);
+    if (state.swapSourceSlot !== null) {
+      if (state.swapSourceSlot !== clickedIdx) {
+        const tmp = state.slotAssignments[state.swapSourceSlot];
+        state.slotAssignments[state.swapSourceSlot] = state.slotAssignments[clickedIdx];
+        state.slotAssignments[clickedIdx] = tmp;
+        scheduleSessionSave();
+      }
+      state.swapSourceSlot = null;
+      state.activeSlotIndex = clickedIdx;
+      updateStripPreview();
+      return;
+    }
+    state.activeSlotIndex = clickedIdx;
     updateStripPreview();
   });
 
@@ -2772,6 +2894,11 @@ function setupEventListeners() {
       const openModal = [filterModal, bgModal, qrModal, frameModal, shortcutModal].find(m => m && !m.hidden);
       if (openModal) {
         openModal.hidden = true;
+        return;
+      }
+      if (state.swapSourceSlot !== null) {
+        state.swapSourceSlot = null;
+        updateStripPreview();
         return;
       }
       if (state.selectedStickerId !== null) {
