@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — GĐ019 (chờ `@designer` chốt kế hoạch)
+### Giai đoạn đang làm — GĐ020 (chờ `@designer` chốt kế hoạch)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ019 — Lật ngang từng ô ảnh (Per-slot Flip H):** thêm `flipH` vào `slotTransforms[photoId]`, nút `↔` trong `.slot-zoom-controls` đảo `flipH` (đồng bộ CSS `scale(-z, z)` và `drawImageCover` xuất PNG 300 DPI), `⟲` reset cả `flipH: false`, lưu/khôi phục trong `snapbox.settings.v1`; `app.js` 3.750 dòng, payload 337.6 KB, QA pass desktop + mobile.
 
 - **GĐ018 — Đổi chỗ & Chụp lại từng ô ảnh:** thêm 2 nút `⇄` (đổi chỗ 2 ô kèm `slotTransforms`, Esc để hủy) và `📷` (chụp lại trực tiếp vào ô đang chọn) ngay trong `.slot-zoom-controls` (0 modal/nút header/nhóm dock mới); `app.js` 3.726 dòng, payload 336.7 KB, QA pass desktop + mobile.
 
@@ -120,3 +122,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ016 (2026-11-30): Kiểm định hiệu năng — FPS AI 13→48 (snapshot 480px + composite nửa res + blur mask nhỏ); baseline ghi tại perf-baseline.json (qa harness).
 - GĐ017 (2026-11-30): Rà UI lần 3 — sạch, không phát hiện lỗi mới; backlog nạp lại và chờ kiểm nghiệm máy thật.
 - GĐ018 (2026-12-05): Đổi chỗ & Chụp lại từng ô ảnh — nút `⇄` hoán đổi 2 ô (kèm pan/zoom, Esc hủy) và `📷` chụp lại 1 ô trực tiếp trong `.slot-zoom-controls`; QA pass desktop + mobile.
+- GĐ019 (2026-12-05): Lật ngang từng ô ảnh (Per-slot Flip H) — thêm `flipH` vào `slotTransforms`, nút `↔` trong `.slot-zoom-controls`, đồng bộ preview ↔ xuất PNG 300 DPI; QA pass desktop + mobile.

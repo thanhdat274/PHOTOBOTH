@@ -1630,7 +1630,8 @@ body {
   color: var(--studio-pink);
 }
 
-.slot-zoom-controls button.is-swapping {
+.slot-zoom-controls button.is-swapping,
+.slot-zoom-controls button.is-active {
   background: var(--studio-pink);
   color: #fff;
 }

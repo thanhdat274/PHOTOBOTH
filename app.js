@@ -879,7 +879,7 @@ function syncSlotAssignments() {
 function getSlotTransform(photoId) {
   if (!photoId) return null;
   if (!state.slotTransforms[photoId]) {
-    state.slotTransforms[photoId] = { z: 1, tx: 0, ty: 0 };
+    state.slotTransforms[photoId] = { z: 1, tx: 0, ty: 0, flipH: false };
   }
   return state.slotTransforms[photoId];
 }
@@ -889,6 +889,7 @@ function clampSlotTransform(t) {
   const maxT = ((t.z - 1) / 2) * 100;
   t.tx = Math.min(maxT, Math.max(-maxT, t.tx || 0));
   t.ty = Math.min(maxT, Math.max(-maxT, t.ty || 0));
+  t.flipH = Boolean(t.flipH);
   return t;
 }
 
@@ -1300,8 +1301,9 @@ function updateStripPreview() {
       // Pan/zoom ảnh trong ô: dịch bằng CSS transform, xuất file tính đúng
       // cùng cửa sổ nguồn nên preview và ảnh in khớp nhau.
       const t = getSlotTransform(photo.id);
-      const imgStyle = (t.z !== 1 || t.tx !== 0 || t.ty !== 0)
-        ? `transform: translate(${t.tx}%, ${t.ty}%) scale(${t.z});`
+      const scaleX = t.flipH ? -t.z : t.z;
+      const imgStyle = (t.z !== 1 || t.tx !== 0 || t.ty !== 0 || t.flipH)
+        ? `transform: translate(${t.tx}%, ${t.ty}%) scale(${scaleX}, ${t.z});`
         : '';
       const zoomControls = isActive ? `
           <div class="slot-zoom-controls" title="Điều chỉnh ảnh trong ô">
@@ -1309,6 +1311,7 @@ function updateStripPreview() {
             <span class="slot-zoom-label">${Math.round(t.z * 100)}%</span>
             <button data-slot-zoom="in" title="Phóng to ảnh">+</button>
             <button data-slot-zoom="reset" title="Đưa ảnh về giữa khung">⟲</button>
+            <button data-slot-flip class="${t.flipH ? 'is-active' : ''}" title="Lật ngang ảnh">↔</button>
             <button data-slot-swap class="${state.swapSourceSlot === idx ? 'is-swapping' : ''}" title="Đổi chỗ với ô khác">⇄</button>
             <button data-slot-retake ${state.busy ? 'disabled' : ''} title="Chụp lại ô này">📷</button>
           </div>
@@ -1813,14 +1816,14 @@ function updateShootButtonLabel() {
 
 function drawImageCover(ctx, img, x, y, w, h, transform) {
   const r = Math.max(w / img.width, h / img.height);
-  const t = transform && transform.z ? clampSlotTransform({ z: transform.z, tx: transform.tx, ty: transform.ty }) : { z: 1, tx: 0, ty: 0 };
+  const t = transform && transform.z ? clampSlotTransform({ z: transform.z, tx: transform.tx, ty: transform.ty, flipH: transform.flipH }) : { z: 1, tx: 0, ty: 0, flipH: false };
 
-  // Cover crop + zoom quanh tâm + pan. Tính bằng "cửa sổ nguồn" (source rect)
-  // để khớp chính xác với CSS transform trong preview: translate(tx%, ty%)
-  // dịch ảnh đúng tx%×bề-rộng-ô, biên dịch (z-1)/2×100% là mép ảnh phủ kín ô.
+  // Cover crop + zoom quanh tâm + pan + lật ngang. Tính bằng "cửa sổ nguồn" (source rect)
+  // để khớp chính xác với CSS transform trong preview: translate(tx%, ty%) scale(±z, z).
   const srcW = w / r, srcH = h / r;
   const visW = srcW / t.z, visH = srcH / t.z;
-  let sx = (img.width - visW) / 2 - (t.tx / 100) * srcW;
+  const effTx = t.flipH ? -t.tx : t.tx;
+  let sx = (img.width - visW) / 2 - (effTx / 100) * srcW;
   let sy = (img.height - visH) / 2 - (t.ty / 100) * srcH;
   sx = Math.min(Math.max(sx, 0), img.width - visW);
   sy = Math.min(Math.max(sy, 0), img.height - visH);
@@ -1832,6 +1835,11 @@ function drawImageCover(ctx, img, x, y, w, h, transform) {
   ctx.beginPath();
   ctx.rect(x, y, w, h);
   ctx.clip();
+  if (t.flipH) {
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.scale(-1, 1);
+    ctx.translate(-(x + w / 2), -(y + h / 2));
+  }
   ctx.drawImage(img, sx, sy, visW, visH, x, y, w, h);
   ctx.restore();
 }
@@ -2784,8 +2792,24 @@ function setupEventListeners() {
         if (t) {
           if (zoomBtn.dataset.slotZoom === 'in') t.z += 0.25;
           else if (zoomBtn.dataset.slotZoom === 'out') t.z -= 0.25;
-          else { t.z = 1; t.tx = 0; t.ty = 0; }
+          else { t.z = 1; t.tx = 0; t.ty = 0; t.flipH = false; }
           clampSlotTransform(t);
+          scheduleSessionSave();
+          updateStripPreview();
+        }
+      }
+      return;
+    }
+
+    // Nút lật ngang ảnh trong ô đang chọn (↔)
+    const flipBtn = e.target.closest('[data-slot-flip]');
+    if (flipBtn) {
+      e.stopPropagation();
+      const slotEl = flipBtn.closest('[data-slot-index]');
+      if (slotEl) {
+        const t = getSlotTransform(state.slotAssignments[Number(slotEl.dataset.slotIndex)]);
+        if (t) {
+          t.flipH = !t.flipH;
           scheduleSessionSave();
           updateStripPreview();
         }
@@ -3668,7 +3692,7 @@ async function restoreSession() {
         const validIds = new Set(state.photoPool.map(p => p.id));
         Object.entries(saved.slotTransforms).forEach(([photoId, t]) => {
           if (validIds.has(photoId) && t && typeof t === 'object') {
-            state.slotTransforms[photoId] = clampSlotTransform({ z: t.z, tx: t.tx, ty: t.ty });
+            state.slotTransforms[photoId] = clampSlotTransform({ z: t.z, tx: t.tx, ty: t.ty, flipH: Boolean(t.flipH) });
           }
         });
       }
