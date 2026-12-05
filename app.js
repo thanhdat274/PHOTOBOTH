@@ -376,6 +376,7 @@ const poolCounter = document.querySelector('#poolCounter');
 const photoPoolGrid = document.querySelector('#photoPoolGrid');
 const autoFillBtn = document.querySelector('#autoFillBtn');
 const reverseSlotsBtn = document.querySelector('#reverseSlotsBtn');
+const clearPoolBtn = document.querySelector('#clearPoolBtn');
 const slotStatusIndicator = document.querySelector('#slotStatusIndicator');
 const slotRequirementAlert = document.querySelector('#slotRequirementAlert');
 const slotRequirementText = document.querySelector('#slotRequirementText');
@@ -1409,6 +1410,7 @@ function updateStripPreview() {
   printBtn.disabled = !canExport;
   if (copyStripBtn) copyStripBtn.disabled = !canExport;
   if (reverseSlotsBtn) reverseSlotsBtn.disabled = filledCount < 2;
+  if (clearPoolBtn) clearPoolBtn.disabled = state.photoPool.length === 0;
   // GIF cần tối thiểu 2 tấm để chạy boomerang được
   gifBtn.disabled = !canExport || filledCount < 2;
   updateActiveFrameHeroCard(frameCfg);
@@ -3000,6 +3002,17 @@ function setupEventListeners() {
     reverseSlotsBtn.addEventListener('click', () => {
       if (state.slotAssignments.filter(Boolean).length < 2) return;
       state.slotAssignments.reverse();
+      renderPhotoPool();
+      updateStripPreview();
+      scheduleSessionSave();
+    });
+  }
+  if (clearPoolBtn) {
+    clearPoolBtn.addEventListener('click', () => {
+      if (state.photoPool.length === 0) return;
+      state.photoPool = [];
+      state.slotAssignments = state.slotAssignments.map(() => null);
+      state.slotTransforms = {};
       renderPhotoPool();
       updateStripPreview();
       scheduleSessionSave();
