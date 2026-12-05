@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — GĐ030 (chờ `@designer` chốt kế hoạch)
+### Giai đoạn đang làm — chưa có (GĐ018–030 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ030 — Rà soát ngân sách payload & syntax:** `node --check` pass toàn bộ `*.js`, `app.js` 3.814 dòng (<= 4.000), `style.css` 3.722 dòng (<= 4.100), payload 372.3 KB (<= 380 KiB), QA pass desktop + mobile.
 
 - **GĐ029 — Bổ sung 4 dáng Pose Prompt mới:** thêm 4 dáng gợi ý cho nhóm bạn & cặp đôi vào `POSE_PROMPTS` (`pose-voice.js`); payload 372.3 KB, QA pass desktop + mobile.
 
@@ -153,3 +155,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ027 (2026-12-05): Thêm 2 bộ lọc màu mới — Seoul Film (`seoul-film`) & Soft Peach (`soft-peach`) áp dụng đồng bộ lên live preview & ảnh chụp; QA pass desktop + mobile.
 - GĐ028 (2026-12-05): Thêm 2 phụ kiện AR bám mặt mới — Má hồng tim (`hearts`) & Lấp lánh (`sparkles`) dùng lại landmark FaceLandmarker; QA pass desktop + mobile.
 - GĐ029 (2026-12-05): Bổ sung 4 dáng Pose Prompt mới cho nhóm bạn & cặp đôi vào `pose-voice.js`; QA pass desktop + mobile.
+- GĐ030 (2026-12-05): Rà soát ngân sách payload & syntax — `node --check` pass toàn bộ JS, payload 372.3 KB (<= 380 KiB), QA pass desktop + mobile.
