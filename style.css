@@ -1599,12 +1599,15 @@ body {
   left: 50%;
   transform: translateX(-50%);
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 3px;
-  padding: 2px;
+  gap: 2px;
+  padding: 2px 4px;
+  max-width: calc(100% - 8px);
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid var(--studio-border);
-  border-radius: 999px;
+  border-radius: 14px;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
   z-index: 4;
 }
