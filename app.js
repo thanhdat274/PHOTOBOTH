@@ -1314,6 +1314,7 @@ function updateStripPreview() {
             <button data-slot-flip class="${t.flipH ? 'is-active' : ''}" title="Lật ngang ảnh">↔</button>
             <button data-slot-swap class="${state.swapSourceSlot === idx ? 'is-swapping' : ''}" title="Đổi chỗ với ô khác">⇄</button>
             <button data-slot-retake ${state.busy ? 'disabled' : ''} title="Chụp lại ô này">📷</button>
+            <button data-slot-download title="Tải ảnh lẻ" aria-label="Tải ảnh lẻ">⬇</button>
           </div>
         ` : '';
       const swapClass = state.swapSourceSlot !== null
@@ -2812,6 +2813,26 @@ function setupEventListeners() {
           t.flipH = !t.flipH;
           scheduleSessionSave();
           updateStripPreview();
+        }
+      }
+      return;
+    }
+
+    // Nút tải nhanh ảnh lẻ của ô đang chọn (⬇)
+    const downloadBtn = e.target.closest('[data-slot-download]');
+    if (downloadBtn) {
+      e.stopPropagation();
+      const slotEl = downloadBtn.closest('[data-slot-index]');
+      if (slotEl) {
+        const photoId = state.slotAssignments[Number(slotEl.dataset.slotIndex)];
+        const photoObj = state.photoPool.find(p => p.id === photoId);
+        if (photoObj && photoObj.src) {
+          const a = document.createElement('a');
+          a.href = photoObj.src;
+          a.download = `snapbox-photo-${photoObj.timestamp || Date.now()}.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
         }
       }
       return;
