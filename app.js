@@ -379,6 +379,7 @@ const shareBtn = document.querySelector('#shareBtn');
 const qrBtn = document.querySelector('#qrBtn');
 const gifBtn = document.querySelector('#gifBtn');
 const printBtn = document.querySelector('#printBtn');
+const copyStripBtn = document.querySelector('#copyStripBtn');
 const exportCanvas = document.querySelector('#exportCanvas');
 const qrModal = document.querySelector('#qrModal');
 const closeQrModal = document.querySelector('#closeQrModal');
@@ -1399,6 +1400,7 @@ function updateStripPreview() {
   shareBtn.disabled = !canExport;
   qrBtn.disabled = !canExport;
   printBtn.disabled = !canExport;
+  if (copyStripBtn) copyStripBtn.disabled = !canExport;
   // GIF cần tối thiểu 2 tấm để chạy boomerang được
   gifBtn.disabled = !canExport || filledCount < 2;
   updateActiveFrameHeroCard(frameCfg);
@@ -3060,8 +3062,28 @@ function setupEventListeners() {
   shareBtn.addEventListener('click', shareStrip);
   qrBtn.addEventListener('click', openQrModal);
   printBtn.addEventListener('click', printStrip);
+  if (copyStripBtn) copyStripBtn.addEventListener('click', copyStripToClipboard);
   closeQrModal.addEventListener('click', () => { qrModal.hidden = true; });
   document.querySelector('#downloadFromModal').addEventListener('click', downloadStrip);
+}
+
+async function copyStripToClipboard() {
+  if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {
+    shotStatus.textContent = '⚠️ Trình duyệt chưa hỗ trợ sao chép ảnh — hãy dùng nút Tải ảnh PNG nhé.';
+    return;
+  }
+  copyStripBtn.disabled = true;
+  shotStatus.textContent = '⏳ Đang chuẩn bị ảnh để sao chép…';
+  try {
+    const dataUrl = await generateHighResStrip();
+    const blob = await (await fetch(dataUrl)).blob();
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    shotStatus.textContent = '✅ Đã sao chép ảnh! Dán (Ctrl+V) vào Zalo/Mess.';
+  } catch {
+    shotStatus.textContent = '⚠️ Không thể sao chép vào clipboard — hãy dùng nút Tải ảnh PNG nhé.';
+  } finally {
+    copyStripBtn.disabled = false;
+  }
 }
 
 // ==================== RENDERING PICKERS ====================

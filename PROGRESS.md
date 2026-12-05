@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — GĐ021 (chờ `@designer` chốt kế hoạch)
+### Giai đoạn đang làm — GĐ022 (chờ `@designer` chốt kế hoạch)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ021 — Sao chép dải ảnh vào Clipboard (Copy Strip to Clipboard):** thêm nút `#copyStripBtn` ("Sao chép ảnh") trong Tab Xuất ảnh gọi `generateHighResStrip()` → `navigator.clipboard.write` (degrade sạch khi không hỗ trợ); `app.js` 3.793 dòng, payload 339.8 KB, QA pass desktop + mobile.
 
 - **GĐ020 — Tải nhanh ảnh lẻ từng ô (Single Slot Download):** thêm nút `⬇` (`data-slot-download`) vào `.slot-zoom-controls` để tải ngay ảnh gốc của ô đang chọn (`snapbox-photo-<timestamp>.png`); `app.js` 3.771 dòng, payload 338.4 KB, QA pass desktop + mobile.
 
@@ -126,3 +128,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ018 (2026-12-05): Đổi chỗ & Chụp lại từng ô ảnh — nút `⇄` hoán đổi 2 ô (kèm pan/zoom, Esc hủy) và `📷` chụp lại 1 ô trực tiếp trong `.slot-zoom-controls`; QA pass desktop + mobile.
 - GĐ019 (2026-12-05): Lật ngang từng ô ảnh (Per-slot Flip H) — thêm `flipH` vào `slotTransforms`, nút `↔` trong `.slot-zoom-controls`, đồng bộ preview ↔ xuất PNG 300 DPI; QA pass desktop + mobile.
 - GĐ020 (2026-12-05): Tải nhanh ảnh lẻ từng ô — nút `⬇` trong `.slot-zoom-controls` tải ảnh gốc của ô đang chọn; QA pass desktop + mobile.
+- GĐ021 (2026-12-05): Sao chép dải ảnh vào Clipboard — nút `#copyStripBtn` trong Tab Xuất ảnh sao chép PNG 300 DPI trực tiếp vào clipboard; QA pass desktop + mobile.
