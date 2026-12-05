@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — GĐ022 (chờ `@designer` chốt kế hoạch)
+### Giai đoạn đang làm — GĐ023 (chờ `@designer` chốt kế hoạch)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ022 — Bổ sung 8 sticker Lễ hội / Sinh nhật / Tiệc:** thêm 8 sticker mới (`🎈`, `🥂`, `📸`, `🎉`, `🥳`, `💐`, `💍`, `🎊`) vào `#stickerPalette` trong `index.html`; payload 340.5 KB, QA pass desktop + mobile.
 
 - **GĐ021 — Sao chép dải ảnh vào Clipboard (Copy Strip to Clipboard):** thêm nút `#copyStripBtn` ("Sao chép ảnh") trong Tab Xuất ảnh gọi `generateHighResStrip()` → `navigator.clipboard.write` (degrade sạch khi không hỗ trợ); `app.js` 3.793 dòng, payload 339.8 KB, QA pass desktop + mobile.
 
@@ -129,3 +131,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ019 (2026-12-05): Lật ngang từng ô ảnh (Per-slot Flip H) — thêm `flipH` vào `slotTransforms`, nút `↔` trong `.slot-zoom-controls`, đồng bộ preview ↔ xuất PNG 300 DPI; QA pass desktop + mobile.
 - GĐ020 (2026-12-05): Tải nhanh ảnh lẻ từng ô — nút `⬇` trong `.slot-zoom-controls` tải ảnh gốc của ô đang chọn; QA pass desktop + mobile.
 - GĐ021 (2026-12-05): Sao chép dải ảnh vào Clipboard — nút `#copyStripBtn` trong Tab Xuất ảnh sao chép PNG 300 DPI trực tiếp vào clipboard; QA pass desktop + mobile.
+- GĐ022 (2026-12-05): Bổ sung 8 sticker Lễ hội / Sinh nhật / Tiệc (`🎈`, `🥂`, `📸`, `🎉`, `🥳`, `💐`, `💍`, `🎊`) vào `#stickerPalette`; QA pass desktop + mobile.

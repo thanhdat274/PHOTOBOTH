@@ -47,7 +47,7 @@
     <!-- QR Code Library -->
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261205-gd021-v1" />
+    <link rel="stylesheet" href="style.css?v=20261205-gd022-v1" />
     <link rel="stylesheet" href="responsive.css?v=1" />
   </head>
   <body class="bg-studio-bg text-studio-dark font-sans min-h-screen selection:bg-rose-500 selection:text-white antialiased">
@@ -412,6 +412,14 @@
               <button class="stk-btn" data-sticker="✈️" title="Máy bay du lịch">✈️</button>
               <button class="stk-btn" data-sticker="🎟️" title="Vé xem phim">🎟️</button>
               <button class="stk-btn" data-sticker="💌" title="Thư tình">💌</button>
+              <button class="stk-btn" data-sticker="🎈" title="Bóng bay tiệc">🎈</button>
+              <button class="stk-btn" data-sticker="🥂" title="Nâng ly chúc mừng">🥂</button>
+              <button class="stk-btn" data-sticker="📸" title="Máy ảnh">📸</button>
+              <button class="stk-btn" data-sticker="🎉" title="Pháo giấy">🎉</button>
+              <button class="stk-btn" data-sticker="🥳" title="Mặt tiệc tùng">🥳</button>
+              <button class="stk-btn" data-sticker="💐" title="Bó hoa">💐</button>
+              <button class="stk-btn" data-sticker="💍" title="Nhẫn cưới">💍</button>
+              <button class="stk-btn" data-sticker="🎊" title="Bóng hoa giấy">🎊</button>
             </div>
           </div>
         </div>
@@ -672,12 +680,12 @@
     <script src="best-shot.js?v=20261129-best-v1"></script>
     <script src="frame-drawing.js?v=20261129-framedraw-v1"></script>
     <script src="frame-studio.js?v=20261129-studio-v3"></script>
-    <script type="module" src="app.js?v=20261205-gd021-v1"></script>
+    <script type="module" src="app.js?v=20261205-gd022-v1"></script>
     <!-- Đăng ký service worker: chạy offline sau lần tải đầu (chỉ trên https/localhost) -->
     <script>
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('sw.js?v=20261205-gd021-v1').catch(() => {});
+          navigator.serviceWorker.register('sw.js?v=20261205-gd022-v1').catch(() => {});
         });
       }
     </script>
