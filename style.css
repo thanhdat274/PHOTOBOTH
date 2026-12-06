@@ -216,7 +216,8 @@ body {
   background: #fff;
   border: 1px solid var(--studio-border);
   color: var(--studio-dark);
-  padding: 6px 14px;
+  padding: 6px 10px;
+  white-space: nowrap;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;

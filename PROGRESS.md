@@ -13,7 +13,7 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–097 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–098 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
 
@@ -23,6 +23,7 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - **GĐ095 — Chạy thật audit họa tiết:** gọi `drawStudioFrame` với 8 pattern + `plain` + giá trị lạ trên canvas 300×900, chữ có ký tự HTML: không ném lỗi, mỗi pattern ra pixel khác nhau, giá trị lạ về nền phẳng. Không sửa code.
 - **GĐ096 — Xem bằng mắt 6 họa tiết Frame Studio:** chấm bi, sọc, trái tim, ngôi sao, hoa, kẻ ô đều vẽ đúng và đọc rõ chữ trên nền hồng. Không sửa code.
 - **GĐ097 — Khôi phục phiên sau reload (desktop):** ảnh trong kho còn nguyên sau khi tải lại trang (Luật 5 đạt); đã dọn dữ liệu thử khỏi trình duyệt QA. Không sửa code.
+- **GĐ098 — Nút header không xuống dòng ở 320px:** `.header-pill-btn` thêm `white-space: nowrap`, padding ngang 14→10px; 3 nút cao 32px thay vì 50px, không tràn ngang. Payload tăng chỉ vài byte (đo tổng 400.756 B). Bump cache gd098.
 
 - **GĐ091 — Sửa lỗi chữ có `"` / `<` làm vỡ ô nhập Frame Studio:** thêm `esc()` thoát HTML cho `value` ô chữ trên/dưới và nhãn mẫu (`frame-studio.js`); test chữ `A"B<i>x` giữ nguyên trong ô, không chèn thẻ. Payload +~230 B.
 
