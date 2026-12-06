@@ -13,11 +13,12 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–092 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–093 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
 
 - **GĐ092 — Rà an toàn dữ liệu (Luật 5):** `app.js` chỉ chèn nhãn hằng/đã `escapeHtml` vào `innerHTML` (không còn chỗ nào chèn chữ người dùng chưa thoát); `snapbox.settings.v1` hỏng JSON → app vẫn khởi động, về cài đặt mặc định, không lỗi console ngoài camera. Không sửa code.
+- **GĐ093 — Rà phím tắt khi gõ trong ô chữ Frame Studio:** n/x/a/k/q/d không kích hoạt phím tắt (kho ảnh giữ nguyên, không mở modal, không hỏi confirm). Không sửa code.
 
 - **GĐ091 — Sửa lỗi chữ có `"` / `<` làm vỡ ô nhập Frame Studio:** thêm `esc()` thoát HTML cho `value` ô chữ trên/dưới và nhãn mẫu (`frame-studio.js`); test chữ `A"B<i>x` giữ nguyên trong ô, không chèn thẻ. Payload +~230 B.
 
