@@ -3038,11 +3038,17 @@ function setupEventListeners() {
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'n') {
       if (!state.busy && clearAllBtn) clearAllBtn.click();
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'a') {
-      if (!state.busy && autoFillBtn && !autoFillBtn.disabled) autoFillBtn.click();
+      if (!state.busy && autoFillBtn && !autoFillBtn.disabled) {
+        autoFillBtn.click();
+        if (shotStatus) shotStatus.textContent = '⚡ Đã điền nhanh ảnh vào khung';
+      }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'x') {
       if (!state.busy && clearPoolBtn && !clearPoolBtn.disabled) clearPoolBtn.click();
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'v') {
-      if (!state.busy && reverseSlotsBtn && !reverseSlotsBtn.disabled) reverseSlotsBtn.click();
+      if (!state.busy && reverseSlotsBtn && !reverseSlotsBtn.disabled) {
+        reverseSlotsBtn.click();
+        if (shotStatus) shotStatus.textContent = '⇄ Đã đảo thứ tự ảnh';
+      }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 's') {
       if (!state.busy) {
         const nextTab = document.querySelector('.tab-btn:not(.active)');
