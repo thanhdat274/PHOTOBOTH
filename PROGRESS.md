@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–038 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–039 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ039 — Phím `H` lật ngang nhanh ô ảnh đang chọn:** bấm `H` đảo `flipH` của ô `activeSlotIndex`, lưu phiên & cập nhật preview; `app.js` 3.872 dòng, payload 376.8 KB, QA pass desktop + mobile.
 
 - **GĐ038 — Phím tắt `,` / `.` xoay sticker đang chọn ±15°:** bấm `,` xoay trái, `.` xoay phải qua `handleStickerAction`; `app.js` 3.863 dòng, payload 376.4 KB, QA pass desktop + mobile.
 
@@ -180,3 +182,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ036 (2026-12-06): Phím tắt `M` bật/tắt âm thanh nhanh + cập nhật `#shortcutModal`; QA pass desktop + mobile.
 - GĐ037 (2026-12-06): Phím tắt `[` / `]` thu nhỏ / phóng to sticker đang chọn; QA pass desktop + mobile.
 - GĐ038 (2026-12-06): Phím tắt `,` / `.` xoay sticker đang chọn ±15°; QA pass desktop + mobile.
+- GĐ039 (2026-12-06): Phím `H` lật ngang nhanh ô ảnh đang chọn (`flipH`); QA pass desktop + mobile.

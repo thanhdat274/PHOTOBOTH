@@ -2999,6 +2999,15 @@ function setupEventListeners() {
       if (!state.busy) copyStripToClipboard();
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'm') {
       if (soundToggleBtn) soundToggleBtn.click();
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'h') {
+      if (state.activeSlotIndex !== null && state.activeSlotIndex >= 0) {
+        const t = getSlotTransform(state.slotAssignments[state.activeSlotIndex]);
+        if (t) {
+          t.flipH = !t.flipH;
+          scheduleSessionSave();
+          updateStripPreview();
+        }
+      }
     }
   });
 
