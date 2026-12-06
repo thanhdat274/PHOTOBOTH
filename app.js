@@ -3026,6 +3026,8 @@ function setupEventListeners() {
       if (!state.busy && gifBtn && !gifBtn.disabled) gifBtn.click();
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'd') {
       if (!state.busy && downloadBtn && !downloadBtn.disabled) downloadBtn.click();
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'w') {
+      if (!state.busy && shareBtn && !shareBtn.disabled) shareBtn.click();
     }
   });
 
