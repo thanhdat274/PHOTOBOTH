@@ -1,736 +1,736 @@
 <!doctype html>
 <html lang="vi">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#181424" />
-    <!-- Favicon nhúng sẵn (camera emoji) — tránh lỗi 404 favicon trong console -->
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📸%3C/text%3E%3C/svg%3E" />
-    <!-- PWA: cài được lên màn hình chính, chạy offline qua service worker -->
-    <link rel="manifest" href="manifest.json?v=20261129-pwa-v1" />
-    <title>Snapbox Studio — Korean Photobooth (Photoism & Life 4 Cuts)</title>
-    
-    <!-- Google Fonts: Plus Jakarta Sans & DM Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#181424" />
+<!-- Favicon nhúng sẵn (camera emoji) — tránh lỗi 404 favicon trong console -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📸%3C/text%3E%3C/svg%3E" />
+<!-- PWA: cài được lên màn hình chính, chạy offline qua service worker -->
+<link rel="manifest" href="manifest.json?v=20261129-pwa-v1" />
+<title>Snapbox Studio — Korean Photobooth (Photoism & Life 4 Cuts)</title>
 
-    <!-- Tailwind CSS (CDN) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              studio: {
-                bg: '#F9F6F0',
-                surface: '#FFFFFF',
-                dark: '#16131F',
-                border: '#EAE3D9',
-                pink: '#FF416C',
-                pinkLight: '#FFF0F3',
-                purple: '#795290'
-              }
-            },
-            fontFamily: {
-              sans: ['Plus Jakarta Sans', 'sans-serif'],
-              mono: ['DM Mono', 'monospace'],
-            }
-          }
-        }
-      }
-    </script>
+<!-- Google Fonts: Plus Jakarta Sans & DM Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+<!-- Tailwind CSS (CDN) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+theme: {
+extend: {
+colors: {
+studio: {
+bg: '#F9F6F0',
+surface: '#FFFFFF',
+dark: '#16131F',
+border: '#EAE3D9',
+pink: '#FF416C',
+pinkLight: '#FFF0F3',
+purple: '#795290'
+}
+},
+fontFamily: {
+sans: ['Plus Jakarta Sans', 'sans-serif'],
+mono: ['DM Mono', 'monospace'],
+}
+}
+}
+}
+</script>
 
-    <!-- QR Code Library -->
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261206-gd086-v1" />
-    <link rel="stylesheet" href="responsive.css?v=1" />
-  </head>
-  <body class="bg-studio-bg text-studio-dark font-sans min-h-screen selection:bg-rose-500 selection:text-white antialiased">
-    
-    <!-- HEADER BAR: Tinh tế, tối giản chuẩn phong cách Seoul -->
-    <header class="studio-header">
-      <div class="header-container">
-        <div class="logo-area">
-          <a href="#" class="studio-brand">
-            snap<span class="text-studio-pink">box</span>
-            <span class="studio-tag">STUDIO</span>
-          </a>
-          <span class="studio-slogan">PHOTOISM & LIFE 4 CUTS EXPERIENCE</span>
-        </div>
+<!-- QR Code Library -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
 
-        <div class="header-tools">
-          <button id="shortcutHelpBtn" class="header-pill-btn" title="Bảng phím tắt chế độ booth (bấm ? để mở)">
-            <i data-lucide="keyboard" class="w-4 h-4"></i>
-            <span>Phím tắt</span>
-          </button>
-          <button id="soundToggleBtn" class="header-pill-btn active" title="Bật/Tắt âm thanh">
-            <i data-lucide="volume-2" class="w-4 h-4"></i>
-            <span>Âm thanh</span>
-          </button>
-          <button id="clearAllBtn" class="header-pill-btn text-rose-600 hover:bg-rose-50" title="Xóa toàn bộ ảnh và chụp lại từ đầu">
-            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-            <span>Chụp mới ↺</span>
-          </button>
-        </div>
-      </div>
-    </header>
+<link rel="stylesheet" href="style.css?v=20261206-gd086-v1" />
+<link rel="stylesheet" href="responsive.css?v=1" />
+</head>
+<body class="bg-studio-bg text-studio-dark font-sans min-h-screen selection:bg-rose-500 selection:text-white antialiased">
 
-    <!-- MAIN TWO-COLUMN STUDIO WORKSPACE -->
-    <main class="studio-workspace">
-      
-      <!-- CỘT TRÁI (62%): PHÒNG CHỤP CHUYÊN NGHIỆP & DẢI FILM KHO ẢNH -->
-      <section class="stage-column">
-        
-        <!-- MÀN HÌNH CAMERA STUDIO -->
-        <div class="camera-card">
-          <div id="cameraViewport" class="camera-screen filter-none mirrored">
-            <video id="video" autoplay playsinline muted></video>
-            <canvas id="liveCanvas"></canvas>
-            
-            <div id="cameraPlaceholder" class="camera-loading-overlay">
-              <div class="loading-pulse-ring">
-                <i data-lucide="camera" class="w-10 h-10 text-white"></i>
-              </div>
-              <p class="font-extrabold text-white text-lg mt-3">Khởi động Camera Photobooth</p>
-              <small class="text-white/70 text-xs">Vui lòng bấm Cho phép khi trình duyệt yêu cầu.</small>
-              <button id="enableCamBtn" class="cam-launch-btn mt-4">
-                <i data-lucide="video" class="w-4 h-4"></i>
-                <span>Bật Camera Ngay</span>
-              </button>
-            </div>
-            
-            <!-- Chip gợi ý dáng giữa các lần đếm ngược (kiểu Photoism) -->
-            <div id="posePromptChip" class="pose-prompt-chip" hidden></div>
-            <div id="countdown" class="countdown-display" aria-live="assertive"></div>
-            
-            <!-- Viewfinder corner marks -->
-            <div class="viewfinder-corners">
-              <span class="tl"></span><span class="tr"></span>
-              <span class="bl"></span><span class="br"></span>
-            </div>
-            
-            <!-- Live, Frame & AI Badges -->
-            <div class="live-pill">
-              <span class="live-dot"></span> LIVE
-            </div>
-            <div id="cameraFrameBadge" class="camera-frame-pill" title="Khung ảnh đang chọn">
-              <span id="cameraFrameDot" class="frame-dot"></span>
-              <span>Khung: <strong id="cameraFrameName">Photoism Navy</strong></span>
-            </div>
-            <div id="aiStatusBadge" class="ai-pill">AI SEGMENTATION</div>
-            <button id="switchCamBtn" class="switch-cam-btn" title="Đổi camera trước/sau" hidden>
-              <i data-lucide="switch-camera" class="w-4 h-4"></i>
-            </button>
-          </div>
+<!-- HEADER BAR: Tinh tế, tối giản chuẩn phong cách Seoul -->
+<header class="studio-header">
+<div class="header-container">
+<div class="logo-area">
+<a href="#" class="studio-brand">
+snap<span class="text-studio-pink">box</span>
+<span class="studio-tag">STUDIO</span>
+</a>
+<span class="studio-slogan">PHOTOISM & LIFE 4 CUTS EXPERIENCE</span>
+</div>
 
-          <!-- DOCK THANH CÔNG CỤ NHANH DƯỚI CAMERA (CAMERA DOCK) -->
-          <div class="camera-dock">
-            <!-- Nút chỉnh Bộ lọc -->
-            <div class="dock-item">
-              <button class="dock-btn" id="openFilterModalBtn" title="Chọn bộ lọc màu">
-                <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
-                <span id="activeFilterLabel">Màu: Tự nhiên</span>
-              </button>
-            </div>
+<div class="header-tools">
+<button id="shortcutHelpBtn" class="header-pill-btn" title="Bảng phím tắt chế độ booth (bấm ? để mở)">
+<i data-lucide="keyboard" class="w-4 h-4"></i>
+<span>Phím tắt</span>
+</button>
+<button id="soundToggleBtn" class="header-pill-btn active" title="Bật/Tắt âm thanh">
+<i data-lucide="volume-2" class="w-4 h-4"></i>
+<span>Âm thanh</span>
+</button>
+<button id="clearAllBtn" class="header-pill-btn text-rose-600 hover:bg-rose-50" title="Xóa toàn bộ ảnh và chụp lại từ đầu">
+<i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+<span>Chụp mới ↺</span>
+</button>
+</div>
+</div>
+</header>
 
-            <!-- Nút chỉnh Nền ảo AI -->
-            <div class="dock-item">
-              <button class="dock-btn" id="openBgModalBtn" title="Đổi phông nền AI">
-                <i data-lucide="wand-2" class="w-4 h-4 text-purple-500"></i>
-                <span id="activeBgLabel">Nền: Gốc</span>
-              </button>
-            </div>
+<!-- MAIN TWO-COLUMN STUDIO WORKSPACE -->
+<main class="studio-workspace">
 
-            <!-- Nút chỉnh Thời gian đếm ngược -->
-            <div class="dock-item">
-              <div class="timer-chips" id="timerSelector">
-                <button class="timer-chip" data-time="1">1s</button>
-                <button class="timer-chip" data-time="3">3s</button>
-                <button class="timer-chip active" data-time="5">5s</button>
-                <button class="timer-chip" data-time="8">8s</button>
-                <button class="timer-chip" data-time="10">10s</button>
-              </div>
-            </div>
+<!-- CỘT TRÁI (62%): PHÒNG CHỤP CHUYÊN NGHIỆP & DẢI FILM KHO ẢNH -->
+<section class="stage-column">
 
-            <!-- Lật gương & Mịn da -->
-            <div class="dock-item flex items-center gap-3">
-              <label class="toggle-switch" title="Lật ngược camera">
-                <input id="mirrorToggle" type="checkbox" checked />
-                <span></span> Lật gương
-              </label>
-              <label class="toggle-switch" title="Hiệu ứng mịn da sáng hồng">
-                <input id="beautySmoothToggle" type="checkbox" checked />
-                <span></span> Mịn da
-              </label>
-            </div>
-          </div>
-        </div>
+<!-- MÀN HÌNH CAMERA STUDIO -->
+<div class="camera-card">
+<div id="cameraViewport" class="camera-screen filter-none mirrored">
+<video id="video" autoplay playsinline muted></video>
+<canvas id="liveCanvas"></canvas>
 
-        <!-- BẢNG ĐIỀU KHIỂN CHỤP CHÍNH (SHUTTER BAR) -->
-        <div class="shutter-action-bar">
-          <div class="shutter-meta">
-            <span id="shotStatus" class="status-msg">Sẵn sàng tạo kỷ niệm? Tạo dáng tự tin rồi bấm Chụp nhé ✦</span>
-            <div class="batch-select-wrap">
-              <label for="shotsPerBatchSelect">Số kiểu chụp:</label>
-              <select id="shotsPerBatchSelect" class="studio-select">
-                <option value="1">Chụp 1 tấm lẻ</option>
-                <option value="4">Chụp 4 tấm liên tiếp</option>
-                <option value="6">Chụp 6 tấm liên tiếp</option>
-                <option value="8" selected>Chụp 8 tấm (Khuyên dùng)</option>
-                <option value="10">Chụp 10 tấm tha hồ chọn</option>
-              </select>
-            </div>
-          </div>
+<div id="cameraPlaceholder" class="camera-loading-overlay">
+<div class="loading-pulse-ring">
+<i data-lucide="camera" class="w-10 h-10 text-white"></i>
+</div>
+<p class="font-extrabold text-white text-lg mt-3">Khởi động Camera Photobooth</p>
+<small class="text-white/70 text-xs">Vui lòng bấm Cho phép khi trình duyệt yêu cầu.</small>
+<button id="enableCamBtn" class="cam-launch-btn mt-4">
+<i data-lucide="video" class="w-4 h-4"></i>
+<span>Bật Camera Ngay</span>
+</button>
+</div>
 
-          <div class="shutter-btns-row">
-            <button id="shootBtn" class="main-shutter-btn">
-              <div class="shutter-circle-outer">
-                <div class="shutter-circle-inner"></div>
-              </div>
-              <div class="text-left">
-                <strong class="block text-base font-black tracking-wide">BẮT ĐẦU CHỤP (8 TẤM)</strong>
-                <small class="block text-xs text-rose-100 opacity-90 font-medium">Đếm ngược tự động từng kiểu</small>
-              </div>
-            </button>
-            <button id="shootSingleBtn" class="quick-add-btn" title="Chụp thêm 1 tấm lẻ ngay lập tức">
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              <span>Chụp thêm 1 tấm</span>
-            </button>
-          </div>
-        </div>
+<!-- Chip gợi ý dáng giữa các lần đếm ngược (kiểu Photoism) -->
+<div id="posePromptChip" class="pose-prompt-chip" hidden></div>
+<div id="countdown" class="countdown-display" aria-live="assertive"></div>
 
-        <!-- KHO ẢNH ĐÃ CHỤP (PHOTO POOL FILM ROLL) -->
-        <div class="photo-pool-card">
-          <div class="pool-bar-top">
-            <div class="flex items-center gap-2">
-              <i data-lucide="film" class="w-4 h-4 text-studio-pink"></i>
-              <strong class="text-xs font-black tracking-wider uppercase">Kho ảnh đã chụp</strong>
-              <span id="poolCounter" class="badge-tag">0 ảnh</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button id="clearPoolBtn" class="auto-fill-btn" disabled title="Xóa toàn bộ ảnh trong kho">
-                <span>🗑️ Dọn kho</span>
-              </button>
-              <button id="reverseSlotsBtn" class="auto-fill-btn" disabled title="Đảo ngược thứ tự ảnh trên dải">
-                <span>⇄ Đảo thứ tự</span>
-              </button>
-              <button id="autoFillBtn" class="auto-fill-btn">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
-                <span>Điền nhanh vào khung</span>
-              </button>
-            </div>
-          </div>
+<!-- Viewfinder corner marks -->
+<div class="viewfinder-corners">
+<span class="tl"></span><span class="tr"></span>
+<span class="bl"></span><span class="br"></span>
+</div>
 
-          <div id="photoPoolGrid" class="film-roll-track">
-            <div class="empty-roll-placeholder">
-              <i data-lucide="images" class="w-6 h-6 text-stone-300 mb-1"></i>
-              <p>Chưa có bức ảnh nào trong kho.</p>
-              <small>Bấm nút <b>Bắt đầu chụp</b> ở trên để chụp nhiều tư thế lưu vào đây!</small>
-            </div>
-          </div>
-        </div>
+<!-- Live, Frame & AI Badges -->
+<div class="live-pill">
+<span class="live-dot"></span> LIVE
+</div>
+<div id="cameraFrameBadge" class="camera-frame-pill" title="Khung ảnh đang chọn">
+<span id="cameraFrameDot" class="frame-dot"></span>
+<span>Khung: <strong id="cameraFrameName">Photoism Navy</strong></span>
+</div>
+<div id="aiStatusBadge" class="ai-pill">AI SEGMENTATION</div>
+<button id="switchCamBtn" class="switch-cam-btn" title="Đổi camera trước/sau" hidden>
+<i data-lucide="switch-camera" class="w-4 h-4"></i>
+</button>
+</div>
 
-      </section>
+<!-- DOCK THANH CÔNG CỤ NHANH DƯỚI CAMERA (CAMERA DOCK) -->
+<div class="camera-dock">
+<!-- Nút chỉnh Bộ lọc -->
+<div class="dock-item">
+<button class="dock-btn" id="openFilterModalBtn" title="Chọn bộ lọc màu">
+<i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+<span id="activeFilterLabel">Màu: Tự nhiên</span>
+</button>
+</div>
 
-      <!-- CỘT GIỮA: DẢI ẢNH PHOTOBOOTH & BỐ CỤC ẢNH -->
-      <section class="layout-column">
+<!-- Nút chỉnh Nền ảo AI -->
+<div class="dock-item">
+<button class="dock-btn" id="openBgModalBtn" title="Đổi phông nền AI">
+<i data-lucide="wand-2" class="w-4 h-4 text-purple-500"></i>
+<span id="activeBgLabel">Nền: Gốc</span>
+</button>
+</div>
 
-        <!-- THẺ: DẢI ẢNH PHOTOBOOTH THẬT (PREVIEW CANVAS) — nằm ngay trên bố cục để
-             xem trực tiếp khung áp dụng vào bố cục đang chọn như thế nào. -->
-        <div class="strip-stage-card">
-          <div class="strip-card-header">
-            <div class="flex items-center gap-2">
-              <i data-lucide="layout" class="w-4 h-4 text-studio-pink"></i>
-              <strong class="text-xs font-black tracking-wider uppercase">Dải ảnh Photobooth</strong>
-            </div>
-            <div class="flex items-center gap-1.5 flex-wrap justify-end">
-              <button type="button" id="toggleStripFitBtn" class="strip-fit-btn active" title="Chuyển chế độ xem vừa khung hoặc kích thước thật">
-                <i data-lucide="scan" class="w-3.5 h-3.5"></i>
-                <span>Vừa khung</span>
-              </button>
-              <div class="active-frame-tag" title="Khung ảnh đang chọn">
-                <span id="activeFrameDot" class="frame-dot"></span>
-                <span>Khung: <strong id="currentFrameLabel">Photoism Navy</strong></span>
-              </div>
-              <span id="slotStatusIndicator" class="active-slot-pill">Bấm vào ô để chọn ảnh</span>
-            </div>
-          </div>
+<!-- Nút chỉnh Thời gian đếm ngược -->
+<div class="dock-item">
+<div class="timer-chips" id="timerSelector">
+<button class="timer-chip" data-time="1">1s</button>
+<button class="timer-chip" data-time="3">3s</button>
+<button class="timer-chip active" data-time="5">5s</button>
+<button class="timer-chip" data-time="8">8s</button>
+<button class="timer-chip" data-time="10">10s</button>
+</div>
+</div>
 
-          <!-- Alert gợi ý khi khung cần thêm ảnh -->
-          <div id="slotRequirementAlert" class="slot-helper-banner" hidden>
-            <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
-            <span id="slotRequirementText">Khung cần thêm ảnh</span>
-          </div>
+<!-- Lật gương & Mịn da -->
+<div class="dock-item flex items-center gap-3">
+<label class="toggle-switch" title="Lật ngược camera">
+<input id="mirrorToggle" type="checkbox" checked />
+<span></span> Lật gương
+</label>
+<label class="toggle-switch" title="Hiệu ứng mịn da sáng hồng">
+<input id="beautySmoothToggle" type="checkbox" checked />
+<span></span> Mịn da
+</label>
+</div>
+</div>
+</div>
 
-          <!-- Khung dải ảnh Photobooth nổi 3D -->
-          <div class="strip-viewport fit-mode" id="stripViewport">
-            <div id="stripWrapper" class="strip-wrapper-3d">
-              <div id="stripPreview" class="strip frame-photoism-navy layout-4"></div>
-            </div>
-          </div>
-        </div>
+<!-- BẢNG ĐIỀU KHIỂN CHỤP CHÍNH (SHUTTER BAR) -->
+<div class="shutter-action-bar">
+<div class="shutter-meta">
+<span id="shotStatus" class="status-msg">Sẵn sàng tạo kỷ niệm? Tạo dáng tự tin rồi bấm Chụp nhé ✦</span>
+<div class="batch-select-wrap">
+<label for="shotsPerBatchSelect">Số kiểu chụp:</label>
+<select id="shotsPerBatchSelect" class="studio-select">
+<option value="1">Chụp 1 tấm lẻ</option>
+<option value="4">Chụp 4 tấm liên tiếp</option>
+<option value="6">Chụp 6 tấm liên tiếp</option>
+<option value="8" selected>Chụp 8 tấm (Khuyên dùng)</option>
+<option value="10">Chụp 10 tấm tha hồ chọn</option>
+</select>
+</div>
+</div>
 
-        <div class="side-picker-card">
-          <label class="section-label">Bố cục ảnh:</label>
-          <div class="layout-grid-chips" id="layoutPicker"></div>
-          <!-- Gợi ý khi khung đang chọn không có thiết kế riêng cho bố cục này -->
-          <p id="layoutFrameHint" class="layout-frame-hint" hidden></p>
-        </div>
-      </section>
+<div class="shutter-btns-row">
+<button id="shootBtn" class="main-shutter-btn">
+<div class="shutter-circle-outer">
+<div class="shutter-circle-inner"></div>
+</div>
+<div class="text-left">
+<strong class="block text-base font-black tracking-wide">BẮT ĐẦU CHỤP (8 TẤM)</strong>
+<small class="block text-xs text-rose-100 opacity-90 font-medium">Đếm ngược tự động từng kiểu</small>
+</div>
+</button>
+<button id="shootSingleBtn" class="quick-add-btn" title="Chụp thêm 1 tấm lẻ ngay lập tức">
+<i data-lucide="plus" class="w-4 h-4"></i>
+<span>Chụp thêm 1 tấm</span>
+</button>
+</div>
+</div>
 
-      <!-- CỘT PHẢI: KHUNG MÀU & HOA VĂN -->
-      <aside class="frame-column">
-        <div class="side-picker-card frame-picker-card">
-          <div class="frame-section-header">
-            <label class="section-label">Khung màu & Hoa văn:</label>
-            <div class="frame-section-actions">
-              <button type="button" id="openFrameModalBtn" class="browse-all-frames-btn" title="Mở thư viện phóng to hơn 100 mẫu khung">
-                <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-studio-pink"></i>
-                <span>Xem lớn 100+ khung</span>
-              </button>
-              <label class="custom-frame-chip" for="customFrameInput" title="Tải khung PNG riêng từ máy tính">
-                <i data-lucide="upload" class="w-3 h-3"></i>
-                <span>+ Tải PNG</span>
-                <input type="file" id="customFrameInput" accept="image/png,image/webp" />
-              </label>
-            </div>
-          </div>
+<!-- KHO ẢNH ĐÃ CHỤP (PHOTO POOL FILM ROLL) -->
+<div class="photo-pool-card">
+<div class="pool-bar-top">
+<div class="flex items-center gap-2">
+<i data-lucide="film" class="w-4 h-4 text-studio-pink"></i>
+<strong class="text-xs font-black tracking-wider uppercase">Kho ảnh đã chụp</strong>
+<span id="poolCounter" class="badge-tag">0 ảnh</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button id="clearPoolBtn" class="auto-fill-btn" disabled title="Xóa toàn bộ ảnh trong kho">
+<span>🗑️ Dọn kho</span>
+</button>
+<button id="reverseSlotsBtn" class="auto-fill-btn" disabled title="Đảo ngược thứ tự ảnh trên dải">
+<span>⇄ Đảo thứ tự</span>
+</button>
+<button id="autoFillBtn" class="auto-fill-btn">
+<i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+<span>Điền nhanh vào khung</span>
+</button>
+</div>
+</div>
 
-          <!-- Thẻ hiển thị khung đang chọn (Active Frame Hero Banner) -->
-          <div id="activeFrameHeroCard" class="active-frame-hero-card">
-            <div class="hero-frame-preview-box" id="heroFrameThumb"></div>
-            <div class="hero-frame-meta">
-              <div class="flex items-center gap-1.5">
-                <span class="hero-badge">Đang dùng</span>
-                <span class="hero-category-tag" id="heroFrameCategory">Việt Nam</span>
-              </div>
-              <strong class="hero-title" id="heroFrameName">Tết An Vui 🏮</strong>
-            </div>
-            <button type="button" id="heroExpandBtn" class="hero-expand-action-btn" title="Xem bộ sưu tập khung lớn">
-              <i data-lucide="maximize-2" class="w-4 h-4"></i>
-              <span>Xem lớn</span>
-            </button>
-          </div>
+<div id="photoPoolGrid" class="film-roll-track">
+<div class="empty-roll-placeholder">
+<i data-lucide="images" class="w-6 h-6 text-stone-300 mb-1"></i>
+<p>Chưa có bức ảnh nào trong kho.</p>
+<small>Bấm nút <b>Bắt đầu chụp</b> ở trên để chụp nhiều tư thế lưu vào đây!</small>
+</div>
+</div>
+</div>
 
-          <!-- Thanh tìm kiếm khung ảnh nhanh -->
-          <div class="frame-search-bar">
-            <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400"></i>
-            <input type="text" id="frameSearchInput" placeholder="Tìm tên khung (Tết, Hội An, Cherry, Y2K, Film, Rose...)" autocomplete="off" />
-            <button type="button" id="clearFrameSearchBtn" class="clear-search-btn" hidden title="Xóa tìm kiếm">✕</button>
-          </div>
+</section>
 
-          <!-- Categories -->
-          <div class="frame-filter-chips">
-            <button class="f-chip active" data-category="all">Tất cả (100+)</button>
-            <button class="f-chip" data-category="studio-standard">⭐ Chuẩn Studio</button>
-            <button class="f-chip" data-category="pinterest">✨ Họa Tiết Pinterest</button>
-            <button class="f-chip" data-category="vietnam">🇻🇳 Việt Nam</button>
-            <button class="f-chip" data-category="viet-holiday">🎊 Lễ hội VN</button>
-            <button class="f-chip" data-category="viet-travel">🧳 Du lịch VN</button>
-            <button class="f-chip" data-category="world">🌍 Thế Giới</button>
-            <button class="f-chip" data-category="k-studio">🇰🇷 K-Studio</button>
-            <button class="f-chip" data-category="y2k">⚡ Y2K / Cyber</button>
-            <button class="f-chip" data-category="film">🎞 Film & Retro</button>
-            <button class="f-chip" data-category="cute">🎀 Cute / Kawaii</button>
-            <button class="f-chip" data-category="event">🎉 Tiệc & Kỷ niệm</button>
-            <button class="f-chip" data-category="kpop">💿 K-Pop Idol</button>
-            <button class="f-chip" data-category="trend-2026">🔥 Trend 2026</button>
-          </div>
+<!-- CỘT GIỮA: DẢI ẢNH PHOTOBOOTH & BỐ CỤC ẢNH -->
+<section class="layout-column">
 
-          <!-- Trạng thái lọc khung theo bố cục đang chọn -->
-          <div id="frameLayoutFilterBar" class="frame-layout-filter-bar" hidden>
-            <span id="frameLayoutFilterText"></span>
-            <button type="button" id="frameLayoutFilterToggleBtn" class="frame-layout-filter-toggle"></button>
-          </div>
+<!-- THẺ: DẢI ẢNH PHOTOBOOTH THẬT (PREVIEW CANVAS) — nằm ngay trên bố cục để
+xem trực tiếp khung áp dụng vào bố cục đang chọn như thế nào. -->
+<div class="strip-stage-card">
+<div class="strip-card-header">
+<div class="flex items-center gap-2">
+<i data-lucide="layout" class="w-4 h-4 text-studio-pink"></i>
+<strong class="text-xs font-black tracking-wider uppercase">Dải ảnh Photobooth</strong>
+</div>
+<div class="flex items-center gap-1.5 flex-wrap justify-end">
+<button type="button" id="toggleStripFitBtn" class="strip-fit-btn active" title="Chuyển chế độ xem vừa khung hoặc kích thước thật">
+<i data-lucide="scan" class="w-3.5 h-3.5"></i>
+<span>Vừa khung</span>
+</button>
+<div class="active-frame-tag" title="Khung ảnh đang chọn">
+<span id="activeFrameDot" class="frame-dot"></span>
+<span>Khung: <strong id="currentFrameLabel">Photoism Navy</strong></span>
+</div>
+<span id="slotStatusIndicator" class="active-slot-pill">Bấm vào ô để chọn ảnh</span>
+</div>
+</div>
 
-          <!-- Frame Swatches (Lưới 3 cột thoáng rộng, rõ từng mẫu khung) -->
-          <div class="frame-swatches-scroll-wrap">
-            <div class="frame-swatches-grid" id="framePicker"></div>
-          </div>
-        </div>
-      </aside>
+<!-- Alert gợi ý khi khung cần thêm ảnh -->
+<div id="slotRequirementAlert" class="slot-helper-banner" hidden>
+<i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+<span id="slotRequirementText">Khung cần thêm ảnh</span>
+</div>
 
-    </main>
+<!-- Khung dải ảnh Photobooth nổi 3D -->
+<div class="strip-viewport fit-mode" id="stripViewport">
+<div id="stripWrapper" class="strip-wrapper-3d">
+<div id="stripPreview" class="strip frame-photoism-navy layout-4"></div>
+</div>
+</div>
+</div>
 
-    <!-- HÀNG DƯỚI (RỘNG HẾT TRANG): CHỮ & STICKER / XUẤT ẢNH & IN -->
-    <div class="studio-workspace-secondary">
-      <div class="strip-control-card">
-        <!-- Tab Navigation -->
-        <div class="customizer-tabs">
-          <button class="tab-btn active" data-tab="caption">
-            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
-            <span>Chữ & Sticker</span>
-          </button>
-          <button class="tab-btn" data-tab="export">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span>Xuất ảnh & In</span>
-          </button>
-        </div>
+<div class="side-picker-card">
+<label class="section-label">Bố cục ảnh:</label>
+<div class="layout-grid-chips" id="layoutPicker"></div>
+<!-- Gợi ý khi khung đang chọn không có thiết kế riêng cho bố cục này -->
+<p id="layoutFrameHint" class="layout-frame-hint" hidden></p>
+</div>
+</section>
 
-        <!-- TAB: CHỮ KỶ NIỆM & STICKER -->
-        <div id="tabContentCaption" class="tab-pane active">
-          <div class="sub-section">
-            <label class="section-label">Dòng chữ kỷ niệm chân ảnh:</label>
-            <div class="input-with-icon">
-              <i data-lucide="type" class="w-4 h-4 text-stone-400"></i>
-              <input type="text" id="captionInput" placeholder="Nhập chữ kỷ niệm (VD: BESTIES FOREVER ✦)" maxlength="40" value="✦ SNAPBOX MEMORIES ✦" />
-            </div>
-          </div>
+<!-- CỘT PHẢI: KHUNG MÀU & HOA VĂN -->
+<aside class="frame-column">
+<div class="side-picker-card frame-picker-card">
+<div class="frame-section-header">
+<label class="section-label">Khung màu & Hoa văn:</label>
+<div class="frame-section-actions">
+<button type="button" id="openFrameModalBtn" class="browse-all-frames-btn" title="Mở thư viện phóng to hơn 100 mẫu khung">
+<i data-lucide="layout-grid" class="w-3.5 h-3.5 text-studio-pink"></i>
+<span>Xem lớn 100+ khung</span>
+</button>
+<label class="custom-frame-chip" for="customFrameInput" title="Tải khung PNG riêng từ máy tính">
+<i data-lucide="upload" class="w-3 h-3"></i>
+<span>+ Tải PNG</span>
+<input type="file" id="customFrameInput" accept="image/png,image/webp" />
+</label>
+</div>
+</div>
 
-          <div class="flex items-center gap-4 mt-3">
-            <label class="toggle-switch">
-              <input type="checkbox" id="showDateToggle" checked />
-              <span></span> Hiện ngày giờ
-            </label>
-            <label class="toggle-switch">
-              <input type="checkbox" id="showLogoToggle" checked />
-              <span></span> In logo studio
-            </label>
-          </div>
+<!-- Thẻ hiển thị khung đang chọn (Active Frame Hero Banner) -->
+<div id="activeFrameHeroCard" class="active-frame-hero-card">
+<div class="hero-frame-preview-box" id="heroFrameThumb"></div>
+<div class="hero-frame-meta">
+<div class="flex items-center gap-1.5">
+<span class="hero-badge">Đang dùng</span>
+<span class="hero-category-tag" id="heroFrameCategory">Việt Nam</span>
+</div>
+<strong class="hero-title" id="heroFrameName">Tết An Vui 🏮</strong>
+</div>
+<button type="button" id="heroExpandBtn" class="hero-expand-action-btn" title="Xem bộ sưu tập khung lớn">
+<i data-lucide="maximize-2" class="w-4 h-4"></i>
+<span>Xem lớn</span>
+</button>
+</div>
 
-          <div class="sub-section mt-3">
-            <div class="flex items-center justify-between mb-1.5">
-              <label class="section-label">Dán sticker Pinterest (bấm chọn, kéo để di chuyển, ✕ để xóa):</label>
-              <button id="clearStickersBtn" class="text-[11px] text-rose-500 font-bold hover:underline">Xóa hết sticker</button>
-            </div>
-            <div class="sticker-row" id="stickerPalette">
-              <button class="stk-btn" data-sticker="🎀" title="Nơ Coquette">🎀</button>
-              <button class="stk-btn" data-sticker="🧸" title="Gấu Butter Bear">🧸</button>
-              <button class="stk-btn" data-sticker="💖" title="Trái tim lấp lánh">💖</button>
-              <button class="stk-btn" data-sticker="✨" title="Ngôi sao Sparkles">✨</button>
-              <button class="stk-btn" data-sticker="💋" title="Vết son môi">💋</button>
-              <button class="stk-btn" data-sticker="🍒" title="Cherry ngọt ngào">🍒</button>
-              <button class="stk-btn" data-sticker="🍓" title="Dâu tây">🍓</button>
-              <button class="stk-btn" data-sticker="🐰" title="Thỏ Chibi">🐰</button>
-              <button class="stk-btn" data-sticker="🐱" title="Mèo cưng">🐱</button>
-              <button class="stk-btn" data-sticker="🌸" title="Hoa anh đào">🌸</button>
-              <button class="stk-btn" data-sticker="🌼" title="Cúc họa mi">🌼</button>
-              <button class="stk-btn" data-sticker="🪩" title="Disco Ball Y2K">🪩</button>
-              <button class="stk-btn" data-sticker="💿" title="Đĩa CD Y2K">💿</button>
-              <button class="stk-btn" data-sticker="🕶️" title="Kính râm ngầu">🕶️</button>
-              <button class="stk-btn" data-sticker="👑" title="Vương miện">👑</button>
-              <button class="stk-btn" data-sticker="🎂" title="Bánh sinh nhật">🎂</button>
-              <button class="stk-btn" data-sticker="☕" title="Cà phê Việt Nam">☕</button>
-              <button class="stk-btn" data-sticker="🏮" title="Đèn lồng Hội An">🏮</button>
-              <button class="stk-btn" data-sticker="🧧" title="Bao lì xì Tết">🧧</button>
-              <button class="stk-btn" data-sticker="✈️" title="Máy bay du lịch">✈️</button>
-              <button class="stk-btn" data-sticker="🎟️" title="Vé xem phim">🎟️</button>
-              <button class="stk-btn" data-sticker="💌" title="Thư tình">💌</button>
-              <button class="stk-btn" data-sticker="🎈" title="Bóng bay tiệc">🎈</button>
-              <button class="stk-btn" data-sticker="🥂" title="Nâng ly chúc mừng">🥂</button>
-              <button class="stk-btn" data-sticker="📸" title="Máy ảnh">📸</button>
-              <button class="stk-btn" data-sticker="🎉" title="Pháo giấy">🎉</button>
-              <button class="stk-btn" data-sticker="🥳" title="Mặt tiệc tùng">🥳</button>
-              <button class="stk-btn" data-sticker="💐" title="Bó hoa">💐</button>
-              <button class="stk-btn" data-sticker="💍" title="Nhẫn cưới">💍</button>
-              <button class="stk-btn" data-sticker="🎊" title="Bóng hoa giấy">🎊</button>
-            </div>
-          </div>
-        </div>
+<!-- Thanh tìm kiếm khung ảnh nhanh -->
+<div class="frame-search-bar">
+<i data-lucide="search" class="w-3.5 h-3.5 text-stone-400"></i>
+<input type="text" id="frameSearchInput" placeholder="Tìm tên khung (Tết, Hội An, Cherry, Y2K, Film, Rose...)" autocomplete="off" />
+<button type="button" id="clearFrameSearchBtn" class="clear-search-btn" hidden title="Xóa tìm kiếm">✕</button>
+</div>
 
-        <!-- TAB: XUẤT ẢNH & IN & QR -->
-        <div id="tabContentExport" class="tab-pane">
-          <div class="export-actions-group">
-            <button id="downloadBtn" class="export-main-btn" disabled>
-              <i data-lucide="download" class="w-5 h-5"></i>
-              <div>
-                <strong class="block text-sm font-extrabold">TẢI ẢNH VỀ MÁY (HD 300 DPI)</strong>
-                <small class="block text-stone-400 font-medium">Định dạng file PNG sắc nét chuẩn in ấn</small>
-              </div>
-            </button>
+<!-- Categories -->
+<div class="frame-filter-chips">
+<button class="f-chip active" data-category="all">Tất cả (100+)</button>
+<button class="f-chip" data-category="studio-standard">⭐ Chuẩn Studio</button>
+<button class="f-chip" data-category="pinterest">✨ Họa Tiết Pinterest</button>
+<button class="f-chip" data-category="vietnam">🇻🇳 Việt Nam</button>
+<button class="f-chip" data-category="viet-holiday">🎊 Lễ hội VN</button>
+<button class="f-chip" data-category="viet-travel">🧳 Du lịch VN</button>
+<button class="f-chip" data-category="world">🌍 Thế Giới</button>
+<button class="f-chip" data-category="k-studio">🇰🇷 K-Studio</button>
+<button class="f-chip" data-category="y2k">⚡ Y2K / Cyber</button>
+<button class="f-chip" data-category="film">🎞 Film & Retro</button>
+<button class="f-chip" data-category="cute">🎀 Cute / Kawaii</button>
+<button class="f-chip" data-category="event">🎉 Tiệc & Kỷ niệm</button>
+<button class="f-chip" data-category="kpop">💿 K-Pop Idol</button>
+<button class="f-chip" data-category="trend-2026">🔥 Trend 2026</button>
+</div>
 
-            <div class="grid grid-cols-2 gap-2 mt-2">
-              <button id="shareBtn" class="export-sub-btn" disabled title="Gửi ảnh qua Zalo, Messenger, AirDrop… bằng menu chia sẻ của thiết bị">
-                <i data-lucide="share-2" class="w-4 h-4 text-rose-600"></i>
-                <span>Gửi qua Zalo/Mess.</span>
-              </button>
-              <button id="qrBtn" class="export-sub-btn" disabled>
-                <i data-lucide="qr-code" class="w-4 h-4 text-purple-600"></i>
-                <span>Quét QR Mobile</span>
-              </button>
-              <button id="gifBtn" class="export-sub-btn" disabled title="Ghép các tấm trong khung thành GIF Boomerang chạy vô hạn">
-                <i data-lucide="film" class="w-4 h-4 text-amber-600"></i>
-                <span>GIF Boomerang</span>
-              </button>
-              <button id="printBtn" class="export-sub-btn" disabled>
-                <i data-lucide="printer" class="w-4 h-4 text-sky-600"></i>
-                <span>In trực tiếp</span>
-              </button>
-              <button id="copyStripBtn" class="export-sub-btn" disabled title="Sao chép dải ảnh vào Clipboard để dán nhanh">
-                <i data-lucide="copy" class="w-4 h-4 text-emerald-600"></i>
-                <span>Sao chép ảnh</span>
-              </button>
-            </div>
-          </div>
-          <p class="export-security-note">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600 inline"></i>
-            Ảnh xử lý trực tiếp trên thiết bị của bạn — 100% riêng tư và bảo mật.
-          </p>
-        </div>
-      </div>
-    </div>
+<!-- Trạng thái lọc khung theo bố cục đang chọn -->
+<div id="frameLayoutFilterBar" class="frame-layout-filter-bar" hidden>
+<span id="frameLayoutFilterText"></span>
+<button type="button" id="frameLayoutFilterToggleBtn" class="frame-layout-filter-toggle"></button>
+</div>
 
-    <!-- POPUP MODAL: CHỌN BỘ LỌC MÀU (K-FILTERS) -->
-    <div id="filterModal" class="studio-modal-overlay" hidden>
-      <div class="studio-modal-card">
-        <div class="modal-header">
-          <div class="flex items-center gap-2">
-            <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
-            <h3 class="font-extrabold text-sm">Chọn Bộ lọc màu (K-Beauty Filters)</h3>
-          </div>
-          <button id="closeFilterModal" class="modal-x-btn">✕</button>
-        </div>
-        <div class="modal-filters-grid" id="filterPicker">
-          <button class="filter-card active" data-filter="none">
-            <div class="preview-box"></div>
-            <strong>Tự nhiên</strong>
-            <small>Màu thực tế</small>
-          </button>
-          <button class="filter-card" data-filter="k-beauty">
-            <div class="preview-box filter-k-beauty"></div>
-            <strong>✨ K-Beauty</strong>
-            <small>Sáng hồng mịn da</small>
-          </button>
-          <button class="filter-card" data-filter="vintage">
-            <div class="preview-box filter-vintage"></div>
-            <strong>🎞 Film 90s</strong>
-            <small>Hoài niệm vintage</small>
-          </button>
-          <button class="filter-card" data-filter="bw">
-            <div class="preview-box filter-bw"></div>
-            <strong>🖤 Noir B&W</strong>
-            <small>Đen trắng nghệ thuật</small>
-          </button>
-          <button class="filter-card" data-filter="warm">
-            <div class="preview-box filter-warm"></div>
-            <strong>🍑 Warm Peach</strong>
-            <small>Tone ấm ngọt ngào</small>
-          </button>
-          <button class="filter-card" data-filter="cyber">
-            <div class="preview-box filter-cyber"></div>
-            <strong>💜 Cyberpunk</strong>
-            <small>Tím neon cá tính</small>
-          </button>
-          <button class="filter-card" data-filter="seoul-film">
-            <div class="preview-box filter-vintage"></div>
-            <strong>🎬 Seoul Film</strong>
-            <small>Phim Hàn Quốc ấm nhẹ</small>
-          </button>
-          <button class="filter-card" data-filter="soft-peach">
-            <div class="preview-box filter-warm"></div>
-            <strong>🌸 Soft Peach</strong>
-            <small>Đào sáng da tươi tắn</small>
-          </button>
-        </div>
-      </div>
-    </div>
+<!-- Frame Swatches (Lưới 3 cột thoáng rộng, rõ từng mẫu khung) -->
+<div class="frame-swatches-scroll-wrap">
+<div class="frame-swatches-grid" id="framePicker"></div>
+</div>
+</div>
+</aside>
 
-    <!-- POPUP MODAL: TÁCH NỀN AI & CHỌN PHÔNG NỀN ẢO -->
-    <div id="bgModal" class="studio-modal-overlay" hidden>
-      <div class="studio-modal-card max-w-md">
-        <div class="modal-header">
-          <div class="flex items-center gap-2">
-            <i data-lucide="wand-2" class="w-4 h-4 text-purple-500"></i>
-            <h3 class="font-extrabold text-sm">Tách nền AI & Phông nền ảo</h3>
-          </div>
-          <button id="closeBgModal" class="modal-x-btn">✕</button>
-        </div>
-        
-        <div class="flex items-center justify-between p-2.5 bg-stone-50 rounded-xl mb-3 border border-stone-200">
-          <div>
-            <strong class="text-xs block text-stone-800">Tách người khỏi nền bằng AI</strong>
-            <small class="text-[11px] text-stone-500">Không cần phông xanh</small>
-          </div>
-          <label class="toggle-switch">
-            <input id="aiSegToggle" type="checkbox" checked />
-            <span></span>
-          </label>
-        </div>
+</main>
 
-        <div class="bg-category-tabs mb-2">
-          <button class="f-chip active" data-cat="all">Tất cả</button>
-          <button class="f-chip" data-cat="solid">Màu trơn</button>
-          <button class="f-chip" data-cat="gradient">Gradient</button>
-          <button class="f-chip" data-cat="scene">Cảnh ảo</button>
-        </div>
+<!-- HÀNG DƯỚI (RỘNG HẾT TRANG): CHỮ & STICKER / XUẤT ẢNH & IN -->
+<div class="studio-workspace-secondary">
+<div class="strip-control-card">
+<!-- Tab Navigation -->
+<div class="customizer-tabs">
+<button class="tab-btn active" data-tab="caption">
+<i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+<span>Chữ & Sticker</span>
+</button>
+<button class="tab-btn" data-tab="export">
+<i data-lucide="download" class="w-3.5 h-3.5"></i>
+<span>Xuất ảnh & In</span>
+</button>
+</div>
 
-        <div class="modal-bgs-grid" id="backgroundPicker"></div>
+<!-- TAB: CHỮ KỶ NIỆM & STICKER -->
+<div id="tabContentCaption" class="tab-pane active">
+<div class="sub-section">
+<label class="section-label">Dòng chữ kỷ niệm chân ảnh:</label>
+<div class="input-with-icon">
+<i data-lucide="type" class="w-4 h-4 text-stone-400"></i>
+<input type="text" id="captionInput" placeholder="Nhập chữ kỷ niệm (VD: BESTIES FOREVER ✦)" maxlength="40" value="✦ SNAPBOX MEMORIES ✦" />
+</div>
+</div>
 
-        <!-- Phụ kiện bám mặt AR — vẽ theo khuôn mặt ở live view, in vào ảnh chụp -->
-        <div class="mt-3 pt-2 border-t border-stone-100">
-          <strong class="text-xs block text-stone-800 mb-1.5">✨ Phụ kiện bám mặt (AR)</strong>
-          <div class="flex gap-1.5 flex-wrap" id="facePropPicker">
-            <button class="f-chip active" data-prop="off">Tắt</button>
-            <button class="f-chip" data-prop="shades" title="Kính râm ngầu">🕶️</button>
-            <button class="f-chip" data-prop="crown" title="Vương miện">👑</button>
-            <button class="f-chip" data-prop="bunny" title="Tai thỏ">🐰</button>
-            <button class="f-chip" data-prop="bow" title="Nơ xinh">🎀</button>
-            <button class="f-chip" data-prop="hearts" title="Má hồng tim">🩷</button>
-            <button class="f-chip" data-prop="sparkles" title="Lấp lánh">✨</button>
-          </div>
-          <small class="text-[11px] text-stone-500 block mt-1">Đồ vật bám theo khuôn mặt — lần chọn đầu tải nhẹ model AI (chỉ khi dùng).</small>
-        </div>
+<div class="flex items-center gap-4 mt-3">
+<label class="toggle-switch">
+<input type="checkbox" id="showDateToggle" checked />
+<span></span> Hiện ngày giờ
+</label>
+<label class="toggle-switch">
+<input type="checkbox" id="showLogoToggle" checked />
+<span></span> In logo studio
+</label>
+</div>
 
-        <div class="mt-3 pt-2 border-t border-stone-100">
-          <label class="custom-bg-btn-wide" for="customBgInput">
-            <i data-lucide="upload" class="w-4 h-4 text-studio-pink"></i>
-            <span>Tải ảnh phông nền riêng từ máy tính/điện thoại</span>
-            <input type="file" id="customBgInput" accept="image/*" />
-          </label>
-        </div>
-      </div>
-    </div>
+<div class="sub-section mt-3">
+<div class="flex items-center justify-between mb-1.5">
+<label class="section-label">Dán sticker Pinterest (bấm chọn, kéo để di chuyển, ✕ để xóa):</label>
+<button id="clearStickersBtn" class="text-[11px] text-rose-500 font-bold hover:underline">Xóa hết sticker</button>
+</div>
+<div class="sticker-row" id="stickerPalette">
+<button class="stk-btn" data-sticker="🎀" title="Nơ Coquette">🎀</button>
+<button class="stk-btn" data-sticker="🧸" title="Gấu Butter Bear">🧸</button>
+<button class="stk-btn" data-sticker="💖" title="Trái tim lấp lánh">💖</button>
+<button class="stk-btn" data-sticker="✨" title="Ngôi sao Sparkles">✨</button>
+<button class="stk-btn" data-sticker="💋" title="Vết son môi">💋</button>
+<button class="stk-btn" data-sticker="🍒" title="Cherry ngọt ngào">🍒</button>
+<button class="stk-btn" data-sticker="🍓" title="Dâu tây">🍓</button>
+<button class="stk-btn" data-sticker="🐰" title="Thỏ Chibi">🐰</button>
+<button class="stk-btn" data-sticker="🐱" title="Mèo cưng">🐱</button>
+<button class="stk-btn" data-sticker="🌸" title="Hoa anh đào">🌸</button>
+<button class="stk-btn" data-sticker="🌼" title="Cúc họa mi">🌼</button>
+<button class="stk-btn" data-sticker="🪩" title="Disco Ball Y2K">🪩</button>
+<button class="stk-btn" data-sticker="💿" title="Đĩa CD Y2K">💿</button>
+<button class="stk-btn" data-sticker="🕶️" title="Kính râm ngầu">🕶️</button>
+<button class="stk-btn" data-sticker="👑" title="Vương miện">👑</button>
+<button class="stk-btn" data-sticker="🎂" title="Bánh sinh nhật">🎂</button>
+<button class="stk-btn" data-sticker="☕" title="Cà phê Việt Nam">☕</button>
+<button class="stk-btn" data-sticker="🏮" title="Đèn lồng Hội An">🏮</button>
+<button class="stk-btn" data-sticker="🧧" title="Bao lì xì Tết">🧧</button>
+<button class="stk-btn" data-sticker="✈️" title="Máy bay du lịch">✈️</button>
+<button class="stk-btn" data-sticker="🎟️" title="Vé xem phim">🎟️</button>
+<button class="stk-btn" data-sticker="💌" title="Thư tình">💌</button>
+<button class="stk-btn" data-sticker="🎈" title="Bóng bay tiệc">🎈</button>
+<button class="stk-btn" data-sticker="🥂" title="Nâng ly chúc mừng">🥂</button>
+<button class="stk-btn" data-sticker="📸" title="Máy ảnh">📸</button>
+<button class="stk-btn" data-sticker="🎉" title="Pháo giấy">🎉</button>
+<button class="stk-btn" data-sticker="🥳" title="Mặt tiệc tùng">🥳</button>
+<button class="stk-btn" data-sticker="💐" title="Bó hoa">💐</button>
+<button class="stk-btn" data-sticker="💍" title="Nhẫn cưới">💍</button>
+<button class="stk-btn" data-sticker="🎊" title="Bóng hoa giấy">🎊</button>
+</div>
+</div>
+</div>
 
-    <!-- MODAL QUÉT QR MỞ TRANG TRÊN ĐIỆN THOẠI -->
-    <div id="qrModal" class="studio-modal-overlay" hidden>
-      <div class="studio-modal-card text-center max-w-xs">
-        <button id="closeQrModal" class="modal-x-btn">✕</button>
-        <div class="w-12 h-12 rounded-full bg-rose-50 mx-auto flex items-center justify-center text-studio-pink mb-2">
-          <i data-lucide="smartphone" class="w-6 h-6"></i>
-        </div>
-        <h3 class="font-black text-base text-stone-900">Quét QR mở trang trên điện thoại</h3>
-        <p class="text-xs text-stone-500 mt-1 mb-3">Ảnh chỉ lưu trên máy này — quét QR để mở cùng trang trên điện thoại rồi chụp/tải ảnh tại đó.</p>
+<!-- TAB: XUẤT ẢNH & IN & QR -->
+<div id="tabContentExport" class="tab-pane">
+<div class="export-actions-group">
+<button id="downloadBtn" class="export-main-btn" disabled>
+<i data-lucide="download" class="w-5 h-5"></i>
+<div>
+<strong class="block text-sm font-extrabold">TẢI ẢNH VỀ MÁY (HD 300 DPI)</strong>
+<small class="block text-stone-400 font-medium">Định dạng file PNG sắc nét chuẩn in ấn</small>
+</div>
+</button>
 
-        <div class="qrcode-wrapper">
-          <div id="qrcodeBox"></div>
-        </div>
+<div class="grid grid-cols-2 gap-2 mt-2">
+<button id="shareBtn" class="export-sub-btn" disabled title="Gửi ảnh qua Zalo, Messenger, AirDrop… bằng menu chia sẻ của thiết bị">
+<i data-lucide="share-2" class="w-4 h-4 text-rose-600"></i>
+<span>Gửi qua Zalo/Mess.</span>
+</button>
+<button id="qrBtn" class="export-sub-btn" disabled>
+<i data-lucide="qr-code" class="w-4 h-4 text-purple-600"></i>
+<span>Quét QR Mobile</span>
+</button>
+<button id="gifBtn" class="export-sub-btn" disabled title="Ghép các tấm trong khung thành GIF Boomerang chạy vô hạn">
+<i data-lucide="film" class="w-4 h-4 text-amber-600"></i>
+<span>GIF Boomerang</span>
+</button>
+<button id="printBtn" class="export-sub-btn" disabled>
+<i data-lucide="printer" class="w-4 h-4 text-sky-600"></i>
+<span>In trực tiếp</span>
+</button>
+<button id="copyStripBtn" class="export-sub-btn" disabled title="Sao chép dải ảnh vào Clipboard để dán nhanh">
+<i data-lucide="copy" class="w-4 h-4 text-emerald-600"></i>
+<span>Sao chép ảnh</span>
+</button>
+</div>
+</div>
+<p class="export-security-note">
+<i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600 inline"></i>
+Ảnh xử lý trực tiếp trên thiết bị của bạn — 100% riêng tư và bảo mật.
+</p>
+</div>
+</div>
+</div>
 
-        <div id="qrLocalWarning" class="qr-local-warning" hidden>
-          <span>⚠️</span>
-          <span>Bạn đang chạy bản <b>Local (localhost)</b> — điện thoại quét QR sẽ không mở được. Deploy lên Vercel/Netlify (HTTPS) thì QR mới hoạt động.</span>
-        </div>
+<!-- POPUP MODAL: CHỌN BỘ LỌC MÀU (K-FILTERS) -->
+<div id="filterModal" class="studio-modal-overlay" hidden>
+<div class="studio-modal-card">
+<div class="modal-header">
+<div class="flex items-center gap-2">
+<i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+<h3 class="font-extrabold text-sm">Chọn Bộ lọc màu (K-Beauty Filters)</h3>
+</div>
+<button id="closeFilterModal" class="modal-x-btn">✕</button>
+</div>
+<div class="modal-filters-grid" id="filterPicker">
+<button class="filter-card active" data-filter="none">
+<div class="preview-box"></div>
+<strong>Tự nhiên</strong>
+<small>Màu thực tế</small>
+</button>
+<button class="filter-card" data-filter="k-beauty">
+<div class="preview-box filter-k-beauty"></div>
+<strong>✨ K-Beauty</strong>
+<small>Sáng hồng mịn da</small>
+</button>
+<button class="filter-card" data-filter="vintage">
+<div class="preview-box filter-vintage"></div>
+<strong>🎞 Film 90s</strong>
+<small>Hoài niệm vintage</small>
+</button>
+<button class="filter-card" data-filter="bw">
+<div class="preview-box filter-bw"></div>
+<strong>🖤 Noir B&W</strong>
+<small>Đen trắng nghệ thuật</small>
+</button>
+<button class="filter-card" data-filter="warm">
+<div class="preview-box filter-warm"></div>
+<strong>🍑 Warm Peach</strong>
+<small>Tone ấm ngọt ngào</small>
+</button>
+<button class="filter-card" data-filter="cyber">
+<div class="preview-box filter-cyber"></div>
+<strong>💜 Cyberpunk</strong>
+<small>Tím neon cá tính</small>
+</button>
+<button class="filter-card" data-filter="seoul-film">
+<div class="preview-box filter-vintage"></div>
+<strong>🎬 Seoul Film</strong>
+<small>Phim Hàn Quốc ấm nhẹ</small>
+</button>
+<button class="filter-card" data-filter="soft-peach">
+<div class="preview-box filter-warm"></div>
+<strong>🌸 Soft Peach</strong>
+<small>Đào sáng da tươi tắn</small>
+</button>
+</div>
+</div>
+</div>
 
-        <p class="text-[10px] text-stone-400 mt-2">Muốn gửi ảnh thẳng qua Zalo/Messenger? Bấm nút <b>“Gửi qua Zalo/Mess.”</b> — ảnh không đi qua server nào.</p>
-        <button id="downloadFromModal" class="w-full mt-3 py-2.5 bg-studio-dark text-white text-xs font-black rounded-xl hover:bg-stone-800">
-          Tải về máy tính
-        </button>
-      </div>
-    </div>
+<!-- POPUP MODAL: TÁCH NỀN AI & CHỌN PHÔNG NỀN ẢO -->
+<div id="bgModal" class="studio-modal-overlay" hidden>
+<div class="studio-modal-card max-w-md">
+<div class="modal-header">
+<div class="flex items-center gap-2">
+<i data-lucide="wand-2" class="w-4 h-4 text-purple-500"></i>
+<h3 class="font-extrabold text-sm">Tách nền AI & Phông nền ảo</h3>
+</div>
+<button id="closeBgModal" class="modal-x-btn">✕</button>
+</div>
 
-    <!-- POPUP MODAL: THƯ VIỆN KHUNG ẢNH PHOTOBOOTH PHÓNG TO (100+ MẪU) -->
-    <div id="frameModal" class="studio-modal-overlay" hidden>
-      <div class="studio-modal-card max-w-3xl frame-modal-card">
-        <div class="modal-header">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-rose-50 flex items-center justify-center text-studio-pink">
-              <i data-lucide="layout-grid" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h3 class="font-extrabold text-base text-stone-900">Thư Viện Khung Ảnh Photobooth (100+ Mẫu)</h3>
-              <p class="text-xs text-stone-500">Xem ảnh lớn sắc nét, chọn mẫu ưng ý nhất cho bức ảnh kỷ niệm của bạn</p>
-            </div>
-          </div>
-          <button id="closeFrameModal" class="modal-x-btn">✕</button>
-        </div>
+<div class="flex items-center justify-between p-2.5 bg-stone-50 rounded-xl mb-3 border border-stone-200">
+<div>
+<strong class="text-xs block text-stone-800">Tách người khỏi nền bằng AI</strong>
+<small class="text-[11px] text-stone-500">Không cần phông xanh</small>
+</div>
+<label class="toggle-switch">
+<input id="aiSegToggle" type="checkbox" checked />
+<span></span>
+</label>
+</div>
 
-        <!-- Thanh tìm kiếm trong modal -->
-        <div class="modal-search-wrap">
-          <div class="frame-search-bar">
-            <i data-lucide="search" class="w-4 h-4 text-stone-400"></i>
-            <input type="text" id="modalFrameSearchInput" placeholder="Tìm kiếm nhanh tên khung (vd: Tết, Hội An, Cherry, Cyber, Film, Blackpink...)" autocomplete="off" />
-            <button type="button" id="clearModalFrameSearchBtn" class="clear-search-btn" hidden>✕</button>
-          </div>
-        </div>
+<div class="bg-category-tabs mb-2">
+<button class="f-chip active" data-cat="all">Tất cả</button>
+<button class="f-chip" data-cat="solid">Màu trơn</button>
+<button class="f-chip" data-cat="gradient">Gradient</button>
+<button class="f-chip" data-cat="scene">Cảnh ảo</button>
+</div>
 
-        <!-- Categories trong modal -->
-        <div class="frame-filter-chips modal-frame-chips">
-          <button class="f-chip active" data-modal-category="all">Tất cả (100+)</button>
-          <button class="f-chip" data-modal-category="studio-standard">⭐ Chuẩn Studio</button>
-          <button class="f-chip" data-modal-category="pinterest">✨ Họa Tiết Pinterest</button>
-          <button class="f-chip" data-modal-category="vietnam">🇻🇳 Việt Nam</button>
-          <button class="f-chip" data-modal-category="viet-holiday">🎊 Lễ hội VN</button>
-          <button class="f-chip" data-modal-category="viet-travel">🧳 Du lịch VN</button>
-          <button class="f-chip" data-modal-category="world">🌍 Thế Giới</button>
-          <button class="f-chip" data-modal-category="k-studio">🇰🇷 K-Studio</button>
-          <button class="f-chip" data-modal-category="y2k">⚡ Y2K / Cyber</button>
-          <button class="f-chip" data-modal-category="film">🎞 Film & Retro</button>
-          <button class="f-chip" data-modal-category="cute">🎀 Cute / Kawaii</button>
-          <button class="f-chip" data-modal-category="event">🎉 Tiệc & Kỷ niệm</button>
-          <button class="f-chip" data-modal-category="kpop">💿 K-Pop Idol</button>
-          <button class="f-chip" data-modal-category="trend-2026">🔥 Trend 2026</button>
-        </div>
+<div class="modal-bgs-grid" id="backgroundPicker"></div>
 
-        <!-- Grid thẻ khung lớn trong modal -->
-        <div class="modal-frames-grid" id="modalFramePicker"></div>
+<!-- Phụ kiện bám mặt AR — vẽ theo khuôn mặt ở live view, in vào ảnh chụp -->
+<div class="mt-3 pt-2 border-t border-stone-100">
+<strong class="text-xs block text-stone-800 mb-1.5">✨ Phụ kiện bám mặt (AR)</strong>
+<div class="flex gap-1.5 flex-wrap" id="facePropPicker">
+<button class="f-chip active" data-prop="off">Tắt</button>
+<button class="f-chip" data-prop="shades" title="Kính râm ngầu">🕶️</button>
+<button class="f-chip" data-prop="crown" title="Vương miện">👑</button>
+<button class="f-chip" data-prop="bunny" title="Tai thỏ">🐰</button>
+<button class="f-chip" data-prop="bow" title="Nơ xinh">🎀</button>
+<button class="f-chip" data-prop="hearts" title="Má hồng tim">🩷</button>
+<button class="f-chip" data-prop="sparkles" title="Lấp lánh">✨</button>
+</div>
+<small class="text-[11px] text-stone-500 block mt-1">Đồ vật bám theo khuôn mặt — lần chọn đầu tải nhẹ model AI (chỉ khi dùng).</small>
+</div>
 
-        <div class="modal-footer-tip">
-          <small class="text-stone-500 text-xs flex items-center justify-between w-full">
-            <span>✦ <strong>Mẹo:</strong> Bấm vào khung bất kỳ để áp dụng ngay vào dải ảnh photobooth.</span>
-            <span id="modalFrameCount" class="font-bold text-stone-400">100+ mẫu</span>
-          </small>
-        </div>
-      </div>
-    </div>
+<div class="mt-3 pt-2 border-t border-stone-100">
+<label class="custom-bg-btn-wide" for="customBgInput">
+<i data-lucide="upload" class="w-4 h-4 text-studio-pink"></i>
+<span>Tải ảnh phông nền riêng từ máy tính/điện thoại</span>
+<input type="file" id="customBgInput" accept="image/*" />
+</label>
+</div>
+</div>
+</div>
 
-    <!-- MODAL BẢNG PHÍM TẮT CHẾ ĐỘ BOOTH -->
-    <div id="shortcutModal" class="studio-modal-overlay" hidden>
-      <div class="studio-modal-card max-w-sm">
-        <div class="modal-header">
-          <div class="flex items-center gap-2">
-            <i data-lucide="keyboard" class="w-4 h-4 text-studio-pink"></i>
-            <h3 class="font-extrabold text-sm">Phím tắt chế độ Booth</h3>
-          </div>
-          <button id="closeShortcutModal" class="modal-x-btn">✕</button>
-        </div>
-        <div class="shortcut-list">
-          <div class="shortcut-row"><span class="kbd">Space</span><span>Bắt đầu chụp loạt (số tấm theo ô chọn)</span></div>
-          <div class="shortcut-row"><span class="kbd">Enter</span><span>Chụp nhanh 1 tấm lẻ</span></div>
-          <div class="shortcut-row"><span class="kbd">1 2 3 4 6 8 9</span><span>Đổi bố cục tương ứng</span></div>
-          <div class="shortcut-row"><span class="kbd">Esc</span><span>Hủy lần chụp / đóng cửa sổ</span></div>
-          <div class="shortcut-row"><span class="kbd">Delete</span><span>Xóa sticker đang chọn</span></div>
-          <div class="shortcut-row"><span class="kbd">F</span><span>Bật/tắt toàn màn hình (chế độ kiosk)</span></div>
-          <div class="shortcut-row"><span class="kbd">R</span><span>Chụp lại ô ảnh đang chọn</span></div>
-          <div class="shortcut-row"><span class="kbd">C</span><span>Sao chép dải ảnh vào Clipboard</span></div>
-          <div class="shortcut-row"><span class="kbd">M</span><span>Bật/tắt âm thanh nhanh</span></div>
-          <div class="shortcut-row"><span class="kbd">H</span><span>Lật ngang ô ảnh đang chọn</span></div>
-          <div class="shortcut-row"><span class="kbd">0</span><span>Đặt lại pan/zoom/lật ô ảnh đang chọn</span></div>
-          <div class="shortcut-row"><span class="kbd">+ -</span><span>Phóng to / Thu nhỏ ô ảnh đang chọn</span></div>
-          <div class="shortcut-row"><span class="kbd">P</span><span>In nhanh dải ảnh</span></div>
-          <div class="shortcut-row"><span class="kbd">G</span><span>Tạo nhanh GIF Boomerang</span></div>
-          <div class="shortcut-row"><span class="kbd">D</span><span>Tải nhanh dải ảnh PNG 300 DPI</span></div>
-          <div class="shortcut-row"><span class="kbd">W</span><span>Gửi nhanh qua Zalo / Messenger</span></div>
-          <div class="shortcut-row"><span class="kbd">N</span><span>Bắt đầu phiên chụp mới</span></div>
-          <div class="shortcut-row"><span class="kbd">A</span><span>Điền nhanh ảnh vào khung</span></div>
-          <div class="shortcut-row"><span class="kbd">X</span><span>Dọn nhanh kho ảnh</span></div>
-          <div class="shortcut-row"><span class="kbd">V</span><span>Đảo ngược thứ tự ảnh trên dải</span></div>
-          <div class="shortcut-row"><span class="kbd">S</span><span>Đổi nhanh Tab Trang trí / Xuất ảnh</span></div>
-          <div class="shortcut-row"><span class="kbd">B</span><span>Mở nhanh Tách nền AI & Phụ kiện</span></div>
-          <div class="shortcut-row"><span class="kbd">K</span><span>Mở nhanh modal Khung ảnh</span></div>
-          <div class="shortcut-row"><span class="kbd">L</span><span>Mở nhanh modal Bộ lọc màu</span></div>
-          <div class="shortcut-row"><span class="kbd">Q</span><span>Mở nhanh modal QR Chia sẻ</span></div>
-          <div class="shortcut-row"><span class="kbd">T</span><span>Đổi nhanh hẹn giờ chụp (1s–10s)</span></div>
-          <div class="shortcut-row"><span class="kbd">[ ]</span><span>Thu nhỏ / Phóng to sticker đang chọn</span></div>
-          <div class="shortcut-row"><span class="kbd">, .</span><span>Xoay sticker đang chọn ±15°</span></div>
-          <div class="shortcut-row"><span class="kbd">?</span><span>Mở bảng phím tắt này</span></div>
-        </div>
-        <p class="text-[10px] text-stone-400 mt-3 text-center">Mẹo chạy booth: bấm <b>Space</b> rồi đứng vào khung là đủ — không cần chạm chuột!</p>
-      </div>
-    </div>
+<!-- MODAL QUÉT QR MỞ TRANG TRÊN ĐIỆN THOẠI -->
+<div id="qrModal" class="studio-modal-overlay" hidden>
+<div class="studio-modal-card text-center max-w-xs">
+<button id="closeQrModal" class="modal-x-btn">✕</button>
+<div class="w-12 h-12 rounded-full bg-rose-50 mx-auto flex items-center justify-center text-studio-pink mb-2">
+<i data-lucide="smartphone" class="w-6 h-6"></i>
+</div>
+<h3 class="font-black text-base text-stone-900">Quét QR mở trang trên điện thoại</h3>
+<p class="text-xs text-stone-500 mt-1 mb-3">Ảnh chỉ lưu trên máy này — quét QR để mở cùng trang trên điện thoại rồi chụp/tải ảnh tại đó.</p>
 
-    <!-- Canvas phụ để render ảnh xuất HD 300 DPI -->
-    <canvas id="exportCanvas" hidden></canvas>
-    
-    <!-- Bộ ghép GIF + module in ảnh + AR props + dáng gợi ý + best-shot — nạp trước app.js -->
-    <script src="gif-encoder.js?v=20261129-gif-v1"></script>
-    <script src="print-utils.js?v=20261129-print-v1"></script>
-    <script src="face-props.js?v=20261205-gd028-v1"></script>
-    <script src="pose-voice.js?v=20261205-gd029-v1"></script>
-    <script src="best-shot.js?v=20261129-best-v1"></script>
-    <script src="frame-drawing.js?v=20261206-gd086-v1"></script>
-    <script src="frame-studio.js?v=20261206-gd086-v1"></script>
-    <script type="module" src="app.js?v=20261206-gd077-v1"></script>
-    <!-- Đăng ký service worker: chạy offline sau lần tải đầu (chỉ trên https/localhost) -->
-    <script>
-      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('sw.js?v=20261206-gd086-v1').catch(() => {});
-        });
-      }
-    </script>
-  </body>
+<div class="qrcode-wrapper">
+<div id="qrcodeBox"></div>
+</div>
+
+<div id="qrLocalWarning" class="qr-local-warning" hidden>
+<span>⚠️</span>
+<span>Bạn đang chạy bản <b>Local (localhost)</b> — điện thoại quét QR sẽ không mở được. Deploy lên Vercel/Netlify (HTTPS) thì QR mới hoạt động.</span>
+</div>
+
+<p class="text-[10px] text-stone-400 mt-2">Muốn gửi ảnh thẳng qua Zalo/Messenger? Bấm nút <b>“Gửi qua Zalo/Mess.”</b> — ảnh không đi qua server nào.</p>
+<button id="downloadFromModal" class="w-full mt-3 py-2.5 bg-studio-dark text-white text-xs font-black rounded-xl hover:bg-stone-800">
+Tải về máy tính
+</button>
+</div>
+</div>
+
+<!-- POPUP MODAL: THƯ VIỆN KHUNG ẢNH PHOTOBOOTH PHÓNG TO (100+ MẪU) -->
+<div id="frameModal" class="studio-modal-overlay" hidden>
+<div class="studio-modal-card max-w-3xl frame-modal-card">
+<div class="modal-header">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-xl bg-rose-50 flex items-center justify-center text-studio-pink">
+<i data-lucide="layout-grid" class="w-5 h-5"></i>
+</div>
+<div>
+<h3 class="font-extrabold text-base text-stone-900">Thư Viện Khung Ảnh Photobooth (100+ Mẫu)</h3>
+<p class="text-xs text-stone-500">Xem ảnh lớn sắc nét, chọn mẫu ưng ý nhất cho bức ảnh kỷ niệm của bạn</p>
+</div>
+</div>
+<button id="closeFrameModal" class="modal-x-btn">✕</button>
+</div>
+
+<!-- Thanh tìm kiếm trong modal -->
+<div class="modal-search-wrap">
+<div class="frame-search-bar">
+<i data-lucide="search" class="w-4 h-4 text-stone-400"></i>
+<input type="text" id="modalFrameSearchInput" placeholder="Tìm kiếm nhanh tên khung (vd: Tết, Hội An, Cherry, Cyber, Film, Blackpink...)" autocomplete="off" />
+<button type="button" id="clearModalFrameSearchBtn" class="clear-search-btn" hidden>✕</button>
+</div>
+</div>
+
+<!-- Categories trong modal -->
+<div class="frame-filter-chips modal-frame-chips">
+<button class="f-chip active" data-modal-category="all">Tất cả (100+)</button>
+<button class="f-chip" data-modal-category="studio-standard">⭐ Chuẩn Studio</button>
+<button class="f-chip" data-modal-category="pinterest">✨ Họa Tiết Pinterest</button>
+<button class="f-chip" data-modal-category="vietnam">🇻🇳 Việt Nam</button>
+<button class="f-chip" data-modal-category="viet-holiday">🎊 Lễ hội VN</button>
+<button class="f-chip" data-modal-category="viet-travel">🧳 Du lịch VN</button>
+<button class="f-chip" data-modal-category="world">🌍 Thế Giới</button>
+<button class="f-chip" data-modal-category="k-studio">🇰🇷 K-Studio</button>
+<button class="f-chip" data-modal-category="y2k">⚡ Y2K / Cyber</button>
+<button class="f-chip" data-modal-category="film">🎞 Film & Retro</button>
+<button class="f-chip" data-modal-category="cute">🎀 Cute / Kawaii</button>
+<button class="f-chip" data-modal-category="event">🎉 Tiệc & Kỷ niệm</button>
+<button class="f-chip" data-modal-category="kpop">💿 K-Pop Idol</button>
+<button class="f-chip" data-modal-category="trend-2026">🔥 Trend 2026</button>
+</div>
+
+<!-- Grid thẻ khung lớn trong modal -->
+<div class="modal-frames-grid" id="modalFramePicker"></div>
+
+<div class="modal-footer-tip">
+<small class="text-stone-500 text-xs flex items-center justify-between w-full">
+<span>✦ <strong>Mẹo:</strong> Bấm vào khung bất kỳ để áp dụng ngay vào dải ảnh photobooth.</span>
+<span id="modalFrameCount" class="font-bold text-stone-400">100+ mẫu</span>
+</small>
+</div>
+</div>
+</div>
+
+<!-- MODAL BẢNG PHÍM TẮT CHẾ ĐỘ BOOTH -->
+<div id="shortcutModal" class="studio-modal-overlay" hidden>
+<div class="studio-modal-card max-w-sm">
+<div class="modal-header">
+<div class="flex items-center gap-2">
+<i data-lucide="keyboard" class="w-4 h-4 text-studio-pink"></i>
+<h3 class="font-extrabold text-sm">Phím tắt chế độ Booth</h3>
+</div>
+<button id="closeShortcutModal" class="modal-x-btn">✕</button>
+</div>
+<div class="shortcut-list">
+<div class="shortcut-row"><span class="kbd">Space</span><span>Bắt đầu chụp loạt (số tấm theo ô chọn)</span></div>
+<div class="shortcut-row"><span class="kbd">Enter</span><span>Chụp nhanh 1 tấm lẻ</span></div>
+<div class="shortcut-row"><span class="kbd">1 2 3 4 6 8 9</span><span>Đổi bố cục tương ứng</span></div>
+<div class="shortcut-row"><span class="kbd">Esc</span><span>Hủy lần chụp / đóng cửa sổ</span></div>
+<div class="shortcut-row"><span class="kbd">Delete</span><span>Xóa sticker đang chọn</span></div>
+<div class="shortcut-row"><span class="kbd">F</span><span>Bật/tắt toàn màn hình (chế độ kiosk)</span></div>
+<div class="shortcut-row"><span class="kbd">R</span><span>Chụp lại ô ảnh đang chọn</span></div>
+<div class="shortcut-row"><span class="kbd">C</span><span>Sao chép dải ảnh vào Clipboard</span></div>
+<div class="shortcut-row"><span class="kbd">M</span><span>Bật/tắt âm thanh nhanh</span></div>
+<div class="shortcut-row"><span class="kbd">H</span><span>Lật ngang ô ảnh đang chọn</span></div>
+<div class="shortcut-row"><span class="kbd">0</span><span>Đặt lại pan/zoom/lật ô ảnh đang chọn</span></div>
+<div class="shortcut-row"><span class="kbd">+ -</span><span>Phóng to / Thu nhỏ ô ảnh đang chọn</span></div>
+<div class="shortcut-row"><span class="kbd">P</span><span>In nhanh dải ảnh</span></div>
+<div class="shortcut-row"><span class="kbd">G</span><span>Tạo nhanh GIF Boomerang</span></div>
+<div class="shortcut-row"><span class="kbd">D</span><span>Tải nhanh dải ảnh PNG 300 DPI</span></div>
+<div class="shortcut-row"><span class="kbd">W</span><span>Gửi nhanh qua Zalo / Messenger</span></div>
+<div class="shortcut-row"><span class="kbd">N</span><span>Bắt đầu phiên chụp mới</span></div>
+<div class="shortcut-row"><span class="kbd">A</span><span>Điền nhanh ảnh vào khung</span></div>
+<div class="shortcut-row"><span class="kbd">X</span><span>Dọn nhanh kho ảnh</span></div>
+<div class="shortcut-row"><span class="kbd">V</span><span>Đảo ngược thứ tự ảnh trên dải</span></div>
+<div class="shortcut-row"><span class="kbd">S</span><span>Đổi nhanh Tab Trang trí / Xuất ảnh</span></div>
+<div class="shortcut-row"><span class="kbd">B</span><span>Mở nhanh Tách nền AI & Phụ kiện</span></div>
+<div class="shortcut-row"><span class="kbd">K</span><span>Mở nhanh modal Khung ảnh</span></div>
+<div class="shortcut-row"><span class="kbd">L</span><span>Mở nhanh modal Bộ lọc màu</span></div>
+<div class="shortcut-row"><span class="kbd">Q</span><span>Mở nhanh modal QR Chia sẻ</span></div>
+<div class="shortcut-row"><span class="kbd">T</span><span>Đổi nhanh hẹn giờ chụp (1s–10s)</span></div>
+<div class="shortcut-row"><span class="kbd">[ ]</span><span>Thu nhỏ / Phóng to sticker đang chọn</span></div>
+<div class="shortcut-row"><span class="kbd">, .</span><span>Xoay sticker đang chọn ±15°</span></div>
+<div class="shortcut-row"><span class="kbd">?</span><span>Mở bảng phím tắt này</span></div>
+</div>
+<p class="text-[10px] text-stone-400 mt-3 text-center">Mẹo chạy booth: bấm <b>Space</b> rồi đứng vào khung là đủ — không cần chạm chuột!</p>
+</div>
+</div>
+
+<!-- Canvas phụ để render ảnh xuất HD 300 DPI -->
+<canvas id="exportCanvas" hidden></canvas>
+
+<!-- Bộ ghép GIF + module in ảnh + AR props + dáng gợi ý + best-shot — nạp trước app.js -->
+<script src="gif-encoder.js?v=20261129-gif-v1"></script>
+<script src="print-utils.js?v=20261129-print-v1"></script>
+<script src="face-props.js?v=20261205-gd028-v1"></script>
+<script src="pose-voice.js?v=20261205-gd029-v1"></script>
+<script src="best-shot.js?v=20261129-best-v1"></script>
+<script src="frame-drawing.js?v=20261206-gd086-v1"></script>
+<script src="frame-studio.js?v=20261206-gd086-v1"></script>
+<script type="module" src="app.js?v=20261206-gd077-v1"></script>
+<!-- Đăng ký service worker: chạy offline sau lần tải đầu (chỉ trên https/localhost) -->
+<script>
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+window.addEventListener('load', () => {
+navigator.serviceWorker.register('sw.js?v=20261206-gd086-v1').catch(() => {});
+});
+}
+</script>
+</body>
 </html>
