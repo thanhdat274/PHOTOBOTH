@@ -47,6 +47,9 @@
     s.scheduleSessionSave();
   }
 
+  // Thoát ký tự HTML cho chữ người dùng nhập (tránh vỡ thuộc tính value / chèn thẻ)
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
   function chip(label, title, isActive, style, dataset) {
     return `<button type="button" class="f-chip${isActive ? ' active' : ''}" ${dataset} ${style ? `style="${style}"` : ''} title="${title}">${label}</button>`;
   }
@@ -70,10 +73,10 @@
           </div>
           <div class="flex gap-1.5 flex-wrap">
             <div class="input-with-icon flex-1 min-w-[130px]">
-              <input type="text" data-sf-top maxlength="24" placeholder="Chữ trên khung" value="${cfg.topText}" />
+              <input type="text" data-sf-top maxlength="24" placeholder="Chữ trên khung" value="${esc(cfg.topText)}" />
             </div>
             <div class="input-with-icon flex-1 min-w-[130px]">
-              <input type="text" data-sf-bottom maxlength="24" placeholder="Chữ dưới khung ✦" value="${cfg.bottomText}" />
+              <input type="text" data-sf-bottom maxlength="24" placeholder="Chữ dưới khung ✦" value="${esc(cfg.bottomText)}" />
             </div>
           </div>
         </div>
@@ -84,7 +87,7 @@
         ${isApplied ? '<button type="button" class="f-chip" data-sf-clear title="Bỏ khung tự tạo, về khung mặc định">Bỏ khung này</button>' : ''}
         <span class="text-stone-300">|</span>
         <button type="button" class="f-chip" data-sf-save title="Lưu thiết kế hiện tại vào Mẫu của tôi (tối đa 5)">＋ Lưu mẫu</button>
-        ${samples.map((sm, i) => chip(`● ${sm.topText || sm.bg}`, 'Nạp lại mẫu này', false, '', `data-sf-load="${i}"`) + `<button type="button" class="text-stone-300 hover:text-rose-500 text-[10px]" data-sf-del="${i}" title="Xóa mẫu này">✕</button>`).join('')}
+        ${samples.map((sm, i) => chip(`● ${esc(sm.topText || sm.bg)}`, 'Nạp lại mẫu này', false, '', `data-sf-load="${i}"`) + `<button type="button" class="text-stone-300 hover:text-rose-500 text-[10px]" data-sf-del="${i}" title="Xóa mẫu này">✕</button>`).join('')}
       </div>
       <small class="text-[11px] text-stone-500 block mt-1" data-sf-hint>Khung áp dụng cho bố cục hiện tại (${app().state.layout} ô) — đổi bố cục sẽ tự sinh lại khớp giấy.</small>
     `;

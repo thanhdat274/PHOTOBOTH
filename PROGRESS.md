@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–090 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–091 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ091 — Sửa lỗi chữ có `"` / `<` làm vỡ ô nhập Frame Studio:** thêm `esc()` thoát HTML cho `value` ô chữ trên/dưới và nhãn mẫu (`frame-studio.js`); test chữ `A"B<i>x` giữ nguyên trong ô, không chèn thẻ. Payload +~230 B.
 
 - **GĐ090 — Frame Studio tự chọn chữ sáng/tối theo độ sáng màu nền (Luật 1):** chọn màu nền tối không còn bị chữ tối khó đọc; công thức độ sáng 0.299R+0.587G+0.114B < 140 → chữ sáng, vẫn chỉnh tay được. Test: nền kem → chữ tối; đen/đỏ → chữ sáng; không lỗi console. Payload +~330 B.
 
