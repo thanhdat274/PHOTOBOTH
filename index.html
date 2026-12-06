@@ -47,7 +47,7 @@
     <!-- QR Code Library -->
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261206-gd056-v1" />
+    <link rel="stylesheet" href="style.css?v=20261206-gd057-v1" />
     <link rel="stylesheet" href="responsive.css?v=1" />
   </head>
   <body class="bg-studio-bg text-studio-dark font-sans min-h-screen selection:bg-rose-500 selection:text-white antialiased">
@@ -693,6 +693,7 @@
           <div class="shortcut-row"><span class="kbd">D</span><span>Tải nhanh dải ảnh PNG 300 DPI</span></div>
           <div class="shortcut-row"><span class="kbd">W</span><span>Gửi nhanh qua Zalo / Messenger</span></div>
           <div class="shortcut-row"><span class="kbd">N</span><span>Bắt đầu phiên chụp mới</span></div>
+          <div class="shortcut-row"><span class="kbd">A</span><span>Điền nhanh ảnh vào khung</span></div>
           <div class="shortcut-row"><span class="kbd">[ ]</span><span>Thu nhỏ / Phóng to sticker đang chọn</span></div>
           <div class="shortcut-row"><span class="kbd">, .</span><span>Xoay sticker đang chọn ±15°</span></div>
           <div class="shortcut-row"><span class="kbd">?</span><span>Mở bảng phím tắt này</span></div>
@@ -712,12 +713,12 @@
     <script src="best-shot.js?v=20261129-best-v1"></script>
     <script src="frame-drawing.js?v=20261206-gd033-v1"></script>
     <script src="frame-studio.js?v=20261206-gd046-v1"></script>
-    <script type="module" src="app.js?v=20261206-gd056-v1"></script>
+    <script type="module" src="app.js?v=20261206-gd057-v1"></script>
     <!-- Đăng ký service worker: chạy offline sau lần tải đầu (chỉ trên https/localhost) -->
     <script>
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('sw.js?v=20261206-gd056-v1').catch(() => {});
+          navigator.serviceWorker.register('sw.js?v=20261206-gd057-v1').catch(() => {});
         });
       }
     </script>

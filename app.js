@@ -3030,6 +3030,8 @@ function setupEventListeners() {
       if (!state.busy && shareBtn && !shareBtn.disabled) shareBtn.click();
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'n') {
       if (!state.busy && clearAllBtn) clearAllBtn.click();
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'a') {
+      if (!state.busy && autoFillBtn && !autoFillBtn.disabled) autoFillBtn.click();
     }
   });
 
