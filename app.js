@@ -1430,6 +1430,7 @@ function updateStripPreview() {
 // Đổi bố cục — dùng chung cho click chuột, phím tắt và khôi phục phiên
 function applyLayout(layoutId) {
   state.layout = layoutId;
+  state.swapSourceSlot = null;
   const selectedFrame = framesConfig.find(f => f.id === state.frame);
   // Do not leave a removed Burgundy Bloom variant on the stage after the
   // user switches to 1, 8, or 9 photos. Fall back to the neutral studio
@@ -3051,6 +3052,7 @@ function setupEventListeners() {
       state.photoPool = [];
       state.slotAssignments = state.slotAssignments.map(() => null);
       state.slotTransforms = {};
+      state.swapSourceSlot = null;
       hasUnexportedChanges = false;
       renderPhotoPool();
       updateStripPreview();
