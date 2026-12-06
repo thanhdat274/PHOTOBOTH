@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–077 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–078 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ078 — Lưu phiên khi "Đặt lại" Frame Studio:** gọi `scheduleSessionSave()` trong nhánh reset (`frame-studio.js`) để khôi phục không về khung cũ; bump cache gd078; `node --check` pass.
 
 - **GĐ077 — Dọn gọn dòng trống & chuẩn hóa UTF-8 LF `app.js`:** `app.js` 3.978 dòng (187.932 bytes, `<= 4.000` dòng), QA pass desktop + mobile.
 

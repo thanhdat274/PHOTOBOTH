@@ -115,6 +115,7 @@
           s.state.studioFrame = { ...cfg };
           regenerate();
         }
+        if (typeof s.scheduleSessionSave === 'function') s.scheduleSessionSave();
         renderControls();
         return;
       }
