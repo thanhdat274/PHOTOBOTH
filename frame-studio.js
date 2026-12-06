@@ -15,7 +15,7 @@
   const COLORS = [
     ['#181424', 'Đen ngầu'], ['#FF385C', 'Hồng Snapbox'], ['#795290', 'Tím Seoul'],
     ['#1B2430', 'Navy cổ điển'], ['#0F4C3A', 'Xanh rêu'], ['#FFF7EE', 'Kem Photoism'],
-    ['#FFE3EC', 'Hồng pastel'], ['#F7E8D0', 'Be ấm']
+    ['#FFE3EC', 'Hồng pastel'], ['#F7E8D0', 'Be ấm'], ['#FFF3B0', 'Kem Bơ'], ['#2B4162', 'Xanh Denim']
   ];
   const PATTERNS = [['none', 'Trơn'], ['dots', 'Chấm bi'], ['stripes', 'Sọc'], ['hearts', 'Trái tim'], ['stars', 'Ngôi sao'], ['gradient', 'Gradient']];
   const MAX_SAMPLES = 5;
