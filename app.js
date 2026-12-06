@@ -2840,6 +2840,7 @@ function setupEventListeners() {
           t.flipH = !t.flipH;
           scheduleSessionSave();
           updateStripPreview();
+          if (shotStatus) shotStatus.textContent = t.flipH ? '↔ Đã lật ngang ô ảnh' : '↔ Đã bỏ lật ngang ô ảnh';
         }
       }
       return;
@@ -3023,6 +3024,7 @@ function setupEventListeners() {
           t.flipH = !t.flipH;
           scheduleSessionSave();
           updateStripPreview();
+          if (shotStatus) shotStatus.textContent = t.flipH ? '↔ Đã lật ngang ô ảnh' : '↔ Đã bỏ lật ngang ô ảnh';
         }
       }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'p') {
@@ -3053,6 +3055,7 @@ function setupEventListeners() {
           t.z = 1; t.tx = 0; t.ty = 0; t.flipH = false;
           scheduleSessionSave();
           updateStripPreview();
+          if (shotStatus) shotStatus.textContent = '⟲ Đã đặt lại ô ảnh';
         }
       }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === '=' || e.key === '+' || e.key === '-')) {
