@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–078 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–079 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ079 — Sửa "Đặt lại" Frame Studio dùng pattern `'none'` đúng chip:** trước đó đặt `'plain'` nên không chip nào sáng; QA GĐ078+079 pass desktop + mobile (không tràn ngang, không lỗi console ngoài camera bị chặn trong pane).
 
 - **GĐ078 — Lưu phiên khi "Đặt lại" Frame Studio:** gọi `scheduleSessionSave()` trong nhánh reset (`frame-studio.js`) để khôi phục không về khung cũ; bump cache gd078; `node --check` pass.
 
@@ -214,6 +216,8 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - Bộ khung PNG tham chiếu một số file asset không tồn tại ở đường dẫn phẳng (vd `assets/frames/tet-an-vui.png`) — chưa thấy ảnh hưởng lúc chạy (probe quét toàn bộ khung×bố cục không gặp 404 runtime); rà lại khi làm Frame Studio.
 
 ## Backlog (theo thứ tự ưu tiên)
+
+0. **Nạp lại 2026-12-06:** (a) thêm họa tiết Frame Studio (kẻ ô, hoa, Tết) trong frame-drawing.js, không đụng app.js; (b) rà audit các giá trị cfg Frame Studio lệch enum; (c) test điện thoại thật (đang chờ).
 
 1. **Chế độ Event/Kiosk** — nhập tên khách in lên dải, hàng đợi phiên cho tiệc; fullscreen (phím F) + giữ màn hình sáng (Wake Lock) đã có; **hoãn xây sâu đến khi có một lần chạy thật trên điện thoại** (đã có fullscreen + Wake Lock + reset sạch).
 2. **Frame Studio** — UI cho người dùng tự dựng khung từ màu/pattern/text (nâng cấp engine `drawCustomFramePattern` hiện có).

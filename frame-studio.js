@@ -110,7 +110,7 @@
         return;
       }
       if (e.target.closest('[data-sf-reset]')) {
-        cfg = { bg: '#FFFFFF', pattern: 'plain', topText: '', bottomText: '', textLight: false };
+        cfg = { bg: '#FFFFFF', pattern: 'none', topText: '', bottomText: '', textLight: false };
         if (s.state.frame === 'custom' && s.state.studioFrame) {
           s.state.studioFrame = { ...cfg };
           regenerate();
