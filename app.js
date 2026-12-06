@@ -3066,6 +3066,12 @@ function setupEventListeners() {
     state.caption = e.target.value;
     updateStripPreview();
   });
+  captionInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      captionInput.blur();
+    }
+  });
 
   showDateToggle.addEventListener('change', e => {
     state.showDate = e.target.checked;

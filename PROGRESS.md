@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–049 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–050 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ050 — Nhấn `Enter` ở ô Chữ kỷ niệm tự ẩn bàn phím trên mobile:** thêm `keydown` `Enter` gọi `captionInput.blur()` (`app.js`); QA pass desktop + mobile.
 
 - **GĐ049 — Tự động hủy chế độ Đổi ô khi bấm "Chụp mới":** đặt `state.swapSourceSlot = null` trong handler Chụp mới (`app.js`); QA pass desktop + mobile.
 
@@ -213,3 +215,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ047 (2026-12-06): Tự động hủy chế độ Đổi ô (`swapSourceSlot = null`) khi đổi bố cục hoặc dọn kho; QA pass desktop + mobile.
 - GĐ048 (2026-12-06): Tự động hủy chế độ Đổi ô (`swapSourceSlot = null`) khi bắt đầu chụp mới; QA pass desktop + mobile.
 - GĐ049 (2026-12-06): Tự động hủy chế độ Đổi ô (`swapSourceSlot = null`) khi bấm Chụp mới; QA pass desktop + mobile.
+- GĐ050 (2026-12-06): Nhấn `Enter` ở ô Chữ kỷ niệm tự ẩn bàn phím trên mobile (`captionInput.blur()`); QA pass desktop + mobile.
