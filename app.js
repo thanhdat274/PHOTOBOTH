@@ -3040,6 +3040,14 @@ function setupEventListeners() {
       if (!state.busy && filterModal) { filterModal.hidden = false; refreshLucideIcons(); }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'q') {
       if (!state.busy && qrBtn && !qrBtn.disabled) qrBtn.click();
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 't') {
+      if (!state.busy) {
+        const chips = Array.from(document.querySelectorAll('#timerSelector .timer-chip'));
+        if (chips.length) {
+          const curIdx = chips.findIndex(c => c.classList.contains('active'));
+          chips[(curIdx + 1) % chips.length].click();
+        }
+      }
     }
   });
 
