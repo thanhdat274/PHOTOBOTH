@@ -1754,6 +1754,7 @@ async function startShootingSequence(numShots = 1, targetSlotIndex = null) {
 
   state.busy = true;
   state.cancelShooting = false;
+  state.swapSourceSlot = null;
   shootBtn.disabled = true;
   shootSingleBtn.disabled = true;
   requestWakeLock(); // giữ màn hình sáng suốt phiên chụp (kiosk)

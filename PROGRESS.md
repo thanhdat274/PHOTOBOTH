@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–047 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–048 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ048 — Tự động hủy chế độ Đổi ô khi bắt đầu chụp mới:** đặt `state.swapSourceSlot = null` đầu `startShootingSequence()` (`app.js`); QA pass desktop + mobile.
 
 - **GĐ047 — Tự động hủy chế độ Đổi ô khi đổi bố cục hoặc dọn kho:** đặt `state.swapSourceSlot = null` trong `applyLayout()` và `clearPoolBtn` (`app.js`); QA pass desktop + mobile.
 
@@ -207,3 +209,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ045 (2026-12-06): Thêm 2 phông nền AI mới — Kem Hồng Seoul (`#FFF0F3`) & Xanh Bạc Hà (`#E6F7F2`); QA pass desktop + mobile.
 - GĐ046 (2026-12-06): Thêm 2 màu preset mới trong Frame Studio — Kem Bơ (`#FFF3B0`) & Xanh Denim (`#2B4162`); QA pass desktop + mobile.
 - GĐ047 (2026-12-06): Tự động hủy chế độ Đổi ô (`swapSourceSlot = null`) khi đổi bố cục hoặc dọn kho; QA pass desktop + mobile.
+- GĐ048 (2026-12-06): Tự động hủy chế độ Đổi ô (`swapSourceSlot = null`) khi bắt đầu chụp mới; QA pass desktop + mobile.
