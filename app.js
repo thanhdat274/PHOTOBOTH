@@ -3020,6 +3020,8 @@ function setupEventListeners() {
           updateStripPreview();
         }
       }
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'p') {
+      if (!state.busy && printBtn && !printBtn.disabled) printBtn.click();
     }
   });
 
