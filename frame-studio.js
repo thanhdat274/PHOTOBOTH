@@ -17,7 +17,7 @@
     ['#1B2430', 'Navy cổ điển'], ['#0F4C3A', 'Xanh rêu'], ['#FFF7EE', 'Kem Photoism'],
     ['#FFE3EC', 'Hồng pastel'], ['#F7E8D0', 'Be ấm'], ['#FFF3B0', 'Kem Bơ'], ['#2B4162', 'Xanh Denim']
   ];
-  const PATTERNS = [['none', 'Trơn'], ['dots', 'Chấm bi'], ['stripes', 'Sọc'], ['hearts', 'Trái tim'], ['stars', 'Ngôi sao'], ['gradient', 'Gradient']];
+  const PATTERNS = [['none', 'Trơn'], ['dots', 'Chấm bi'], ['stripes', 'Sọc'], ['hearts', 'Trái tim'], ['stars', 'Ngôi sao'], ['flowers', 'Hoa'], ['grid', 'Kẻ ô'], ['gradient', 'Gradient']];
   const MAX_SAMPLES = 5;
 
   let cfg = { bg: '#181424', pattern: 'dots', topText: '', bottomText: '', textLight: true };

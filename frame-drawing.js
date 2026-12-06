@@ -615,6 +615,18 @@ function drawCustomFramePattern(ctx, w, h, frameCfg) {
           for (let y = zy + step / 2; y < zy + zh; y += step) {
             for (let x = zx + step / 2; x < zx + zw; x += step) ctx.fillText('♥', x, y);
           }
+        } else if (cfg.pattern === 'flowers') {
+          ctx.font = Math.max(12, step * 0.55) + 'px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (let y = zy + step / 2; y < zy + zh; y += step) {
+            for (let x = zx + step / 2; x < zx + zw; x += step) ctx.fillText('✿', x, y);
+          }
+        } else if (cfg.pattern === 'grid') {
+          ctx.lineWidth = Math.max(1, step * 0.06);
+          ctx.strokeStyle = soft;
+          for (let x = zx; x <= zx + zw; x += step) { ctx.beginPath(); ctx.moveTo(x, zy); ctx.lineTo(x, zy + zh); ctx.stroke(); }
+          for (let y = zy; y <= zy + zh; y += step) { ctx.beginPath(); ctx.moveTo(zx, y); ctx.lineTo(zx + zw, y); ctx.stroke(); }
         } else if (cfg.pattern === 'stars') {
           ctx.font = Math.max(12, step * 0.5) + 'px sans-serif';
           ctx.textAlign = 'center';
