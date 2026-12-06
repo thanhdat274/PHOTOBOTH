@@ -2935,10 +2935,15 @@ function setupEventListeners() {
     const active = document.activeElement;
     const typing = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
 
-    // Delete/Backspace xóa sticker đang chọn
+    // Delete/Backspace xóa sticker đang chọn; [ / ] thu nhỏ / phóng to sticker
     if (!typing && state.selectedStickerId !== null && (e.key === 'Delete' || e.key === 'Backspace')) {
       e.preventDefault();
       deleteSticker(state.selectedStickerId);
+      return;
+    }
+    if (!typing && state.selectedStickerId !== null && (e.key === '[' || e.key === ']')) {
+      e.preventDefault();
+      handleStickerAction(e.key === '[' ? 'shrink' : 'grow', state.selectedStickerId);
       return;
     }
     if (typing) return;
