@@ -3038,6 +3038,8 @@ function setupEventListeners() {
       if (!state.busy && frameModal) { frameModal.hidden = false; refreshLucideIcons(); }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'l') {
       if (!state.busy && filterModal) { filterModal.hidden = false; refreshLucideIcons(); }
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'q') {
+      if (!state.busy && qrBtn && !qrBtn.disabled) qrBtn.click();
     }
   });
 
