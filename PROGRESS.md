@@ -13,7 +13,7 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–095 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–096 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
 
@@ -21,6 +21,7 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - **GĐ093 — Rà phím tắt khi gõ trong ô chữ Frame Studio:** n/x/a/k/q/d không kích hoạt phím tắt (kho ảnh giữ nguyên, không mở modal, không hỏi confirm). Không sửa code.
 - **GĐ094 — Audit enum Frame Studio:** 8 pattern trong UI (none/dots/stripes/hearts/stars/flowers/grid/gradient) đều có nhánh vẽ trong `drawStudioFrame`; giá trị lạ rơi về nền phẳng, không lỗi. Backlog 0(b) xong. Không sửa code.
 - **GĐ095 — Chạy thật audit họa tiết:** gọi `drawStudioFrame` với 8 pattern + `plain` + giá trị lạ trên canvas 300×900, chữ có ký tự HTML: không ném lỗi, mỗi pattern ra pixel khác nhau, giá trị lạ về nền phẳng. Không sửa code.
+- **GĐ096 — Xem bằng mắt 6 họa tiết Frame Studio:** chấm bi, sọc, trái tim, ngôi sao, hoa, kẻ ô đều vẽ đúng và đọc rõ chữ trên nền hồng. Không sửa code.
 
 - **GĐ091 — Sửa lỗi chữ có `"` / `<` làm vỡ ô nhập Frame Studio:** thêm `esc()` thoát HTML cho `value` ô chữ trên/dưới và nhãn mẫu (`frame-studio.js`); test chữ `A"B<i>x` giữ nguyên trong ô, không chèn thẻ. Payload +~230 B.
 
