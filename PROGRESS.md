@@ -222,6 +222,8 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 
 ## Cần theo dõi / Cần duyệt
 
+- **Không bỏ thụt lề JS (quyết định GĐ088):** thử bằng acorn, AST giống hệt và tiết kiệm 17,5 KB, nhưng mã nguồn mất khả năng đọc/bảo trì mà người dùng không được lợi gì (SW đã cache). Đã hoàn tác. Nếu cần giảm payload thật sự, dùng bước build minify riêng thay vì sửa nguồn.
+
 - **Payload vượt trần 380 KB (đo 2026-12-06: 408.545 B):** audit CSS chết lần 3 = sạch (22 class nghi ngờ đều có trong JS/HTML); tăng trưởng đến từ app.js 167→188 KB qua GĐ015–076 (~21 KB comment + phím tắt/phản hồi nhỏ). **Quyết định Leader:** đóng băng payload ở 410 KB (không được tăng thêm), việc giảm thật chờ người dùng duyệt vì cách duy nhất còn lại là xóa comment/tính năng nhỏ. Từ nay ngừng thêm phím tắt/phản hồi vi mô; ưu tiên chiều sâu có giá trị người dùng.
 
 - Đã test kiosk + GIF + pose prompt + in đôi + AR props + fullscreen trên headless Chrome (desktop 1280×720 + viewport mobile 390×844, camera giả); **chưa test trên điện thoại thật** có camera trước/sau, giọng vi thật và mặt thật (AR props) — cần một lần chạy thật trước khi đem ra sự kiện. Fullscreen chưa test trên máy cài kiosk thật (headless Chrome có đặc thù riêng về visibility).
