@@ -3016,7 +3016,10 @@ function setupEventListeners() {
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'c') {
       if (!state.busy) copyStripToClipboard();
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'm') {
-      if (soundToggleBtn) soundToggleBtn.click();
+      if (soundToggleBtn) {
+        soundToggleBtn.click();
+        if (shotStatus) shotStatus.textContent = state.soundEnabled ? '🔊 Đã bật âm thanh' : '🔇 Đã tắt âm thanh';
+      }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'h') {
       if (state.activeSlotIndex !== null && state.activeSlotIndex >= 0) {
         const t = getSlotTransform(state.slotAssignments[state.activeSlotIndex]);
