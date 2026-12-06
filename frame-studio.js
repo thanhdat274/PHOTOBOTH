@@ -208,6 +208,7 @@
     }
     if (s.state.studioFrame) {
       cfg = { ...cfg, ...s.state.studioFrame };
+      if (cfg.pattern === 'plain') cfg.pattern = 'none'; // phiên cũ lưu giá trị lỗi 'plain'
       regenerate();
     }
     renderControls();

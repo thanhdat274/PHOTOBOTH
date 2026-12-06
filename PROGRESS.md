@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–084 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–085 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ085 — Đọc được phiên cũ có `pattern:'plain'` (Luật 5):** chuẩn hóa về `'none'` khi nạp `studioFrame` (`frame-studio.js`); test nạp phiên giả + reload: chip Trơn sáng, màu nền giữ. Payload +~90 B (chấp nhận do bảo vệ dữ liệu người dùng).
 
 - **GĐ084 — QA mobile 375px cho 8 chip họa tiết Frame Studio + cập nhật bảng ngân sách:** chip wrap 2 cột, không tràn; trần payload tạm 410 KB (đóng băng).
 
