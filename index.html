@@ -47,7 +47,7 @@
     <!-- QR Code Library -->
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261206-gd066-v1" />
+    <link rel="stylesheet" href="style.css?v=20261206-gd067-v1" />
     <link rel="stylesheet" href="responsive.css?v=1" />
   </head>
   <body class="bg-studio-bg text-studio-dark font-sans min-h-screen selection:bg-rose-500 selection:text-white antialiased">
@@ -688,6 +688,7 @@
           <div class="shortcut-row"><span class="kbd">C</span><span>Sao chép dải ảnh vào Clipboard</span></div>
           <div class="shortcut-row"><span class="kbd">M</span><span>Bật/tắt âm thanh nhanh</span></div>
           <div class="shortcut-row"><span class="kbd">H</span><span>Lật ngang ô ảnh đang chọn</span></div>
+          <div class="shortcut-row"><span class="kbd">0</span><span>Đặt lại pan/zoom/lật ô ảnh đang chọn</span></div>
           <div class="shortcut-row"><span class="kbd">P</span><span>In nhanh dải ảnh</span></div>
           <div class="shortcut-row"><span class="kbd">G</span><span>Tạo nhanh GIF Boomerang</span></div>
           <div class="shortcut-row"><span class="kbd">D</span><span>Tải nhanh dải ảnh PNG 300 DPI</span></div>
@@ -721,12 +722,12 @@
     <script src="best-shot.js?v=20261129-best-v1"></script>
     <script src="frame-drawing.js?v=20261206-gd033-v1"></script>
     <script src="frame-studio.js?v=20261206-gd046-v1"></script>
-    <script type="module" src="app.js?v=20261206-gd066-v1"></script>
+    <script type="module" src="app.js?v=20261206-gd067-v1"></script>
     <!-- Đăng ký service worker: chạy offline sau lần tải đầu (chỉ trên https/localhost) -->
     <script>
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('sw.js?v=20261206-gd066-v1').catch(() => {});
+          navigator.serviceWorker.register('sw.js?v=20261206-gd067-v1').catch(() => {});
         });
       }
     </script>

@@ -3046,6 +3046,15 @@ function setupEventListeners() {
         const nextTab = document.querySelector('.tab-btn:not(.active)');
         if (nextTab) nextTab.click();
       }
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '0') {
+      if (state.activeSlotIndex !== null && state.activeSlotIndex >= 0) {
+        const t = getSlotTransform(state.slotAssignments[state.activeSlotIndex]);
+        if (t) {
+          t.z = 1; t.tx = 0; t.ty = 0; t.flipH = false;
+          scheduleSessionSave();
+          updateStripPreview();
+        }
+      }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'b') {
       if (!state.busy && bgModal) { bgModal.hidden = false; refreshLucideIcons(); }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'k') {
