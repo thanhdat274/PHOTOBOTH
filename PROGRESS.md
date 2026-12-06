@@ -17,7 +17,7 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 
 ### Các giai đoạn đã xong gần đây:
 
-- **GĐ086 — Giảm payload: bỏ comment CSS + dòng trống thừa:** `style.css` 117.703→111.038 B (3.736→~3.3xx dòng); chứng minh tương đương: sau khi bỏ comment/khoảng trắng, bản cũ và mới giống hệt từng ký tự. Payload 408.6→402.0 KB (vẫn > 380 KB, còn ~22 KB; phần còn lại là comment/thụt lề `app.js`).
+- **GĐ086 — Giảm payload: bỏ comment CSS + dòng trống thừa:** `style.css` 117.703→111.038 B (3.736→~3.3xx dòng); chứng minh tương đương: sau khi bỏ comment/khoảng trắng, bản cũ và mới giống hệt từng ký tự. Payload 408.6→402.0 KB (đã mở lại trang sau thay đổi: bố cục/màu/nút đúng, không lỗi ngoài camera bị chặn; vẫn > 380 KB, còn ~22 KB; phần còn lại là comment/thụt lề `app.js`).
 
 - **GĐ085 — Đọc được phiên cũ có `pattern:'plain'` (Luật 5):** chuẩn hóa về `'none'` khi nạp `studioFrame` (`frame-studio.js`); test nạp phiên giả + reload: chip Trơn sáng, màu nền giữ. Payload +~90 B (chấp nhận do bảo vệ dữ liệu người dùng).
 
