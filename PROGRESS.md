@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–043 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–044 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ044 — Thêm tùy chọn hẹn giờ nhanh 1s:** thêm `<button class="timer-chip" data-time="1">1s</button>` vào `#timerSelector` (`index.html`); QA pass desktop + mobile.
 
 - **GĐ043 — Nhấn `Enter` để Áp dụng nhanh trong Frame Studio:** thêm listener `keydown` `Enter` trên `[data-sf-top]` / `[data-sf-bottom]` trong `frame-studio.js` để áp dụng khung ngay; QA pass desktop + mobile.
 
@@ -195,3 +197,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ041 (2026-12-06): Nút `↺ Mặc định` trong Frame Studio (`frame-studio.js`); QA pass desktop + mobile.
 - GĐ042 (2026-12-06): Dọn gọn payload & chuẩn hóa UTF-8 LF (`app.js`, `style.css`); QA pass desktop + mobile.
 - GĐ043 (2026-12-06): Nhấn `Enter` để Áp dụng nhanh trong Frame Studio (`frame-studio.js`); QA pass desktop + mobile.
+- GĐ044 (2026-12-06): Thêm tùy chọn hẹn giờ nhanh `1s` vào `#timerSelector`; QA pass desktop + mobile.

@@ -47,7 +47,7 @@
     <!-- QR Code Library -->
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261206-gd043-v1" />
+    <link rel="stylesheet" href="style.css?v=20261206-gd044-v1" />
     <link rel="stylesheet" href="responsive.css?v=1" />
   </head>
   <body class="bg-studio-bg text-studio-dark font-sans min-h-screen selection:bg-rose-500 selection:text-white antialiased">
@@ -149,6 +149,7 @@
             <!-- Nút chỉnh Thời gian đếm ngược -->
             <div class="dock-item">
               <div class="timer-chips" id="timerSelector">
+                <button class="timer-chip" data-time="1">1s</button>
                 <button class="timer-chip" data-time="3">3s</button>
                 <button class="timer-chip active" data-time="5">5s</button>
                 <button class="timer-chip" data-time="8">8s</button>
@@ -711,7 +712,7 @@
     <script>
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('sw.js?v=20261206-gd043-v1').catch(() => {});
+          navigator.serviceWorker.register('sw.js?v=20261206-gd044-v1').catch(() => {});
         });
       }
     </script>
