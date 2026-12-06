@@ -2955,6 +2955,14 @@ function setupEventListeners() {
       handleStickerAction(e.key === ',' ? 'rot-left' : 'rot-right', state.selectedStickerId);
       return;
     }
+    if (e.key === 'Escape') {
+      const openModal = [filterModal, bgModal, qrModal, frameModal, shortcutModal].find(m => m && !m.hidden);
+      if (openModal) {
+        if (typing && active.blur) active.blur();
+        openModal.hidden = true;
+        return;
+      }
+    }
     if (typing) return;
 
     if (e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar' || e.key === 'Space') {
