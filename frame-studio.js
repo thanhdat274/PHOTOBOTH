@@ -173,6 +173,16 @@
         regenerate();
       }
     });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.target.matches('[data-sf-top]') || e.target.matches('[data-sf-bottom]'))) {
+        e.preventDefault();
+        const s = app();
+        if (!s) return;
+        s.state.studioFrame = { ...cfg };
+        regenerate();
+        renderControls();
+      }
+    });
   }
 
   function injectSection() {
