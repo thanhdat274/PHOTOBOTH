@@ -3034,6 +3034,8 @@ function setupEventListeners() {
       if (!state.busy && autoFillBtn && !autoFillBtn.disabled) autoFillBtn.click();
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'x') {
       if (!state.busy && clearPoolBtn && !clearPoolBtn.disabled) clearPoolBtn.click();
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'v') {
+      if (!state.busy && reverseSlotsBtn && !reverseSlotsBtn.disabled) reverseSlotsBtn.click();
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'b') {
       if (!state.busy && bgModal) { bgModal.hidden = false; refreshLucideIcons(); }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'k') {
