@@ -80,6 +80,7 @@
       </div>
       <div class="flex gap-1.5 flex-wrap items-center mt-2">
         <button type="button" class="f-chip active" data-sf-apply>✨ Áp dụng khung này</button>
+        <button type="button" class="f-chip" data-sf-reset title="Đặt lại về mặc định">↺ Mặc định</button>
         ${isApplied ? '<button type="button" class="f-chip" data-sf-clear title="Bỏ khung tự tạo, về khung mặc định">Bỏ khung này</button>' : ''}
         <span class="text-stone-300">|</span>
         <button type="button" class="f-chip" data-sf-save title="Lưu thiết kế hiện tại vào Mẫu của tôi (tối đa 5)">＋ Lưu mẫu</button>
@@ -105,6 +106,15 @@
       if (applyEl) {
         s.state.studioFrame = { ...cfg };
         regenerate();
+        renderControls();
+        return;
+      }
+      if (e.target.closest('[data-sf-reset]')) {
+        cfg = { bg: '#FFFFFF', pattern: 'plain', topText: '', bottomText: '', textLight: false };
+        if (s.state.frame === 'custom' && s.state.studioFrame) {
+          s.state.studioFrame = { ...cfg };
+          regenerate();
+        }
         renderControls();
         return;
       }
