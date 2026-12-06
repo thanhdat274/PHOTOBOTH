@@ -349,6 +349,8 @@ const backgroundsConfig = [
   { id: 'pastel-blue', label: 'Xanh Mây', category: 'solid', fill: '#bae6fd' },
   { id: 'pastel-mint', label: 'Bạc Hà', category: 'solid', fill: '#a7f3d0' },
   { id: 'pastel-cream', label: 'Be Studio', category: 'solid', fill: '#fef3c7' },
+  { id: 'seoul-blush', label: 'Kem Hồng Seoul', category: 'solid', fill: '#FFF0F3' },
+  { id: 'mint-mist', label: 'Xanh Bạc Hà', category: 'solid', fill: '#E6F7F2' },
   { id: 'studio-white', label: 'Trắng Sáng', category: 'solid', fill: '#f8fafc' },
   { id: 'studio-black', label: 'Đen Sang Trọng', category: 'solid', fill: '#0f172a' },
   { id: 'sunset', label: 'Sunset Glow', category: 'gradient', grad: 'linear-gradient(135deg, #fb7185, #f43f5e, #fda4af)' },
