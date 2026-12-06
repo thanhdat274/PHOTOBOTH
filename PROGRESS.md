@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–085 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–086 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ086 — Giảm payload: bỏ comment CSS + dòng trống thừa:** `style.css` 117.703→111.038 B (3.736→~3.3xx dòng); chứng minh tương đương: sau khi bỏ comment/khoảng trắng, bản cũ và mới giống hệt từng ký tự. Payload 408.6→402.0 KB (vẫn > 380 KB, còn ~22 KB; phần còn lại là comment/thụt lề `app.js`).
 
 - **GĐ085 — Đọc được phiên cũ có `pattern:'plain'` (Luật 5):** chuẩn hóa về `'none'` khi nạp `studioFrame` (`frame-studio.js`); test nạp phiên giả + reload: chip Trơn sáng, màu nền giữ. Payload +~90 B (chấp nhận do bảo vệ dữ liệu người dùng).
 
