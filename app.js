@@ -465,7 +465,7 @@ function playShutterSound() {
     const ctx = getAudioContext();
     if (!ctx) return;
     const now = ctx.currentTime;
-    
+
     // Shutter open
     const osc1 = ctx.createOscillator();
     const gain1 = ctx.createGain();
@@ -2465,7 +2465,7 @@ function setupEventListeners() {
     state.filter = btn.dataset.filter;
     document.querySelectorAll('#filterPicker .filter-card').forEach(b => b.classList.toggle('active', b === btn));
     cameraViewport.className = `camera-screen filter-${state.filter} ${state.mirror ? 'mirrored' : ''}`;
-    
+
     const filterNames = {
       'none': 'Màu: Tự nhiên',
       'k-beauty': 'Màu: ✨ K-Beauty',
@@ -2507,7 +2507,7 @@ function setupEventListeners() {
     state.background = swatch.dataset.bg;
     document.querySelectorAll('#backgroundPicker .bg-swatch').forEach(s => s.classList.toggle('active', s === swatch));
     aiStatusBadge.classList.toggle('off', !state.aiSegmentation || state.background === 'none');
-    
+
     const bgCfg = backgroundsConfig.find(b => b.id === state.background);
     if (activeBgLabel) {
       activeBgLabel.textContent = bgCfg ? `Nền: ${bgCfg.label.split(' ')[0]}` : 'Phông nền';
@@ -2730,7 +2730,7 @@ function setupEventListeners() {
     updateShootButtonLabel();
     scheduleSessionSave();
   });
-  
+
   shootBtn.addEventListener('click', () => {
     const count = Number(shotsPerBatchSelect.value) || 4;
     startShootingSequence(count);
@@ -3098,7 +3098,7 @@ function setupEventListeners() {
   soundToggleBtn.addEventListener('click', () => {
     state.soundEnabled = !state.soundEnabled;
     soundToggleBtn.classList.toggle('active', state.soundEnabled);
-    soundToggleBtn.innerHTML = state.soundEnabled 
+    soundToggleBtn.innerHTML = state.soundEnabled
       ? '<i data-lucide="volume-2" class="w-4 h-4"></i><span>Âm thanh</span>'
       : '<i data-lucide="volume-x" class="w-4 h-4"></i><span>Âm thanh: Tắt</span>';
     scheduleSessionSave();
@@ -3586,9 +3586,9 @@ function renderBackgroundPicker(category = 'all') {
     else if (b.url) style = `background-image: url('${b.url}'); background-size: cover;`;
 
     return `
-      <button class="bg-swatch ${b.id === state.background ? 'active' : ''}" 
-        data-bg="${b.id}" 
-        title="${b.label}" 
+      <button class="bg-swatch ${b.id === state.background ? 'active' : ''}"
+        data-bg="${b.id}"
+        title="${b.label}"
         style="${style}">
       </button>
     `;
@@ -3596,9 +3596,9 @@ function renderBackgroundPicker(category = 'all') {
 
   if (state.customBgUrl) {
     html = `
-      <button class="bg-swatch ${state.background === 'custom' ? 'active' : ''}" 
-        data-bg="custom" 
-        title="Ảnh nền tự tải" 
+      <button class="bg-swatch ${state.background === 'custom' ? 'active' : ''}"
+        data-bg="custom"
+        title="Ảnh nền tự tải"
         style="background-image: url('${state.customBgUrl}'); background-size: cover;">
       </button>
     ` + html;

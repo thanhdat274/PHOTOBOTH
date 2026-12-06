@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–041 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–042 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ042 — Dọn gọn payload & chuẩn hóa UTF-8 LF:** dọn khoảng trắng cuối dòng và dòng trống liên tiếp trong `app.js` (3.872 dòng, 182.207 bytes) & `style.css` (3.736 dòng, 117.703 bytes), giữ UTF-8 không BOM + LF; QA pass desktop + mobile.
 
 - **GĐ041 — Nút "↺ Mặc định" trong Frame Studio:** thêm `data-sf-reset` vào `frame-studio.js` đặt lại cấu hình về nền trắng/trơn/chữ rỗng, cập nhật preview & `regenerate()`; QA pass desktop + mobile.
 
@@ -189,3 +191,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ039 (2026-12-06): Phím `H` lật ngang nhanh ô ảnh đang chọn (`flipH`); QA pass desktop + mobile.
 - GĐ040 (2026-12-06): Cập nhật bảng Phím tắt `#shortcutModal` (`H`, `[ ]`, `, .`); QA pass desktop + mobile.
 - GĐ041 (2026-12-06): Nút `↺ Mặc định` trong Frame Studio (`frame-studio.js`); QA pass desktop + mobile.
+- GĐ042 (2026-12-06): Dọn gọn payload & chuẩn hóa UTF-8 LF (`app.js`, `style.css`); QA pass desktop + mobile.
