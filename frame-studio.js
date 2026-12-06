@@ -97,7 +97,14 @@
       const s = app();
       if (!s) return;
       const colorEl = e.target.closest('[data-sf-color]');
-      if (colorEl) { cfg.bg = colorEl.dataset.sfColor; renderControls(); return; }
+      if (colorEl) {
+        cfg.bg = colorEl.dataset.sfColor;
+        // Tự chọn chữ sáng/tối theo độ sáng nền để luôn đọc được (vẫn đổi tay được sau đó)
+        const n = parseInt(cfg.bg.replace('#', ''), 16);
+        cfg.textLight = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 140;
+        renderControls();
+        return;
+      }
       const patternEl = e.target.closest('[data-sf-pattern]');
       if (patternEl) { cfg.pattern = patternEl.dataset.sfPattern; renderControls(); return; }
       const lightEl = e.target.closest('[data-sf-textlight]');

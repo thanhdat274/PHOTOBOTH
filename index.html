@@ -47,7 +47,7 @@ mono: ['DM Mono', 'monospace'],
 <!-- QR Code Library -->
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
 
-<link rel="stylesheet" href="style.css?v=20261206-gd086-v1" />
+<link rel="stylesheet" href="style.css?v=20261206-gd090-v1" />
 <link rel="stylesheet" href="responsive.css?v=1" />
 </head>
 <body class="bg-studio-bg text-studio-dark font-sans min-h-screen selection:bg-rose-500 selection:text-white antialiased">
@@ -721,14 +721,14 @@ Tải về máy tính
 <script src="face-props.js?v=20261205-gd028-v1"></script>
 <script src="pose-voice.js?v=20261205-gd029-v1"></script>
 <script src="best-shot.js?v=20261129-best-v1"></script>
-<script src="frame-drawing.js?v=20261206-gd086-v1"></script>
-<script src="frame-studio.js?v=20261206-gd086-v1"></script>
+<script src="frame-drawing.js?v=20261206-gd090-v1"></script>
+<script src="frame-studio.js?v=20261206-gd090-v1"></script>
 <script type="module" src="app.js?v=20261206-gd077-v1"></script>
 <!-- Đăng ký service worker: chạy offline sau lần tải đầu (chỉ trên https/localhost) -->
 <script>
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 window.addEventListener('load', () => {
-navigator.serviceWorker.register('sw.js?v=20261206-gd086-v1').catch(() => {});
+navigator.serviceWorker.register('sw.js?v=20261206-gd090-v1').catch(() => {});
 });
 }
 </script>
