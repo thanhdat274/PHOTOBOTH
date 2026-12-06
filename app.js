@@ -2994,6 +2994,11 @@ function setupEventListeners() {
       if (state.selectedStickerId !== null) {
         state.selectedStickerId = null;
         updateStripPreview();
+        return;
+      }
+      if (state.activeSlotIndex !== null) {
+        state.activeSlotIndex = null;
+        updateStripPreview();
       }
     } else if (e.key === '?') {
       if (shortcutModal) {

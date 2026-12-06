@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–065 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–066 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ066 — Phím `Esc` bỏ chọn ô ảnh đang chọn:** đặt `state.activeSlotIndex = null` và `updateStripPreview()` trong nhánh `Escape` (`app.js`); `app.js` 3.934 dòng, QA pass desktop + mobile.
 
 - **GĐ065 — Phím tắt `S` chuyển nhanh giữa Tab Trang trí & Tab Xuất ảnh:** thêm phím `S` chuyển sang `.tab-btn:not(.active)` khi không bận & không đang gõ, cập nhật `#shortcutModal`; `app.js` 3.929 dòng, QA pass desktop + mobile.
 
@@ -261,3 +263,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ063 (2026-12-06): Phím tắt `X` dọn nhanh kho ảnh + cập nhật `#shortcutModal`; QA pass desktop + mobile.
 - GĐ064 (2026-12-06): Phím tắt `V` đảo ngược thứ tự ảnh trên dải + cập nhật `#shortcutModal`; QA pass desktop + mobile.
 - GĐ065 (2026-12-06): Phím tắt `S` chuyển nhanh giữa Tab Trang trí & Tab Xuất ảnh + cập nhật `#shortcutModal`; QA pass desktop + mobile.
+- GĐ066 (2026-12-06): Phím `Esc` bỏ chọn ô ảnh đang chọn (ẩn `.slot-zoom-controls`); QA pass desktop + mobile.
