@@ -152,3 +152,4 @@
     align-items: flex-start;
   }
 }
+@media (max-width:360px){.header-pill-btn{font-size:11px;padding:6px 8px;gap:4px}}
