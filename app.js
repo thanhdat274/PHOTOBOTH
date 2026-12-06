@@ -2946,6 +2946,11 @@ function setupEventListeners() {
       handleStickerAction(e.key === '[' ? 'shrink' : 'grow', state.selectedStickerId);
       return;
     }
+    if (!typing && state.selectedStickerId !== null && (e.key === ',' || e.key === '.')) {
+      e.preventDefault();
+      handleStickerAction(e.key === ',' ? 'rot-left' : 'rot-right', state.selectedStickerId);
+      return;
+    }
     if (typing) return;
 
     if (e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar' || e.key === 'Space') {
