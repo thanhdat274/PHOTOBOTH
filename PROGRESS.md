@@ -212,6 +212,8 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 
 ## Cần theo dõi / Cần duyệt
 
+- **Payload vượt trần (đo 2026-12-06):** `cat app.js style.css responsive.css <các .js tải bởi index.html> index.html | wc -c` = 408.545 bytes (~399 KiB) > 380 KB. Nguyên nhân chưa truy ra giai đoạn nào (bảng ngân sách ghi ~356.8 KB từ 2026-11-30; style.css 117.703 B, app.js 187.932 B). **Việc tiếp theo ưu tiên:** audit CSS chết lần 3 + rút comment dài trong app.js/style.css để giảm ≥ 30 KB, không thêm tính năng tốn byte cho tới khi dưới trần. Chờ duyệt nếu muốn nâng trần.
+
 - Đã test kiosk + GIF + pose prompt + in đôi + AR props + fullscreen trên headless Chrome (desktop 1280×720 + viewport mobile 390×844, camera giả); **chưa test trên điện thoại thật** có camera trước/sau, giọng vi thật và mặt thật (AR props) — cần một lần chạy thật trước khi đem ra sự kiện. Fullscreen chưa test trên máy cài kiosk thật (headless Chrome có đặc thù riêng về visibility).
 - **app.js còn 445 dòng dư địa (3.555/4.000)** sau khi tách engine khung — Frame Studio (GĐ014) có chỗ triển khai trong frame-drawing.js + wiring app.js thoải mái.
 - Ngân sách payload: 355,988 bytes = **347.6 KiB** ≤ 350 KiB — dư ~2.4 KiB cho Frame Studio (module tự-wire).
