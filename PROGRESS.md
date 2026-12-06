@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–068 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–069 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ069 — Dọn gọn dòng trống thừa trong `app.js`:** chuẩn hóa UTF-8 không BOM + LF `\n`, `app.js` 3.953 dòng (<= 4.000), QA pass desktop + mobile.
 
 - **GĐ068 — Phím tắt `+` / `-` phóng to / thu nhỏ ô ảnh đang chọn:** thêm phím `=`/`+`/`-` chỉnh `t.z` ±0.25 cho ô `activeSlotIndex`, cập nhật `#shortcutModal`; `app.js` 3.953 dòng, QA pass desktop + mobile.
 
@@ -270,3 +272,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ066 (2026-12-06): Phím `Esc` bỏ chọn ô ảnh đang chọn (ẩn `.slot-zoom-controls`); QA pass desktop + mobile.
 - GĐ067 (2026-12-06): Phím tắt `0` đặt lại pan/zoom/lật của ô ảnh đang chọn + cập nhật `#shortcutModal`; QA pass desktop + mobile.
 - GĐ068 (2026-12-06): Phím tắt `+` / `-` phóng to / thu nhỏ ô ảnh đang chọn + cập nhật `#shortcutModal`; QA pass desktop + mobile.
+- GĐ069 (2026-12-06): Dọn gọn dòng trống thừa trong `app.js` (UTF-8 không BOM, LF); QA pass desktop + mobile.
