@@ -3118,6 +3118,7 @@ function setupEventListeners() {
     state.photoPool = [];
     state.slotAssignments = new Array(getTargetSlotCount()).fill(null);
     state.slotTransforms = {};
+    state.swapSourceSlot = null;
     state.activeSlotIndex = 0;
     state.stickers = [];
     state.selectedStickerId = null;
