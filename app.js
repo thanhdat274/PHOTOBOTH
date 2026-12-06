@@ -3093,7 +3093,9 @@ function setupEventListeners() {
         const chips = Array.from(document.querySelectorAll('#timerSelector .timer-chip'));
         if (chips.length) {
           const curIdx = chips.findIndex(c => c.classList.contains('active'));
-          chips[(curIdx + 1) % chips.length].click();
+          const nextChip = chips[(curIdx + 1) % chips.length];
+          nextChip.click();
+          if (shotStatus) shotStatus.textContent = `⏱️ Hẹn giờ chụp: ${nextChip.textContent.trim()}`;
         }
       }
     }

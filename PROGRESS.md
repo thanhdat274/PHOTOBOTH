@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–072 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–073 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ073 — Phản hồi trạng thái ngắn khi dùng phím tắt `T`:** cập nhật `shotStatus.textContent` hiển thị mức hẹn giờ mới (`app.js`); `app.js` 3.970 dòng, QA pass desktop + mobile.
 
 - **GĐ072 — Phản hồi trạng thái ngắn khi dùng phím tắt `X`, `N`:** cập nhật `shotStatus.textContent` khi dọn kho (`X`) hoặc chụp mới (`N`) (`app.js`); `app.js` 3.968 dòng, QA pass desktop + mobile.
 
@@ -282,3 +284,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ070 (2026-12-06): Phản hồi trạng thái ngắn khi dùng phím tắt `H`, `0` (`shotStatus`); QA pass desktop + mobile.
 - GĐ071 (2026-12-06): Phản hồi trạng thái ngắn khi dùng phím tắt `V`, `A` (`shotStatus`); QA pass desktop + mobile.
 - GĐ072 (2026-12-06): Phản hồi trạng thái ngắn khi dùng phím tắt `X`, `N` (`shotStatus`); QA pass desktop + mobile.
+- GĐ073 (2026-12-06): Phản hồi trạng thái ngắn khi dùng phím tắt `T` (`shotStatus`); QA pass desktop + mobile.

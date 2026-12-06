@@ -5,7 +5,7 @@
 //  - CDN (tailwind/lucide/qrcode/mediapipe bundle + wasm + model AI):
 //    cache-first + lưu runtime lần đầu tải về — offline vẫn có AI dùng được.
 //  - index.html: network-first (luôn ưu tiên bản mới), offline đọc bản cache.
-const CACHE_NAME = 'snapbox-studio-gd072-v1';
+const CACHE_NAME = 'snapbox-studio-gd073-v1';
 const PRECACHE = [
   './index.html',
   './style.css',
