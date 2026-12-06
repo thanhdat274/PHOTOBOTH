@@ -3055,6 +3055,16 @@ function setupEventListeners() {
           updateStripPreview();
         }
       }
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === '=' || e.key === '+' || e.key === '-')) {
+      if (state.activeSlotIndex !== null && state.activeSlotIndex >= 0) {
+        const t = getSlotTransform(state.slotAssignments[state.activeSlotIndex]);
+        if (t) {
+          t.z += (e.key === '-' ? -0.25 : 0.25);
+          clampSlotTransform(t);
+          scheduleSessionSave();
+          updateStripPreview();
+        }
+      }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'b') {
       if (!state.busy && bgModal) { bgModal.hidden = false; refreshLucideIcons(); }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'k') {
