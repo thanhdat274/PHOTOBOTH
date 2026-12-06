@@ -3061,7 +3061,10 @@ function setupEventListeners() {
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 's') {
       if (!state.busy) {
         const nextTab = document.querySelector('.tab-btn:not(.active)');
-        if (nextTab) nextTab.click();
+        if (nextTab) {
+          nextTab.click();
+          if (shotStatus) shotStatus.textContent = nextTab.dataset.tab === 'export' ? '📤 Đang ở Tab Xuất ảnh' : '✨ Đang ở Tab Trang trí';
+        }
       }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '0') {
       if (state.activeSlotIndex !== null && state.activeSlotIndex >= 0) {
