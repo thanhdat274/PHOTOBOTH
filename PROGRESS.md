@@ -13,9 +13,11 @@ Photobooth web **100% client-side** phong cách booth Hàn Quốc (Photoism / Li
 
 Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) + pose/giọng + AR props + in đôi + best-shot + PWA offline + fullscreen.
 
-### Giai đoạn đang làm — chưa có (GĐ018–062 đã hoàn tất)
+### Giai đoạn đang làm — chưa có (GĐ018–063 đã hoàn tất)
 
 ### Các giai đoạn đã xong gần đây:
+
+- **GĐ063 — Phím tắt `X` dọn nhanh kho ảnh:** thêm phím `X` gọi `clearPoolBtn.click()` khi không bận & không đang gõ, cập nhật `#shortcutModal`; `app.js` 3.922 dòng, QA pass desktop + mobile.
 
 - **GĐ062 — Phím tắt `T` chuyển nhanh hẹn giờ chụp:** thêm phím `T` xoay vòng qua `#timerSelector .timer-chip` khi không bận & không đang gõ, cập nhật `#shortcutModal`; `app.js` 3.920 dòng, QA pass desktop + mobile.
 
@@ -252,3 +254,4 @@ Ngày 2026-11-30: đủ vòng lặp cốt lõi + kiosk + GIF (làm & chia sẻ) 
 - GĐ060 (2026-12-06): Phím tắt `L` mở nhanh modal Bộ lọc màu + cập nhật `#shortcutModal`; QA pass desktop + mobile.
 - GĐ061 (2026-12-06): Phím tắt `Q` mở nhanh modal QR Chia sẻ + cập nhật `#shortcutModal`; QA pass desktop + mobile.
 - GĐ062 (2026-12-06): Phím tắt `T` chuyển nhanh hẹn giờ chụp (1s–10s) + cập nhật `#shortcutModal`; QA pass desktop + mobile.
+- GĐ063 (2026-12-06): Phím tắt `X` dọn nhanh kho ảnh + cập nhật `#shortcutModal`; QA pass desktop + mobile.
