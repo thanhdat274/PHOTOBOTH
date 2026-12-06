@@ -2990,6 +2990,7 @@ function setupEventListeners() {
       if (state.swapSourceSlot !== null) {
         state.swapSourceSlot = null;
         updateStripPreview();
+        if (shotStatus) shotStatus.textContent = 'Đã hủy đổi chỗ ô ảnh';
         return;
       }
       if (state.selectedStickerId !== null) {
@@ -3000,6 +3001,7 @@ function setupEventListeners() {
       if (state.activeSlotIndex !== null) {
         state.activeSlotIndex = null;
         updateStripPreview();
+        if (shotStatus) shotStatus.textContent = 'Đã bỏ chọn ô ảnh';
       }
     } else if (e.key === '?') {
       if (shortcutModal) {
