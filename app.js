@@ -3036,6 +3036,8 @@ function setupEventListeners() {
       if (!state.busy && bgModal) { bgModal.hidden = false; refreshLucideIcons(); }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'k') {
       if (!state.busy && frameModal) { frameModal.hidden = false; refreshLucideIcons(); }
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'l') {
+      if (!state.busy && filterModal) { filterModal.hidden = false; refreshLucideIcons(); }
     }
   });
 
